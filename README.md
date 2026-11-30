@@ -1,5 +1,5 @@
 # Multi-Hop DeFi Arbitrage Bot
-Vadim Pankov — mrtilt.ksavdu@gmail.com
+Vadim Pankov
 
 ## Summary
 
