@@ -1,0 +1,26 @@
+# Windows venvs put executables in Scripts/, Unix venvs in bin/.
+ifeq ($(OS),Windows_NT)
+    PYTHON_BOOT := python
+    VENV_BIN := .venv/Scripts
+else
+    PYTHON_BOOT := python3
+    VENV_BIN := .venv/bin
+endif
+
+PYTHON := $(VENV_BIN)/python
+
+.PHONY: setup fetch build test
+
+setup:
+	$(PYTHON_BOOT) -m venv .venv
+	$(PYTHON) -m pip install -r requirements.txt
+
+fetch:
+	$(PYTHON) -m fetcher.discover
+
+build:
+	cmake -S solver -B solver/build -DCMAKE_BUILD_TYPE=Release
+	cmake --build solver/build
+
+test:
+	$(PYTHON) -m pytest tests
