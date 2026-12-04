@@ -23,6 +23,24 @@ from fetcher.config import MULTICALL3_ADDRESS
 logger = logging.getLogger(__name__)
 
 BACKOFF_BASE_SECONDS = 1.0
+PROGRESS_EVERY_BATCHES = 100
+
+# Error messages that mean "this exact request will always fail": waiting
+# and retrying cannot help, so we go straight to splitting the batch.
+DETERMINISTIC_ERROR_MARKERS = [
+    "execution reverted",
+    "out of gas",
+    "gas required exceeds",
+    "invalid opcode",
+]
+
+
+def is_deterministic_failure(error: Exception) -> bool:
+    message = str(error).lower()
+    for marker in DETERMINISTIC_ERROR_MARKERS:
+        if marker in message:
+            return True
+    return False
 
 
 @dataclass
@@ -50,22 +68,32 @@ class MulticallClient:
         self.batch_size = batch_size
         self.max_retries = max_retries
         self.rpc_requests = 0
+        self.retries = 0
+        self.failed_calls = 0
         self.rpc_seconds = 0.0
 
     def run(self, calls: list[Call]) -> list[CallResult]:
         """Run all calls; results come back in the same order as the calls."""
         results: list[CallResult] = []
-        for start in range(0, len(calls), self.batch_size):
+        num_batches = (len(calls) + self.batch_size - 1) // self.batch_size
+        for batch_number, start in enumerate(range(0, len(calls), self.batch_size)):
             batch = calls[start:start + self.batch_size]
             results.extend(self._run_batch(batch))
+            if (batch_number + 1) % PROGRESS_EVERY_BATCHES == 0:
+                logger.info("multicall progress: %d/%d batches", batch_number + 1, num_batches)
         return results
 
     def _run_batch(self, calls: list[Call]) -> list[CallResult]:
         """Try a batch, retry with backoff, then split it in half.
 
         Public RPCs fail in two ways: temporary rate limits (fixed by waiting)
-        and requests that are too large (fixed by sending less). Retrying
-        handles the first, splitting handles the second.
+        and requests that are too large or contain a call that breaks the
+        whole batch, e.g. a token whose balanceOf burns all the gas (fixed by
+        sending less). Retrying handles the first, splitting the second.
+
+        A single call that still fails is reported as failed rather than
+        stopping the run: when scanning every pool on-chain, some contracts
+        are simply broken, and the caller decides what a failure means.
         """
         attempts = 1 + self.max_retries
         for attempt in range(attempts):
@@ -76,13 +104,18 @@ class MulticallClient:
                 # JSON-RPC error), so we catch broadly and log what it was.
                 logger.warning(
                     "batch of %d calls failed (attempt %d/%d): %s",
-                    len(calls), attempt + 1, attempts, error,
+                    len(calls), attempt + 1, attempts, str(error)[:200],
                 )
+                if is_deterministic_failure(error):
+                    break
                 if attempt + 1 < attempts:
+                    self.retries += 1
                     time.sleep(BACKOFF_BASE_SECONDS * (2 ** attempt))
 
         if len(calls) == 1:
-            raise RuntimeError(f"single call to {calls[0].target} kept failing")
+            self.failed_calls += 1
+            logger.warning("giving up on call to %s", calls[0].target)
+            return [CallResult(success=False, data=b"")]
 
         middle = len(calls) // 2
         logger.warning("splitting batch of %d calls in half", len(calls))

@@ -25,7 +25,17 @@ V3_FACTORY_FEE_AMOUNT_TICK_SPACING = "feeAmountTickSpacing(uint24)"
 V3_POOL_SLOT0 = "slot0()"
 V3_POOL_LIQUIDITY = "liquidity()"
 V3_POOL_FEE = "fee()"
+V3_POOL_TICK_SPACING = "tickSpacing()"
+V3_POOL_TICK_BITMAP = "tickBitmap(int16)"
+V3_POOL_TICKS = "ticks(int24)"
 V3_SLOT0_TYPES = ["uint160", "int24", "uint16", "uint16", "uint16", "uint8", "bool"]
+# liquidityGross, liquidityNet, then oracle/fee-growth fields we do not use.
+V3_TICKS_TYPES = ["uint128", "int128", "uint256", "uint256", "int56", "uint160", "uint32", "bool"]
+
+# Events emitted by the factories when a pool is created. Indexed arguments
+# (the two tokens, and the V3 fee) are in the log's topics; the rest in data.
+V2_PAIR_CREATED_EVENT = "PairCreated(address,address,address,uint256)"
+V3_POOL_CREATED_EVENT = "PoolCreated(address,address,uint24,int24,address)"
 
 MULTICALL3_AGGREGATE3 = "aggregate3((address,bool,bytes)[])"
 AGGREGATE3_INPUT_TYPE = "(address,bool,bytes)[]"
@@ -54,7 +64,7 @@ def decode_symbol(data: bytes) -> str:
     because MKR is a liquid token we want in the graph.
     """
     if len(data) == BYTES32_RETURN_LENGTH:
-        return data.rstrip(b"\x00").decode("utf-8")
+        return data.rstrip(b"\x00").decode("utf-8", errors="replace")
     return decode(["string"], data)[0]
 
 
@@ -83,6 +93,34 @@ def decode_reserves(data: bytes) -> tuple[int, int]:
 def decode_int(data: bytes) -> int:
     """Decode a single signed int return value (feeAmountTickSpacing)."""
     return decode(["int256"], data)[0]
+
+
+def event_topic(signature: str) -> str:
+    """topic0 of an event: keccak256 of its signature, as 0x-prefixed hex."""
+    return "0x" + keccak(text=signature).hex()
+
+
+def address_from_topic(topic: bytes) -> str:
+    """An indexed address is stored right-aligned in a 32-byte topic."""
+    return to_checksum_address(topic[12:])
+
+
+def decode_pair_created_data(data: bytes) -> tuple[str, int]:
+    """PairCreated data: (pair address, allPairsLength after this pair)."""
+    pair, index = decode(["address", "uint256"], data)
+    return to_checksum_address(pair), index
+
+
+def decode_pool_created_data(data: bytes) -> tuple[int, str]:
+    """PoolCreated data: (tickSpacing, pool address)."""
+    tick_spacing, pool = decode(["int24", "address"], data)
+    return tick_spacing, to_checksum_address(pool)
+
+
+def decode_tick_info(data: bytes) -> tuple[int, int]:
+    """ticks(t): keep (liquidityGross, liquidityNet)."""
+    values = decode(V3_TICKS_TYPES, data)
+    return values[0], values[1]
 
 
 def decode_slot0(data: bytes) -> tuple[int, int]:
