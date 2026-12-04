@@ -11,7 +11,8 @@ using json = nlohmann::json;
 void clear_store(CycleStore& store) {
     store.num_found = 0;
     store.num_negative = 0;
-    store.num_edges_found = 0;
+    store.num_kept = 0;
+    store.num_kept_edges = 0;
     store.offsets.clear();
     store.offsets.push_back(0);
     store.edges.clear();
@@ -28,12 +29,16 @@ void reserve_store(CycleStore& store, std::int64_t num_cycles, std::int64_t num_
 
 void add_cycle(CycleStore& store, const std::vector<int>& path_edges, int closing_edge, double sum_w) {
     store.num_found += 1;
-    store.num_edges_found += static_cast<std::int64_t>(path_edges.size());
-    if (closing_edge >= 0) {
-        store.num_edges_found += 1;
-    }
     if (sum_w < 0.0) {
         store.num_negative += 1;
+    }
+    if (store.negative_only && !(sum_w < 0.0)) {
+        return;
+    }
+    store.num_kept += 1;
+    store.num_kept_edges += static_cast<std::int64_t>(path_edges.size());
+    if (closing_edge >= 0) {
+        store.num_kept_edges += 1;
     }
     if (store.count_only) {
         return;

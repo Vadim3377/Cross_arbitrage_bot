@@ -12,6 +12,9 @@
 //
 // count_only: add_cycle only counts (found and negative), stores nothing.
 // That is how --count-only times enumeration without any output cost.
+//
+// negative_only: only cycles with sum_w < 0 are kept (stored, or counted in
+// num_kept). Every cycle is still counted in num_found.
 #pragma once
 
 #include <cstdint>
@@ -23,9 +26,11 @@
 
 struct CycleStore {
     bool count_only = false;
+    bool negative_only = false;
     std::int64_t num_found = 0;
     std::int64_t num_negative = 0;
-    std::int64_t num_edges_found = 0;   // total hops of all cycles found
+    std::int64_t num_kept = 0;          // cycles that pass negative_only
+    std::int64_t num_kept_edges = 0;    // their total hops
     std::vector<int> offsets{0};
     std::vector<int> edges;
     std::vector<double> sum_w;

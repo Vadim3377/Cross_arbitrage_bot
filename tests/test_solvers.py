@@ -69,7 +69,11 @@ def run_solver(command: str, snapshot_path: Path, k: int, min_weth: str, min_dep
 
 def solver_cycles(command: str, snapshot_path: Path, k: int, min_weth: str, min_depth: str,
                   out_path: Path) -> list[dict]:
-    result = run_solver(command, snapshot_path, k, min_weth, min_depth, ["--out", str(out_path)])
+    """dfs runs with --all, so callers see every cycle and filter themselves."""
+    extra = ["--out", str(out_path)]
+    if command == "dfs":
+        extra.append("--all")
+    result = run_solver(command, snapshot_path, k, min_weth, min_depth, extra)
     if command == "pruned" and result.returncode != 0 and "not implemented" in result.stderr:
         pytest.skip(PRUNED_STUB_REASON)
     assert result.returncode == 0, result.stderr
@@ -220,19 +224,37 @@ def parse_counts(stdout: str) -> dict[str, str]:
     return counts
 
 
-@pytest.mark.parametrize("solver", ["dfs", "bf", "dp"])
-def test_count_only_matches_stored_counts(solver: str, dev_snapshot: Path, tmp_path: Path):
-    stored = run_solver(solver, dev_snapshot, 3, "0", "0", ["--out", str(tmp_path / "out.json")])
-    counted = run_solver(solver, dev_snapshot, 3, "0", "0", ["--count-only"])
+@pytest.mark.parametrize("solver, extra", [("dfs", ["--all"]), ("dfs", []), ("bf", []), ("dp", [])])
+def test_count_only_matches_stored_counts(solver: str, extra: list[str], dev_snapshot: Path, tmp_path: Path):
+    stored = run_solver(solver, dev_snapshot, 3, "0", "0", ["--out", str(tmp_path / "out.json")] + extra)
+    counted = run_solver(solver, dev_snapshot, 3, "0", "0", ["--count-only"] + extra)
     assert stored.returncode == 0, stored.stderr
     assert counted.returncode == 0, counted.stderr
     stored_counts = parse_counts(stored.stdout)
     counted_counts = parse_counts(counted.stdout)
     assert counted_counts["cycles"] == stored_counts["cycles"]
     assert counted_counts["negative cycles"] == stored_counts["negative cycles"]
+    assert counted_counts["output cycles"] == stored_counts["output cycles"]
     assert "output_ms: none (--count-only)" in counted.stdout
     with open(tmp_path / "out.json", encoding="utf-8") as file:
-        assert len(json.load(file)) == int(stored_counts["cycles"])
+        assert len(json.load(file)) == int(stored_counts["output cycles"])
+
+
+def test_dfs_default_outputs_negative_cycles_only(dev_snapshot: Path, tmp_path: Path):
+    """Without --all, dfs writes exactly the negative subset of --all."""
+    every = solver_cycles("dfs", dev_snapshot, 3, "0", "0", tmp_path / "all.json")
+    result = run_solver("dfs", dev_snapshot, 3, "0", "0", ["--out", str(tmp_path / "neg.json")])
+    assert result.returncode == 0, result.stderr
+    with open(tmp_path / "neg.json", encoding="utf-8") as file:
+        negative = json.load(file)
+    assert len(negative) > 0
+    assert negative == negative_only(every)
+
+
+def test_all_is_dfs_only(dev_snapshot: Path):
+    result = run_solver("bf", dev_snapshot, 3, "1", "1", ["--all"])
+    assert result.returncode != 0
+    assert "--all" in result.stderr
 
 
 def test_count_only_with_out_is_an_error(dev_snapshot: Path, tmp_path: Path):

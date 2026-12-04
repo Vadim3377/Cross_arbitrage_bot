@@ -56,6 +56,7 @@ def solver_cycles(snapshot_path: Path, start: str, k: int, min_weth: str, min_de
         "--min-weth", min_weth,
         "--min-depth", min_depth,
         "--out", str(out_path),
+        "--all",
     ]
     result = subprocess.run(command, capture_output=True, text=True, timeout=600)
     assert result.returncode == 0, result.stderr

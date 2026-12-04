@@ -18,6 +18,8 @@
 //         output_ms       canonical sort + JSON serialisation
 //       --out writes the JSON. --count-only times enumeration alone: cycles
 //       are counted, never stored, sorted or serialised.
+//       dfs keeps only negative cycles unless --all is given; the other
+//       solvers only ever report negative cycles, so --all is dfs-only.
 
 #include <algorithm>
 #include <chrono>
@@ -54,20 +56,21 @@ struct SolverOptions {
     std::string min_depth = "1";
     std::string out;
     bool count_only = false;
+    bool all = false;
 };
 
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
               << "  solver {dfs,pruned,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
-                 " [--min-depth 1] [--out F | --count-only]\n";
+                 " [--min-depth 1] [--out F | --count-only] [--all]\n";
 }
 
 bool is_solver_command(const std::string& command) {
     return command == "dfs" || command == "pruned" || command == "bf" || command == "dp";
 }
 
-// Flags come in "--name value" pairs, except the bare --count-only. Anything
+// Flags come in "--name value" pairs, except the bare --count-only and --all. Anything
 // else is an error, so a typo never silently falls back to a default.
 SolverOptions parse_solver_options(int argc, char** argv) {
     SolverOptions options;
@@ -77,6 +80,11 @@ SolverOptions parse_solver_options(int argc, char** argv) {
         std::string flag = argv[i];
         if (flag == "--count-only") {
             options.count_only = true;
+            i += 1;
+            continue;
+        }
+        if (flag == "--all") {
+            options.all = true;
             i += 1;
             continue;
         }
@@ -109,6 +117,9 @@ SolverOptions parse_solver_options(int argc, char** argv) {
     }
     if (options.count_only && !options.out.empty()) {
         throw std::runtime_error("--count-only produces no cycles to write; drop --out");
+    }
+    if (options.all && options.command != "dfs") {
+        throw std::runtime_error("--all only applies to dfs (other solvers report negative cycles only)");
     }
     return options;
 }
@@ -158,10 +169,11 @@ int run_solver(const SolverOptions& options) {
     // Untimed warm-up that only counts. Its totals are the exact capacity the
     // store needs, so the timed runs never reallocate; clear_store keeps it.
     CycleStore store;
+    store.negative_only = options.command == "dfs" && !options.all;
     store.count_only = true;
     solve(options.command, graph, start, options.k, store);
     if (!options.count_only) {
-        reserve_store(store, store.num_found, store.num_edges_found);
+        reserve_store(store, store.num_kept, store.num_kept_edges);
     }
     store.count_only = options.count_only;
 
@@ -188,6 +200,7 @@ int run_solver(const SolverOptions& options) {
     std::cout << "edges: " << num_edges(graph) << "\n";
     std::cout << "cycles: " << store.num_found << "\n";
     std::cout << "negative cycles: " << store.num_negative << "\n";
+    std::cout << "output cycles: " << store.num_kept << "\n";
     if (!options.count_only) {
         print_extra_counts(options, store, graph, start);
     }
