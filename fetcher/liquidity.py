@@ -1,4 +1,4 @@
-"""Estimate each pool's value in WETH and drop pools too shallow to matter.
+"""Estimate each pool's value in WETH so shallow pools can be filtered out.
 
 Shallow pools produce fake "opportunities": a tiny pool with a stale price
 looks profitable on paper but cannot absorb a trade worth executing. All
@@ -15,7 +15,18 @@ from fetcher.models import Pool
 
 DROP_EMPTY_RESERVES = "empty reserves"
 DROP_NO_WETH_PRICE = "no WETH price for either token"
-DROP_BELOW_THRESHOLD = "value below threshold"
+
+WEI_PER_WETH = 10**18
+
+
+def format_weth(wei: int) -> str:
+    """Wei as an exact WETH decimal string, e.g. 1500000000000000000 -> "1.500000000000000000".
+
+    Exact and float-free, like every other amount in the snapshot.
+    """
+    whole = wei // WEI_PER_WETH
+    fraction = wei % WEI_PER_WETH
+    return f"{whole}.{fraction:018d}"
 
 
 def reserves_for(pool: Pool, token: str) -> tuple[int, int]:
@@ -109,13 +120,17 @@ def value_in_weth_wei(pool: Pool, weth: str, reference: dict[str, Pool]) -> int 
     return min(estimates)
 
 
-def filter_by_liquidity(
-    pools: list[Pool], weth: str, min_value_wei: int
-) -> tuple[list[Pool], dict[str, int]]:
-    """Keep pools worth at least min_value_wei; count drops by reason."""
+def assign_values(pools: list[Pool], weth: str) -> tuple[list[Pool], dict[str, int]]:
+    """Set value_weth_wei on every pool that can be valued.
+
+    Returns those pools and counts of the ones left out, by reason. No
+    minimum is applied here: the snapshot keeps every valued pool, and each
+    consumer picks its own minimum, so trying another threshold does not
+    need a new fetch.
+    """
     reference = deepest_weth_pools(pools, weth)
-    kept: list[Pool] = []
-    dropped = {DROP_EMPTY_RESERVES: 0, DROP_NO_WETH_PRICE: 0, DROP_BELOW_THRESHOLD: 0}
+    valued: list[Pool] = []
+    dropped = {DROP_EMPTY_RESERVES: 0, DROP_NO_WETH_PRICE: 0}
     for pool in pools:
         if not has_reserves(pool):
             dropped[DROP_EMPTY_RESERVES] += 1
@@ -124,8 +139,15 @@ def filter_by_liquidity(
         if value is None:
             dropped[DROP_NO_WETH_PRICE] += 1
             continue
-        if value < min_value_wei:
-            dropped[DROP_BELOW_THRESHOLD] += 1
-            continue
-        kept.append(pool)
-    return kept, dropped
+        pool.value_weth_wei = value
+        valued.append(pool)
+    return valued, dropped
+
+
+def pools_at_least(pools: list[Pool], min_value_wei: int) -> list[Pool]:
+    """Pools (already valued by assign_values) worth at least min_value_wei."""
+    kept: list[Pool] = []
+    for pool in pools:
+        if pool.value_weth_wei >= min_value_wei:
+            kept.append(pool)
+    return kept

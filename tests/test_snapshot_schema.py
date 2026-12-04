@@ -22,7 +22,7 @@ from fetcher.config import (
 )
 
 BASE_POOL_KEYS = {
-    "address", "dex", "model", "token0", "token1", "reserve0", "reserve1", "fee_bps",
+    "address", "dex", "model", "token0", "token1", "reserve0", "reserve1", "fee_bps", "value_weth",
 }
 V3_EXTRA_KEYS = {"sqrt_price_x96", "liquidity", "tick"}
 
@@ -47,6 +47,17 @@ def is_positive_decimal_string(value: object) -> bool:
     if not isinstance(value, str) or not value.isdigit():
         return False
     return int(value) > 0
+
+
+def is_weth_decimal_string(value: object) -> bool:
+    """value_weth is "<whole>.<18 digits>": exact wei, written in WETH units."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split(".")
+    if len(parts) != 2:
+        return False
+    whole, fraction = parts
+    return whole.isdigit() and fraction.isdigit() and len(fraction) == 18
 
 
 SNAPSHOTS = snapshot_paths()
@@ -93,6 +104,7 @@ def test_pools(path: Path):
         assert int(pool["token0"], 16) < int(pool["token1"], 16), "pools sort token0 < token1"
         assert is_positive_decimal_string(pool["reserve0"])
         assert is_positive_decimal_string(pool["reserve1"])
+        assert is_weth_decimal_string(pool["value_weth"])
         if pool["model"] == MODEL_V2:
             check_v2_pool(pool)
         elif pool["model"] == MODEL_V3_VIRTUAL:
@@ -128,4 +140,7 @@ def test_meta_file_matches(path: Path):
     assert meta_path.exists(), "every snapshot needs its benchmark meta file"
     meta = load(meta_path)
     assert meta["block"] == snapshot["block"]
-    assert meta["pools_after_filter"] == len(snapshot["pools"])
+    assert meta["pools_in_snapshot"] == len(snapshot["pools"])
+    # The snapshot keeps every valued pool, so the 0 WETH row must describe it exactly.
+    assert meta["threshold_table"]["0"]["total"] == len(snapshot["pools"])
+    assert meta["threshold_table"]["0"]["tokens"] == len(snapshot["tokens"])

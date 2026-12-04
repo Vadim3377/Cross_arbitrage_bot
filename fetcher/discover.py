@@ -8,11 +8,13 @@ enumerating every pool ever created: it needs a few thousand calls instead
 of hundreds of thousands, and the tokens we care about are the liquid ones.
 """
 
+import argparse
 import json
 import logging
 import os
 import time
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -34,7 +36,7 @@ from fetcher.config import (
     PIPS_PER_BPS,
     WETH_SYMBOL,
 )
-from fetcher.liquidity import filter_by_liquidity
+from fetcher.liquidity import WEI_PER_WETH, assign_values, format_weth, pools_at_least
 from fetcher.models import Pool, Token
 from fetcher.multicall import Call, MulticallClient
 from fetcher.v2 import fetch_v2_pools, find_v2_pairs, verify_v2_factories
@@ -44,7 +46,6 @@ logger = logging.getLogger(__name__)
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 RPC_TIMEOUT_SECONDS = 60
-WEI_PER_ETHER = 10**18
 
 
 def connect() -> Web3:
@@ -145,23 +146,24 @@ def count_v3_by_fee_bps(pools: list[Pool]) -> dict[str, int]:
     return counts
 
 
-def threshold_table(pools: list[Pool], weth: str) -> dict[str, dict[str, int]]:
-    """Pools kept per DEX at several thresholds.
+def threshold_table(valued_pools: list[Pool]) -> dict[str, dict[str, int]]:
+    """Pools per DEX and distinct tokens at several minimum values.
 
-    Shows how sensitive the pool count is to MIN_LIQUIDITY_WETH, so the
-    threshold choice can be justified with data rather than picked blind.
+    Shows how sensitive the graph size is to the minimum pool value, so the
+    choice can be justified with data rather than picked blind.
     """
     table: dict[str, dict[str, int]] = {}
     for label, wei in THRESHOLD_TABLE_WETH:
-        kept, _dropped = filter_by_liquidity(pools, weth, wei)
+        kept = pools_at_least(valued_pools, wei)
         row = count_by_dex(kept)
         row["total"] = len(kept)
+        row["tokens"] = len(tokens_used_by(kept))
         table[label] = row
     return table
 
 
 def print_threshold_table(table: dict[str, dict[str, int]]) -> None:
-    columns = DEX_NAMES + ["total"]
+    columns = DEX_NAMES + ["total", "tokens"]
     print("min WETH | " + " | ".join(columns))
     for label, row in table.items():
         cells = []
@@ -185,6 +187,7 @@ def pool_to_json(pool: Pool) -> dict:
         "reserve0": str(pool.reserve0),
         "reserve1": str(pool.reserve1),
         "fee_bps": pool.fee_bps,
+        "value_weth": format_weth(pool.value_weth_wei),
     }
     if pool.model == MODEL_V3_VIRTUAL:
         entry["sqrt_price_x96"] = str(pool.sqrt_price_x96)
@@ -223,8 +226,10 @@ def write_json(path: Path, content: dict) -> None:
         file.write("\n")
 
 
-def split_tokens_by_use(tokens: list[Token], pools: list[Pool]) -> tuple[list[Token], list[dict]]:
-    """Tokens that appear in a kept pool, and the rest with the reason they were left out."""
+def split_tokens_by_use(
+    tokens: list[Token], pools: list[Pool], reason: str
+) -> tuple[list[Token], list[dict]]:
+    """Tokens that appear in `pools`, and the rest tagged with `reason`."""
     used = tokens_used_by(pools)
     kept: list[Token] = []
     dropped: list[dict] = []
@@ -232,19 +237,43 @@ def split_tokens_by_use(tokens: list[Token], pools: list[Pool]) -> tuple[list[To
         if token.address in used:
             kept.append(token)
         else:
-            dropped.append({
-                "symbol": token.symbol,
-                "address": token.address,
-                "reason": f"no pool with >= {MIN_LIQUIDITY_WETH} WETH of liquidity",
-            })
+            dropped.append({"symbol": token.symbol, "address": token.address, "reason": reason})
     return kept, dropped
+
+
+def parse_weth(text: str) -> int:
+    """A WETH amount typed by a person ("1", "0.5") as integer wei.
+
+    Decimal, not float, so "0.1" means exactly 10**17 wei.
+    """
+    try:
+        amount = Decimal(text)
+    except InvalidOperation:
+        raise argparse.ArgumentTypeError(f"not a number: {text!r}")
+    if amount < 0:
+        raise argparse.ArgumentTypeError("must be >= 0")
+    return int(amount * WEI_PER_WETH)
+
+
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Discover pools and write a snapshot.")
+    parser.add_argument(
+        "--min-weth",
+        type=parse_weth,
+        default=parse_weth(str(MIN_LIQUIDITY_WETH)),
+        help=f"minimum pool value used in the printed summary (default {MIN_LIQUIDITY_WETH}). "
+             "The snapshot itself keeps every valued pool.",
+    )
+    return parser.parse_args(argv)
 
 
 def elapsed(start: float) -> float:
     return round(time.perf_counter() - start, 3)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    min_weth_wei = args.min_weth
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     run_start = time.perf_counter()
     stage_seconds: dict[str, float] = {}
@@ -292,17 +321,24 @@ def main() -> None:
     stage_start = time.perf_counter()
     all_pools = v2_pools + v3_pools
     weth = TOKEN_WHITELIST[WETH_SYMBOL]
-    kept, dropped_pools = filter_by_liquidity(all_pools, weth, MIN_LIQUIDITY_WETH * WEI_PER_ETHER)
-    table = threshold_table(all_pools, weth)
-    stage_seconds["liquidity_filter"] = elapsed(stage_start)
+    valued, dropped_pools = assign_values(all_pools, weth)
+    table = threshold_table(valued)
+    at_min = pools_at_least(valued, min_weth_wei)
+    stage_seconds["value_pools"] = elapsed(stage_start)
     for reason, count in dropped_pools.items():
-        logger.info("dropped %d pools: %s", count, reason)
+        logger.info("left %d pools out of the snapshot: %s", count, reason)
 
     stage_start = time.perf_counter()
-    snapshot_tokens, dropped_tokens = split_tokens_by_use(tokens, kept)
-    for entry in dropped_tokens:
-        logger.info("dropped token %s: %s", entry["symbol"], entry["reason"])
-    snapshot_path = write_snapshot(block, snapshot_tokens, kept)
+    snapshot_tokens, tokens_without_pools = split_tokens_by_use(
+        tokens, valued, "no pool that could be valued"
+    )
+    min_weth_label = format_weth(min_weth_wei)
+    _tokens_at_min, tokens_below_min = split_tokens_by_use(
+        tokens, at_min, f"no pool worth >= {min_weth_label} WETH"
+    )
+    for entry in tokens_below_min:
+        logger.info("token %s: %s", entry["symbol"], entry["reason"])
+    snapshot_path = write_snapshot(block, snapshot_tokens, valued)
     stage_seconds["write_snapshot"] = elapsed(stage_start)
 
     total_seconds = time.perf_counter() - run_start
@@ -312,19 +348,22 @@ def main() -> None:
         "tokens_checked": len(TOKEN_WHITELIST),
         "tokens_verified": len(tokens),
         "tokens_in_snapshot": len(snapshot_tokens),
-        "dropped_tokens": dropped_tokens,
+        "tokens_without_pools": tokens_without_pools,
         "v2_factory_all_pairs_length": v2_factory_lengths,
         "v2_get_pair_calls": get_pair_calls,
         "v2_pairs_existing": len(v2_pairs),
         "v3_get_pool_calls": get_pool_calls,
         "v3_pools_existing": len(v3_refs),
         "v3_pools_zero_liquidity": v3_zero_liquidity,
-        "pools_before_filter_by_dex": count_by_dex(all_pools),
-        "pools_after_filter": len(kept),
-        "pools_after_filter_by_dex": count_by_dex(kept),
-        "v3_pools_after_filter_by_fee_bps": count_v3_by_fee_bps(kept),
         "pools_dropped_by_reason": dropped_pools,
-        "min_liquidity_weth": MIN_LIQUIDITY_WETH,
+        "pools_in_snapshot": len(valued),
+        "pools_in_snapshot_by_dex": count_by_dex(valued),
+        "min_weth": min_weth_label,
+        "pools_at_min_weth": len(at_min),
+        "pools_at_min_weth_by_dex": count_by_dex(at_min),
+        "v3_pools_at_min_weth_by_fee_bps": count_v3_by_fee_bps(at_min),
+        "tokens_at_min_weth": len(tokens_used_by(at_min)),
+        "tokens_below_min_weth": tokens_below_min,
         "threshold_table": table,
         "multicall_batch_size": MULTICALL_BATCH_SIZE,
         "rpc_requests": setup_requests + client.rpc_requests,

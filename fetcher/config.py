@@ -86,7 +86,7 @@ WETH_SYMBOL: str = "WETH"
 # Pin the snapshot a couple of blocks behind head to avoid reorged blocks.
 BLOCK_OFFSET_FROM_LATEST: int = 2
 
-MIN_LIQUIDITY_WETH: int = 10
+MIN_LIQUIDITY_WETH: int = 1
 
 # Thresholds for the sensitivity table: (label in WETH, value in wei).
 THRESHOLD_TABLE_WETH: list[tuple[str, int]] = [

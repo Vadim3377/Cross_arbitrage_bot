@@ -44,6 +44,7 @@ class Pool:
     sqrt_price_x96: int | None = None
     liquidity: int | None = None
     tick: int | None = None
+    value_weth_wei: int | None = None
 
 
 def checked_token1(pool_address: str, token0: str, token_a: str, token_b: str) -> str:
