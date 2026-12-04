@@ -5,11 +5,13 @@ snapshot would silently break them. These tests need no network.
 """
 
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
 from web3 import Web3
 
+from oracle.brute import weth_to_wei
 from fetcher.config import (
     CHAIN_ID,
     DEX_NAMES,
@@ -22,9 +24,15 @@ from fetcher.config import (
 )
 
 BASE_POOL_KEYS = {
-    "address", "dex", "model", "token0", "token1", "reserve0", "reserve1", "fee_bps", "value_weth",
+    "address", "dex", "model", "token0", "token1", "reserve0", "reserve1", "fee_bps",
+    "value_weth", "depth_1pct_weth",
 }
-V3_EXTRA_KEYS = {"sqrt_price_x96", "liquidity", "tick"}
+V3_EXTRA_KEYS = {"sqrt_price_x96", "liquidity", "tick", "tick_spacing"}
+# A V3 pool has either tick data (and per-direction truncation flags) or the
+# in-range-only flag, never both.
+V3_TICK_DATA_KEYS = {"ticks", "tick_range_covered", "depth_truncated"}
+V3_NO_TICK_DATA_KEYS = {"depth_in_range_only"}
+SNAPSHOT_MIN_VALUE_WEI = 10**17
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -37,7 +45,9 @@ def snapshot_paths() -> list[Path]:
     return paths
 
 
+@lru_cache(maxsize=None)
 def load(path: Path) -> dict:
+    """Cached: snapshots are large and every test reads the same file."""
     with open(path, encoding="utf-8") as file:
         return json.load(file)
 
@@ -105,6 +115,10 @@ def test_pools(path: Path):
         assert is_positive_decimal_string(pool["reserve0"])
         assert is_positive_decimal_string(pool["reserve1"])
         assert is_weth_decimal_string(pool["value_weth"])
+        assert weth_to_wei(pool["value_weth"]) >= SNAPSHOT_MIN_VALUE_WEI
+        assert len(pool["depth_1pct_weth"]) == 2
+        for depth in pool["depth_1pct_weth"]:
+            assert is_weth_decimal_string(depth)
         if pool["model"] == MODEL_V2:
             check_v2_pool(pool)
         elif pool["model"] == MODEL_V3_VIRTUAL:
@@ -125,12 +139,37 @@ def check_v3_pool(pool: dict) -> None:
     allowed_fees = set()
     for fee in V3_FEE_TIERS:
         allowed_fees.add(fee // PIPS_PER_BPS)
-    assert set(pool.keys()) == BASE_POOL_KEYS | V3_EXTRA_KEYS
     assert pool["dex"] == V3_DEX_NAME
     assert pool["fee_bps"] in allowed_fees
     assert is_positive_decimal_string(pool["sqrt_price_x96"])
     assert is_positive_decimal_string(pool["liquidity"])
     assert isinstance(pool["tick"], int)
+    assert isinstance(pool["tick_spacing"], int) and pool["tick_spacing"] > 0
+    if "ticks" in pool:
+        assert set(pool.keys()) == BASE_POOL_KEYS | V3_EXTRA_KEYS | V3_TICK_DATA_KEYS
+        check_tick_data(pool)
+    else:
+        assert set(pool.keys()) == BASE_POOL_KEYS | V3_EXTRA_KEYS | V3_NO_TICK_DATA_KEYS
+        assert pool["depth_in_range_only"] is True
+
+
+def check_tick_data(pool: dict) -> None:
+    """Ticks are [tick, liquidityNet] integer strings, ascending, on the
+    tick spacing grid, and inside the covered range."""
+    lowest, highest = pool["tick_range_covered"]
+    assert lowest <= pool["tick"] <= highest
+    previous = None
+    for tick_text, net_text in pool["ticks"]:
+        tick = int(tick_text)
+        int(net_text)
+        assert tick % pool["tick_spacing"] == 0
+        assert lowest <= tick <= highest
+        if previous is not None:
+            assert tick > previous
+        previous = tick
+    assert len(pool["depth_truncated"]) == 2
+    for flag in pool["depth_truncated"]:
+        assert isinstance(flag, bool)
 
 
 @pytest.mark.parametrize("path", SNAPSHOTS, ids=lambda path: path.name)
@@ -141,6 +180,6 @@ def test_meta_file_matches(path: Path):
     meta = load(meta_path)
     assert meta["block"] == snapshot["block"]
     assert meta["pools_in_snapshot"] == len(snapshot["pools"])
-    # The snapshot keeps every valued pool, so the 0 WETH row must describe it exactly.
-    assert meta["threshold_table"]["0"]["total"] == len(snapshot["pools"])
-    assert meta["threshold_table"]["0"]["tokens"] == len(snapshot["tokens"])
+    # The snapshot keeps every pool worth >= 0.1 WETH, so that row describes it exactly.
+    assert meta["value_table"]["0.1"]["total"] == len(snapshot["pools"])
+    assert meta["value_table"]["0.1"]["tokens"] == len(snapshot["tokens"])
