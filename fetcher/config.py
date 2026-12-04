@@ -8,12 +8,30 @@ CHAIN_ID: int = 1
 
 MULTICALL3_ADDRESS: str = "0xcA11bde05977b3631167028862bE2a173976CA11"
 
-FACTORIES: dict[str, str] = {
+ZERO_ADDRESS: str = "0x0000000000000000000000000000000000000000"
+
+V2_FACTORIES: dict[str, str] = {
     "uniswap_v2": "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",
     "sushiswap": "0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac",
 }
 
 V2_FEE_BPS: int = 30
+
+V3_DEX_NAME: str = "uniswap_v3"
+V3_FACTORY: str = "0x1F98431c8aD98523631AE4a59f267346ea31F984"
+
+# V3 fee tiers in hundredths of a basis point ("pips"), as the factory uses them.
+V3_FEE_TIERS: list[int] = [100, 500, 3000, 10000]
+PIPS_PER_BPS: int = 100
+
+# A known factory setting used to prove the V3 factory address is genuine.
+V3_CHECK_FEE: int = 3000
+V3_CHECK_TICK_SPACING: int = 60
+
+DEX_NAMES: list[str] = ["uniswap_v2", "sushiswap", V3_DEX_NAME]
+
+MODEL_V2: str = "v2"
+MODEL_V3_VIRTUAL: str = "v3_virtual"
 
 # Liquid mainnet ERC-20s as {expected on-chain symbol: checksummed address}.
 # Written from memory, so discover.py checks every entry on-chain
@@ -69,6 +87,16 @@ WETH_SYMBOL: str = "WETH"
 BLOCK_OFFSET_FROM_LATEST: int = 2
 
 MIN_LIQUIDITY_WETH: int = 10
+
+# Thresholds for the sensitivity table: (label in WETH, value in wei).
+THRESHOLD_TABLE_WETH: list[tuple[str, int]] = [
+    ("0", 0),
+    ("0.01", 10**16),
+    ("0.1", 10**17),
+    ("1", 10**18),
+    ("5", 5 * 10**18),
+    ("10", 10 * 10**18),
+]
 
 MULTICALL_BATCH_SIZE: int = 500
 MAX_BATCH_RETRIES: int = 3

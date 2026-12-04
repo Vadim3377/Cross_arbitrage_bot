@@ -1,11 +1,11 @@
 """Entry point: python -m fetcher.discover
 
-Finds Uniswap V2 / SushiSwap pools between whitelisted tokens and writes
-data/snapshot_<block>.json for the C++ solver.
+Finds Uniswap V2, SushiSwap and Uniswap V3 pools between whitelisted tokens
+and writes data/snapshot_<block>.json for the C++ solver.
 
-We look up whitelist x whitelist pairs through each factory instead of
-enumerating all ~400k V2 pairs: it needs a few thousand calls instead of
-hundreds of thousands, and the tokens we care about are the liquid ones anyway.
+We look up whitelist x whitelist pools through each factory instead of
+enumerating every pool ever created: it needs a few thousand calls instead
+of hundreds of thousands, and the tokens we care about are the liquid ones.
 """
 
 import json
@@ -22,37 +22,45 @@ from fetcher import abi
 from fetcher.config import (
     BLOCK_OFFSET_FROM_LATEST,
     CHAIN_ID,
-    FACTORIES,
+    DEX_NAMES,
     MAX_BATCH_RETRIES,
     MIN_LIQUIDITY_WETH,
+    MODEL_V3_VIRTUAL,
     MULTICALL_BATCH_SIZE,
+    THRESHOLD_TABLE_WETH,
     TOKEN_WHITELIST,
-    V2_FEE_BPS,
+    V3_DEX_NAME,
+    V3_FEE_TIERS,
+    PIPS_PER_BPS,
     WETH_SYMBOL,
 )
 from fetcher.liquidity import filter_by_liquidity
-from fetcher.models import PairRef, Pool, Token
+from fetcher.models import Pool, Token
 from fetcher.multicall import Call, MulticallClient
+from fetcher.v2 import fetch_v2_pools, find_v2_pairs, verify_v2_factories
+from fetcher.v3 import fetch_v3_pools, find_v3_pools, verify_v3_factory
 
 logger = logging.getLogger(__name__)
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-ZERO_ADDRESS = "0x0000000000000000000000000000000000000000"
 RPC_TIMEOUT_SECONDS = 60
 WEI_PER_ETHER = 10**18
 
 
 def connect() -> Web3:
-    """Connect using RPC_URL from .env so no endpoint or key is committed."""
+    """Build the client from RPC_URL in .env so no endpoint or key is committed."""
     load_dotenv()
     rpc_url = os.environ.get("RPC_URL")
     if not rpc_url:
         raise RuntimeError("RPC_URL is not set. Copy .env.example to .env and fill it in.")
-    w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": RPC_TIMEOUT_SECONDS}))
+    return Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": RPC_TIMEOUT_SECONDS}))
+
+
+def check_chain(w3: Web3) -> None:
+    """Refuse to run against the wrong network: addresses are mainnet-only."""
     chain_id = w3.eth.chain_id
     if chain_id != CHAIN_ID:
         raise RuntimeError(f"RPC is on chain {chain_id}, expected {CHAIN_ID}")
-    return w3
 
 
 def pin_block(w3: Web3) -> int:
@@ -109,94 +117,6 @@ def verify_tokens(client: MulticallClient) -> list[Token]:
     return tokens
 
 
-def verify_factories(client: MulticallClient) -> dict[str, int]:
-    """Confirm each factory address is a live V2 factory (allPairsLength > 0)."""
-    names = list(FACTORIES.keys())
-    calls: list[Call] = []
-    for name in names:
-        calls.append(Call(FACTORIES[name], abi.encode_call(abi.FACTORY_ALL_PAIRS_LENGTH, [], [])))
-    results = client.run(calls)
-
-    lengths: dict[str, int] = {}
-    for name, result in zip(names, results):
-        if not result.success or len(result.data) == 0:
-            raise RuntimeError(f"{name}: allPairsLength() failed at {FACTORIES[name]}")
-        length = abi.decode_uint(result.data)
-        if length == 0:
-            raise RuntimeError(f"{name}: allPairsLength() is 0 at {FACTORIES[name]}")
-        lengths[name] = length
-    return lengths
-
-
-def find_pairs(client: MulticallClient, tokens: list[Token]) -> tuple[list[PairRef], int]:
-    """getPair for every unordered token pair on every factory.
-
-    Returns the existing pairs and the number of getPair calls made.
-    """
-    candidates: list[tuple[str, str, str]] = []
-    for i in range(len(tokens)):
-        for j in range(i + 1, len(tokens)):
-            for dex in FACTORIES:
-                candidates.append((dex, tokens[i].address, tokens[j].address))
-
-    calls: list[Call] = []
-    for dex, token_a, token_b in candidates:
-        data = abi.encode_call(abi.FACTORY_GET_PAIR, ["address", "address"], [token_a, token_b])
-        calls.append(Call(FACTORIES[dex], data))
-    results = client.run(calls)
-
-    pairs: list[PairRef] = []
-    for (dex, token_a, token_b), result in zip(candidates, results):
-        if not result.success:
-            raise RuntimeError(f"{dex}: getPair({token_a}, {token_b}) failed")
-        pair_address = abi.decode_address(result.data)
-        if pair_address == ZERO_ADDRESS:
-            continue
-        pairs.append(PairRef(address=pair_address, dex=dex, token_a=token_a, token_b=token_b))
-    return pairs, len(calls)
-
-
-def fetch_pools(client: MulticallClient, pairs: list[PairRef]) -> list[Pool]:
-    """Read token0 and reserves for every existing pair.
-
-    token0 tells us which reserve belongs to which token. V2 always sorts
-    tokens by address, so we also check that as a sanity test of the data.
-    """
-    calls: list[Call] = []
-    for pair in pairs:
-        calls.append(Call(pair.address, abi.encode_call(abi.PAIR_TOKEN0, [], [])))
-        calls.append(Call(pair.address, abi.encode_call(abi.PAIR_GET_RESERVES, [], [])))
-    results = client.run(calls)
-
-    pools: list[Pool] = []
-    for index, pair in enumerate(pairs):
-        token0_result = results[2 * index]
-        reserves_result = results[2 * index + 1]
-        if not token0_result.success or not reserves_result.success:
-            raise RuntimeError(f"{pair.dex}: reading pair {pair.address} failed")
-
-        token0 = abi.decode_address(token0_result.data)
-        token1 = pair.token_b
-        if token0 == pair.token_b:
-            token1 = pair.token_a
-        elif token0 != pair.token_a:
-            raise RuntimeError(f"{pair.address}: token0 {token0} is not one of its tokens")
-        if int(token0, 16) > int(token1, 16):
-            raise RuntimeError(f"{pair.address}: token0 is not the lower address")
-
-        reserve0, reserve1 = abi.decode_reserves(reserves_result.data)
-        pools.append(Pool(
-            address=pair.address,
-            dex=pair.dex,
-            token0=token0,
-            token1=token1,
-            reserve0=reserve0,
-            reserve1=reserve1,
-            fee_bps=V2_FEE_BPS,
-        ))
-    return pools
-
-
 def tokens_used_by(pools: list[Pool]) -> set[str]:
     used: set[str] = set()
     for pool in pools:
@@ -207,20 +127,75 @@ def tokens_used_by(pools: list[Pool]) -> set[str]:
 
 def count_by_dex(pools: list[Pool]) -> dict[str, int]:
     counts: dict[str, int] = {}
-    for dex in FACTORIES:
+    for dex in DEX_NAMES:
         counts[dex] = 0
     for pool in pools:
         counts[pool.dex] += 1
     return counts
 
 
-def write_snapshot(block: int, tokens: list[Token], pools: list[Pool]) -> Path:
-    """Write the snapshot the C++ solver reads.
+def count_v3_by_fee_bps(pools: list[Pool]) -> dict[str, int]:
+    """Kept V3 pools per fee tier, keyed by fee in bps (as a string for JSON)."""
+    counts: dict[str, int] = {}
+    for fee in V3_FEE_TIERS:
+        counts[str(fee // PIPS_PER_BPS)] = 0
+    for pool in pools:
+        if pool.dex == V3_DEX_NAME:
+            counts[str(pool.fee_bps)] += 1
+    return counts
 
-    Reserves are written as decimal strings: JSON numbers are often parsed as
-    doubles, which would silently lose precision on uint112 values.
+
+def threshold_table(pools: list[Pool], weth: str) -> dict[str, dict[str, int]]:
+    """Pools kept per DEX at several thresholds.
+
+    Shows how sensitive the pool count is to MIN_LIQUIDITY_WETH, so the
+    threshold choice can be justified with data rather than picked blind.
     """
-    sorted_pools = sorted(pools, key=lambda pool: (pool.dex, pool.address))
+    table: dict[str, dict[str, int]] = {}
+    for label, wei in THRESHOLD_TABLE_WETH:
+        kept, _dropped = filter_by_liquidity(pools, weth, wei)
+        row = count_by_dex(kept)
+        row["total"] = len(kept)
+        table[label] = row
+    return table
+
+
+def print_threshold_table(table: dict[str, dict[str, int]]) -> None:
+    columns = DEX_NAMES + ["total"]
+    print("min WETH | " + " | ".join(columns))
+    for label, row in table.items():
+        cells = []
+        for column in columns:
+            cells.append(str(row[column]))
+        print(f"{label:>8} | " + " | ".join(cells))
+
+
+def pool_to_json(pool: Pool) -> dict:
+    """Snapshot form of a pool.
+
+    Big integers are written as decimal strings: JSON numbers are often
+    parsed as doubles, which would silently lose precision on uint112/uint160.
+    """
+    entry = {
+        "address": pool.address,
+        "dex": pool.dex,
+        "model": pool.model,
+        "token0": pool.token0,
+        "token1": pool.token1,
+        "reserve0": str(pool.reserve0),
+        "reserve1": str(pool.reserve1),
+        "fee_bps": pool.fee_bps,
+    }
+    if pool.model == MODEL_V3_VIRTUAL:
+        entry["sqrt_price_x96"] = str(pool.sqrt_price_x96)
+        entry["liquidity"] = str(pool.liquidity)
+        entry["tick"] = pool.tick
+    return entry
+
+
+def write_snapshot(block: int, tokens: list[Token], pools: list[Pool]) -> Path:
+    """Write the snapshot the C++ solver reads, in a stable order for diffs."""
+    sorted_pools = sorted(pools, key=lambda pool: (pool.dex, pool.fee_bps, pool.address))
     snapshot = {
         "chain_id": CHAIN_ID,
         "block": block,
@@ -235,15 +210,7 @@ def write_snapshot(block: int, tokens: list[Token], pools: list[Pool]) -> Path:
             "decimals": token.decimals,
         })
     for pool in sorted_pools:
-        snapshot["pools"].append({
-            "address": pool.address,
-            "dex": pool.dex,
-            "token0": pool.token0,
-            "token1": pool.token1,
-            "reserve0": str(pool.reserve0),
-            "reserve1": str(pool.reserve1),
-            "fee_bps": pool.fee_bps,
-        })
+        snapshot["pools"].append(pool_to_json(pool))
     path = DATA_DIR / f"snapshot_{block}.json"
     write_json(path, snapshot)
     return path
@@ -256,6 +223,27 @@ def write_json(path: Path, content: dict) -> None:
         file.write("\n")
 
 
+def split_tokens_by_use(tokens: list[Token], pools: list[Pool]) -> tuple[list[Token], list[dict]]:
+    """Tokens that appear in a kept pool, and the rest with the reason they were left out."""
+    used = tokens_used_by(pools)
+    kept: list[Token] = []
+    dropped: list[dict] = []
+    for token in tokens:
+        if token.address in used:
+            kept.append(token)
+        else:
+            dropped.append({
+                "symbol": token.symbol,
+                "address": token.address,
+                "reason": f"no pool with >= {MIN_LIQUIDITY_WETH} WETH of liquidity",
+            })
+    return kept, dropped
+
+
+def elapsed(start: float) -> float:
+    return round(time.perf_counter() - start, 3)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     run_start = time.perf_counter()
@@ -263,78 +251,92 @@ def main() -> None:
 
     stage_start = time.perf_counter()
     w3 = connect()
+    check_chain(w3)
     block = pin_block(w3)
-    # connect() makes 1 request (chain id) and pin_block() makes 1 (block number).
+    # check_chain and pin_block are one RPC request each and nothing else.
     setup_requests = 2
+    setup_rpc_seconds = time.perf_counter() - stage_start
     client = MulticallClient(w3, block, MULTICALL_BATCH_SIZE, MAX_BATCH_RETRIES)
-    stage_seconds["pin_block"] = round(time.perf_counter() - stage_start, 3)
+    stage_seconds["pin_block"] = elapsed(stage_start)
     logger.info("pinned block %d", block)
 
     stage_start = time.perf_counter()
     tokens = verify_tokens(client)
-    stage_seconds["verify_tokens"] = round(time.perf_counter() - stage_start, 3)
+    stage_seconds["verify_tokens"] = elapsed(stage_start)
     logger.info("verified %d tokens", len(tokens))
 
     stage_start = time.perf_counter()
-    factory_pair_counts = verify_factories(client)
-    stage_seconds["verify_factories"] = round(time.perf_counter() - stage_start, 3)
-    logger.info("factories ok: %s", factory_pair_counts)
+    v2_factory_lengths = verify_v2_factories(client)
+    verify_v3_factory(client)
+    stage_seconds["verify_factories"] = elapsed(stage_start)
+    logger.info("factories ok: %s and %s", v2_factory_lengths, V3_DEX_NAME)
 
     stage_start = time.perf_counter()
-    pairs, get_pair_calls = find_pairs(client, tokens)
-    stage_seconds["get_pairs"] = round(time.perf_counter() - stage_start, 3)
-    logger.info("%d getPair calls, %d pairs exist", get_pair_calls, len(pairs))
+    v2_pairs, get_pair_calls = find_v2_pairs(client, tokens)
+    stage_seconds["v2_get_pairs"] = elapsed(stage_start)
+    logger.info("%d getPair calls, %d V2 pairs exist", get_pair_calls, len(v2_pairs))
 
     stage_start = time.perf_counter()
-    pools = fetch_pools(client, pairs)
-    stage_seconds["fetch_reserves"] = round(time.perf_counter() - stage_start, 3)
+    v3_refs, get_pool_calls = find_v3_pools(client, tokens)
+    stage_seconds["v3_get_pools"] = elapsed(stage_start)
+    logger.info("%d getPool calls, %d V3 pools exist", get_pool_calls, len(v3_refs))
 
     stage_start = time.perf_counter()
+    v2_pools = fetch_v2_pools(client, v2_pairs)
+    stage_seconds["v2_fetch_reserves"] = elapsed(stage_start)
+
+    stage_start = time.perf_counter()
+    v3_pools, v3_zero_liquidity = fetch_v3_pools(client, v3_refs)
+    stage_seconds["v3_fetch_state"] = elapsed(stage_start)
+
+    stage_start = time.perf_counter()
+    all_pools = v2_pools + v3_pools
     weth = TOKEN_WHITELIST[WETH_SYMBOL]
-    kept, dropped_pools = filter_by_liquidity(pools, weth, MIN_LIQUIDITY_WETH * WEI_PER_ETHER)
-    stage_seconds["liquidity_filter"] = round(time.perf_counter() - stage_start, 3)
+    kept, dropped_pools = filter_by_liquidity(all_pools, weth, MIN_LIQUIDITY_WETH * WEI_PER_ETHER)
+    table = threshold_table(all_pools, weth)
+    stage_seconds["liquidity_filter"] = elapsed(stage_start)
     for reason, count in dropped_pools.items():
         logger.info("dropped %d pools: %s", count, reason)
 
     stage_start = time.perf_counter()
-    used = tokens_used_by(kept)
-    snapshot_tokens: list[Token] = []
-    dropped_tokens: list[dict[str, str]] = []
-    for token in tokens:
-        if token.address in used:
-            snapshot_tokens.append(token)
-        else:
-            dropped_tokens.append({
-                "symbol": token.symbol,
-                "address": token.address,
-                "reason": f"no pool with >= {MIN_LIQUIDITY_WETH} WETH of liquidity",
-            })
+    snapshot_tokens, dropped_tokens = split_tokens_by_use(tokens, kept)
     for entry in dropped_tokens:
         logger.info("dropped token %s: %s", entry["symbol"], entry["reason"])
     snapshot_path = write_snapshot(block, snapshot_tokens, kept)
-    stage_seconds["write_snapshot"] = round(time.perf_counter() - stage_start, 3)
+    stage_seconds["write_snapshot"] = elapsed(stage_start)
 
+    total_seconds = time.perf_counter() - run_start
+    rpc_wait_seconds = setup_rpc_seconds + client.rpc_seconds
     meta = {
         "block": block,
         "tokens_checked": len(TOKEN_WHITELIST),
         "tokens_verified": len(tokens),
         "tokens_in_snapshot": len(snapshot_tokens),
         "dropped_tokens": dropped_tokens,
-        "factory_all_pairs_length": factory_pair_counts,
-        "get_pair_calls": get_pair_calls,
-        "pairs_existing": len(pairs),
+        "v2_factory_all_pairs_length": v2_factory_lengths,
+        "v2_get_pair_calls": get_pair_calls,
+        "v2_pairs_existing": len(v2_pairs),
+        "v3_get_pool_calls": get_pool_calls,
+        "v3_pools_existing": len(v3_refs),
+        "v3_pools_zero_liquidity": v3_zero_liquidity,
+        "pools_before_filter_by_dex": count_by_dex(all_pools),
         "pools_after_filter": len(kept),
         "pools_after_filter_by_dex": count_by_dex(kept),
+        "v3_pools_after_filter_by_fee_bps": count_v3_by_fee_bps(kept),
         "pools_dropped_by_reason": dropped_pools,
         "min_liquidity_weth": MIN_LIQUIDITY_WETH,
+        "threshold_table": table,
         "multicall_batch_size": MULTICALL_BATCH_SIZE,
         "rpc_requests": setup_requests + client.rpc_requests,
+        "rpc_wait_seconds": round(rpc_wait_seconds, 3),
+        "rpc_wait_fraction": round(rpc_wait_seconds / total_seconds, 3),
         "stage_seconds": stage_seconds,
-        "total_seconds": round(time.perf_counter() - run_start, 3),
+        "total_seconds": round(total_seconds, 3),
     }
     write_json(DATA_DIR / f"snapshot_{block}.meta.json", meta)
     logger.info("wrote %s", snapshot_path)
     print(json.dumps(meta, indent=2))
+    print_threshold_table(table)
 
 
 if __name__ == "__main__":
