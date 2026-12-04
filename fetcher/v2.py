@@ -1,17 +1,25 @@
-"""Uniswap V2-style pool discovery (Uniswap V2 and SushiSwap).
+"""Uniswap V2-style pools (Uniswap V2 and SushiSwap).
 
 Both DEXes use the same factory and pair contracts, so one code path serves
 both; only the factory address differs.
 """
 
+import logging
+
 from fetcher import abi
 from fetcher.config import MODEL_V2, V2_FACTORIES, V2_FEE_BPS, ZERO_ADDRESS
-from fetcher.models import PairRef, Pool, Token, checked_token1
+from fetcher.models import PairRef, Pool, Token, sorted_pair
 from fetcher.multicall import Call, MulticallClient
+
+logger = logging.getLogger(__name__)
 
 
 def verify_v2_factories(client: MulticallClient) -> dict[str, int]:
-    """Confirm each factory address is a live V2 factory (allPairsLength > 0)."""
+    """Confirm each factory address is a live V2 factory (allPairsLength > 0).
+
+    The lengths are also the integrity check for log-based discovery: the
+    number of PairCreated events must equal allPairsLength at the same block.
+    """
     names = list(V2_FACTORIES.keys())
     calls: list[Call] = []
     for name in names:
@@ -30,8 +38,35 @@ def verify_v2_factories(client: MulticallClient) -> dict[str, int]:
     return lengths
 
 
+def v2_refs_from_logs(dex: str, logs: list[dict], all_pairs_length: int) -> list[PairRef]:
+    """Turn PairCreated logs into pairs, checking none is missing or extra.
+
+    Each PairCreated carries allPairsLength right after that pair was made,
+    i.e. its 1-based index. A complete scan sees every index 1..N exactly
+    once, where N is allPairsLength at the pinned block. Anything else means
+    a chunk was lost or duplicated, so we stop.
+    """
+    refs: list[PairRef] = []
+    indices: set[int] = set()
+    for log in logs:
+        topics = log["topics"]
+        token0 = abi.address_from_topic(bytes.fromhex(topics[1][2:]))
+        token1 = abi.address_from_topic(bytes.fromhex(topics[2][2:]))
+        pair, index = abi.decode_pair_created_data(bytes.fromhex(log["data"][2:]))
+        indices.add(index)
+        refs.append(PairRef(address=pair, dex=dex, token0=token0, token1=token1, fee_bps=V2_FEE_BPS))
+
+    if len(logs) != all_pairs_length:
+        raise RuntimeError(
+            f"{dex}: found {len(logs)} PairCreated logs but allPairsLength() is {all_pairs_length}"
+        )
+    if indices != set(range(1, all_pairs_length + 1)):
+        raise RuntimeError(f"{dex}: PairCreated indices are not exactly 1..{all_pairs_length}")
+    return refs
+
+
 def find_v2_pairs(client: MulticallClient, tokens: list[Token]) -> tuple[list[PairRef], int]:
-    """getPair for every unordered token pair on every V2 factory.
+    """Whitelist mode: getPair for every unordered token pair on every factory.
 
     Returns the existing pairs and the number of getPair calls made.
     """
@@ -54,49 +89,44 @@ def find_v2_pairs(client: MulticallClient, tokens: list[Token]) -> tuple[list[Pa
         pair_address = abi.decode_address(result.data)
         if pair_address == ZERO_ADDRESS:
             continue
-        pairs.append(PairRef(
-            address=pair_address,
-            dex=dex,
-            token_a=token_a,
-            token_b=token_b,
-            fee_bps=V2_FEE_BPS,
-        ))
+        token0, token1 = sorted_pair(token_a, token_b)
+        pairs.append(PairRef(address=pair_address, dex=dex, token0=token0, token1=token1, fee_bps=V2_FEE_BPS))
     return pairs, len(calls)
 
 
-def fetch_v2_pools(client: MulticallClient, pairs: list[PairRef]) -> list[Pool]:
-    """Read token0 and reserves for every existing V2 pair.
+def fetch_v2_pools(client: MulticallClient, refs: list[PairRef]) -> tuple[list[Pool], dict[str, int]]:
+    """getReserves for every pair; drop pairs that fail or are empty.
 
     A V2 pair's reserves are the tokens it holds (as of its last sync), so
-    they double as the balances used by the liquidity filter. That saves two
-    balanceOf calls per pair.
+    they double as the balances used for valuation. Returns the pools and
+    counts of drops by reason.
     """
     calls: list[Call] = []
-    for pair in pairs:
-        calls.append(Call(pair.address, abi.encode_call(abi.PAIR_TOKEN0, [], [])))
-        calls.append(Call(pair.address, abi.encode_call(abi.PAIR_GET_RESERVES, [], [])))
+    for ref in refs:
+        calls.append(Call(ref.address, abi.encode_call(abi.PAIR_GET_RESERVES, [], [])))
     results = client.run(calls)
 
     pools: list[Pool] = []
-    for index, pair in enumerate(pairs):
-        token0_result = results[2 * index]
-        reserves_result = results[2 * index + 1]
-        if not token0_result.success or not reserves_result.success:
-            raise RuntimeError(f"{pair.dex}: reading pair {pair.address} failed")
-
-        token0 = abi.decode_address(token0_result.data)
-        token1 = checked_token1(pair.address, token0, pair.token_a, pair.token_b)
-        reserve0, reserve1 = abi.decode_reserves(reserves_result.data)
+    dropped = {"getReserves failed": 0, "empty reserves": 0}
+    for ref, result in zip(refs, results):
+        if not result.success or len(result.data) == 0:
+            dropped["getReserves failed"] += 1
+            continue
+        reserve0, reserve1 = abi.decode_reserves(result.data)
+        if reserve0 == 0 or reserve1 == 0:
+            dropped["empty reserves"] += 1
+            continue
         pools.append(Pool(
-            address=pair.address,
-            dex=pair.dex,
+            address=ref.address,
+            dex=ref.dex,
             model=MODEL_V2,
-            token0=token0,
-            token1=token1,
+            token0=ref.token0,
+            token1=ref.token1,
             reserve0=reserve0,
             reserve1=reserve1,
             balance0=reserve0,
             balance1=reserve1,
-            fee_bps=pair.fee_bps,
+            fee_bps=ref.fee_bps,
         ))
-    return pools
+    logger.info("V2 pools with state: %d, dropped %s", len(pools), dropped)
+    return pools, dropped

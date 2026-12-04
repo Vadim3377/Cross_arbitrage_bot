@@ -12,12 +12,16 @@ class Token:
 
 @dataclass
 class PairRef:
-    """A pool that a factory says exists, before we have read its state."""
+    """A pool that a factory says exists, before we have read its state.
+
+    token0 < token1 by address: both V2 and V3 factories sort a pool's tokens
+    this way, and PairCreated/PoolCreated report them in that order.
+    """
 
     address: str
     dex: str
-    token_a: str
-    token_b: str
+    token0: str
+    token1: str
     fee_bps: int
 
 
@@ -27,8 +31,8 @@ class Pool:
 
     reserve0/reserve1 define the swap curve the solver uses: real reserves for
     V2, virtual reserves for V3. balance0/balance1 are the tokens the pool
-    actually holds, used only to judge how much liquidity it has. For V2 the
-    two are the same thing. All amounts are Python ints, never floats.
+    actually holds, used to judge how much liquidity it has. For V2 the two
+    are the same thing. All amounts are Python ints, never floats.
     """
 
     address: str
@@ -44,22 +48,20 @@ class Pool:
     sqrt_price_x96: int | None = None
     liquidity: int | None = None
     tick: int | None = None
+    tick_spacing: int | None = None
     value_weth_wei: int | None = None
+    # V3 only, when tick data was fetched: (tick, liquidityNet) ascending,
+    # and the tick range the fetched bitmap words cover.
+    ticks: list[tuple[int, int]] | None = None
+    tick_range: tuple[int, int] | None = None
+    # Per direction: [token0 -> token1, token1 -> token0].
+    depth_wei: list[int] | None = None
+    depth_truncated: list[bool] | None = None
+    depth_in_range_only: bool = False
 
 
-def checked_token1(pool_address: str, token0: str, token_a: str, token_b: str) -> str:
-    """Given a pool's token0, return its token1, checking the data is sane.
-
-    Both V2 and V3 sort a pool's tokens by address. If token0 is not one of
-    the tokens we asked the factory about, or is not the lower address,
-    something is wrong with the data and we stop rather than guess.
-    """
-    if token0 == token_a:
-        token1 = token_b
-    elif token0 == token_b:
-        token1 = token_a
-    else:
-        raise RuntimeError(f"{pool_address}: token0 {token0} is not one of its tokens")
-    if int(token0, 16) > int(token1, 16):
-        raise RuntimeError(f"{pool_address}: token0 is not the lower address")
-    return token1
+def sorted_pair(token_a: str, token_b: str) -> tuple[str, str]:
+    """(token0, token1) as the factories order them: lower address first."""
+    if int(token_a, 16) < int(token_b, 16):
+        return token_a, token_b
+    return token_b, token_a
