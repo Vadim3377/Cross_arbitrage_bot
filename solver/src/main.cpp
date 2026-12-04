@@ -1,9 +1,13 @@
 // Solver entry point (skeleton).
 // Loads a snapshot written by fetcher/discover.py and prints what it contains.
 //
-// Reserves are uint112 on-chain, which does not fit in 64 bits, so they are
-// parsed from decimal strings into unsigned __int128 (a GCC/Clang extension).
+// Reserves are parsed into double. The solver only needs them to rank paths
+// by log-price, where double's ~15-16 significant digits are plenty. Exact
+// integer maths (what a trade really returns) lives in Python, which checks
+// every candidate the solver finds. This also keeps the code portable: a
+// 128-bit integer type would be a GCC/Clang-only extension.
 
+#include <cmath>
 #include <cstdint>
 #include <exception>
 #include <fstream>
@@ -15,7 +19,6 @@
 
 #include <nlohmann/json.hpp>
 
-using u128 = unsigned __int128;
 using json = nlohmann::json;
 
 struct Token {
@@ -27,10 +30,11 @@ struct Token {
 struct Pool {
     std::string address;
     std::string dex;
+    std::string model;
     std::string token0;
     std::string token1;
-    u128 reserve0;
-    u128 reserve1;
+    double reserve0;
+    double reserve1;
     int fee_bps;
 };
 
@@ -41,25 +45,27 @@ struct Snapshot {
     std::vector<Pool> pools;
 };
 
-// Parse a non-negative decimal string, failing on bad characters or overflow
-// instead of silently wrapping around.
-u128 parse_u128(const std::string& text) {
+// Reserves are written as decimal strings. Check the format first, because
+// std::stod alone would also accept things like "1e5" or " 12abc".
+double parse_reserve(const std::string& text) {
     if (text.empty()) {
-        throw std::runtime_error("empty integer string");
+        throw std::runtime_error("empty reserve string");
     }
-    const u128 max_value = ~static_cast<u128>(0);
-    u128 value = 0;
     for (char c : text) {
         if (c < '0' || c > '9') {
-            throw std::runtime_error("not a decimal integer: " + text);
+            throw std::runtime_error("reserve is not a decimal integer: " + text);
         }
-        u128 digit = static_cast<u128>(c - '0');
-        if (value > (max_value - digit) / 10) {
-            throw std::runtime_error("integer overflows 128 bits: " + text);
-        }
-        value = value * 10 + digit;
     }
-    return value;
+    return std::stod(text);
+}
+
+// Weight of the edge "swap token_in -> token_out" through one pool:
+//   w = -ln(gamma * R_out / R_in),  gamma = 1 - fee_bps / 10000.
+// gamma * R_out / R_in is the marginal exchange rate after fees, so a cycle
+// whose weights sum to less than zero multiplies money by more than one.
+double edge_weight(double reserve_in, double reserve_out, int fee_bps) {
+    double gamma = 1.0 - static_cast<double>(fee_bps) / 10000.0;
+    return -std::log(gamma * reserve_out / reserve_in);
 }
 
 Snapshot load_snapshot(const std::string& path) {
@@ -85,20 +91,40 @@ Snapshot load_snapshot(const std::string& path) {
         Pool pool;
         pool.address = item.at("address").get<std::string>();
         pool.dex = item.at("dex").get<std::string>();
+        pool.model = item.at("model").get<std::string>();
         pool.token0 = item.at("token0").get<std::string>();
         pool.token1 = item.at("token1").get<std::string>();
-        pool.reserve0 = parse_u128(item.at("reserve0").get<std::string>());
-        pool.reserve1 = parse_u128(item.at("reserve1").get<std::string>());
+        pool.reserve0 = parse_reserve(item.at("reserve0").get<std::string>());
+        pool.reserve1 = parse_reserve(item.at("reserve1").get<std::string>());
         pool.fee_bps = item.at("fee_bps").get<int>();
         snapshot.pools.push_back(pool);
     }
     return snapshot;
 }
 
+// Each pool gives two directed edges. Counting the finite ones checks that
+// every weight can be computed (no zero reserves, no fee >= 100%).
+int count_finite_edges(const std::vector<Pool>& pools) {
+    int finite = 0;
+    for (const Pool& pool : pools) {
+        double forward = edge_weight(pool.reserve0, pool.reserve1, pool.fee_bps);
+        double backward = edge_weight(pool.reserve1, pool.reserve0, pool.fee_bps);
+        if (std::isfinite(forward)) {
+            finite += 1;
+        }
+        if (std::isfinite(backward)) {
+            finite += 1;
+        }
+    }
+    return finite;
+}
+
 void print_summary(const Snapshot& snapshot) {
     std::map<std::string, int> pools_per_dex;
+    std::map<std::string, int> pools_per_model;
     for (const Pool& pool : snapshot.pools) {
         pools_per_dex[pool.dex] += 1;
+        pools_per_model[pool.model] += 1;
     }
 
     std::cout << "chain_id: " << snapshot.chain_id << "\n";
@@ -106,8 +132,14 @@ void print_summary(const Snapshot& snapshot) {
     std::cout << "tokens: " << snapshot.tokens.size() << "\n";
     std::cout << "pools: " << snapshot.pools.size() << "\n";
     for (const auto& entry : pools_per_dex) {
-        std::cout << "  " << entry.first << ": " << entry.second << "\n";
+        std::cout << "  dex " << entry.first << ": " << entry.second << "\n";
     }
+    for (const auto& entry : pools_per_model) {
+        std::cout << "  model " << entry.first << ": " << entry.second << "\n";
+    }
+    std::cout << "directed edges with finite weight: "
+              << count_finite_edges(snapshot.pools) << " of "
+              << 2 * snapshot.pools.size() << "\n";
 }
 
 int main(int argc, char** argv) {
