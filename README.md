@@ -105,14 +105,18 @@ construction, but its cost grows like (branching factor)^k. A separate Python im
 serves as a test oracle: on the committed snapshot and 200 random graphs, both return identical cycle
 sets with bit-identical weights.
 
-**Bellman-Ford / SPFA (textbook baseline).** Detects a negative cycle in O(V·E). With no pool
-filter it found exactly one negative cycle, and that cycle does not pass through WETH. It
-finds *a* cycle, not one I can trade from the token I hold, which is the limitation described
+**Bellman-Ford / SPFA (textbook baseline).** Detects a negative cycle in O(V·E). By design it
+stops at the first proof of a negative cycle and returns only the cycles its predecessor
+pointers form at that moment, not all of them: with no pool filter it returned one, while the
+graph has 89,538 negative cycles through WETH within 4 hops. The one it returned does not pass
+through WETH. It finds *a* cycle, not one I can trade from the token I hold, which is the limitation described
 by Zhang et al. [3].
 
 **Hop-bounded DP (fast detector).** dp[h][v] is the best walk weight from WETH to v in h edges,
-computed in O(k·E). With no pool filter, at k = 4 it reported 3 negative closed walks, of which
-only 2 were simple cycles: the DP optimises over walks, which may revisit a token. It is a fast
+computed in O(k·E). It returns at most one closed walk per length, the best one, so at k = 4
+with no pool filter it returned 3 (h = 2, 3, 4). One of the three revisits a token (the 2-hop
+loop taken twice), so it is not a tradeable cycle: the DP optimises over walks, which may
+revisit a token. It is a fast
 way to ask "is there a loop?", not a way to list them.
 
 **Depth matters more than search.** With no filter, DFS found 89,538 negative cycles out of
