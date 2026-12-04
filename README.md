@@ -126,6 +126,10 @@ in C++17.
 
 ## How to reproduce
 
+All results reproduce from the committed snapshot (`data/snapshot_26558577.json` and its
+`.meta.json`) without any RPC access: build the solver and run it, or run `pytest`. Fetching is
+only needed for a new snapshot.
+
 Requirements: Python 3.11+, a C++17 compiler (GCC or Clang), CMake 3.16+ and Ninja
 (`pip install cmake ninja` works).
 
@@ -133,7 +137,7 @@ With `make`:
 
 ```bash
 make setup                                            # .venv + requirements
-cp .env.example .env                                  # set RPC_URL
+cp .env.example .env                                  # set RPC_URL and LOGS_RPC_URL
 make fetch                                            # writes data/snapshot_<block>.json
 make build
 make test
@@ -145,13 +149,29 @@ Or the same steps by hand:
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                  # set RPC_URL
-python -m fetcher.discover                            # writes data/snapshot_<block>.json
+cp .env.example .env                                  # set RPC_URL and LOGS_RPC_URL
+python -m fetcher.discover                            # full discovery, writes data/snapshot_<block>.json
+python -m fetcher.discover --refresh                  # later runs: new logs + current state only
 cmake -S solver -B solver/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build solver/build
 ./solver/build/solver data/snapshot_<block>.json
 pytest
 ```
+
+**Fetch times (measured).** Full discovery reads every pool-creation event since each factory was
+deployed. `eth_getLogs` goes to `LOGS_RPC_URL` (Infura; this plan allows at most 10,000 blocks per
+request), everything else to `RPC_URL`. The creation logs are cached in `data/cache/`, which is not
+committed, so a later run only fetches blocks added since.
+
+| Run | Time | Of which getLogs |
+|---|---|---|
+| Full fetch | 3,822 s (63.7 min) | 2,684 s prefetch + 66 s catch-up; 3,625 requests |
+| `--refresh` straight after | 860 s (14.3 min) | 3 requests, 0.4 s |
+
+The full-fetch time started from a partly filled cache: Uniswap V2 logs up to block 22,428,942 were
+already cached by earlier interrupted runs; SushiSwap and Uniswap V3 were fetched from their
+deployment blocks. That run also predates a valuation fix that shrank the tick-data stage from 216 s to 32 s, so a full fetch today would be about 3 minutes shorter. A `--refresh` is almost all pool-state reads (V2 462 s, V3 244 s), which are
+repeated every run because state changes every block.
 
 ## References
 
