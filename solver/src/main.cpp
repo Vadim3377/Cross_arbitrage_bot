@@ -142,7 +142,7 @@ double solve(const std::string& command, const Graph& graph, int start, int k, C
         enumerate_cycles(graph, start, k, store);
     } else if (command == "pruned") {
         auto table_start = std::chrono::steady_clock::now();
-        std::vector<double> best_back = compute_best_back(graph, start, k);
+        BestBack best_back = compute_best_back(graph, start, k);
         best_back_ms = elapsed_ms(table_start, std::chrono::steady_clock::now());
         pruned_dfs(graph, start, k, best_back, store);
     } else if (command == "bf") {

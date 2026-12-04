@@ -31,9 +31,25 @@ const double INF = std::numeric_limits<double>::infinity();
 // missed cycle. The value comes from the task specification.
 const double PRUNE_TOLERANCE = 1e-12;
 
-// Index of best_back[h][v] in the flat array.
-std::size_t back_index(int h, int v, int num_tokens) {
-    return static_cast<std::size_t>(h) * num_tokens + v;
+// Index of best_back[h][row] in the flat table, row being a compact index.
+std::size_t back_index(int h, int row, int num_rows) {
+    return static_cast<std::size_t>(h) * num_rows + row;
+}
+
+// Step 1a: which tokens get a row. Only tokens with at least one outgoing
+// edge, plus start: a token with no way out can never get back to start, so
+// its bound is +infinity at every h and needs no storage. Rows are numbered
+// in token order.
+void assign_rows(const Graph& graph, int start, BestBack& best_back) {
+    best_back.row.assign(graph.num_tokens, -1);
+    best_back.num_rows = 0;
+    for (int u = 0; u < graph.num_tokens; ++u) {
+        bool has_edges = graph.offsets[u + 1] > graph.offsets[u];
+        if (has_edges || u == start) {
+            best_back.row[u] = best_back.num_rows;
+            best_back.num_rows += 1;
+        }
+    }
 }
 
 // Everything the recursion needs, passed by reference instead of globals.
@@ -42,7 +58,7 @@ struct PrunedState {
     const Graph& graph;
     int start;
     int max_hops;
-    const std::vector<double>& best_back;
+    const BestBack& best_back;
     std::vector<char> on_path;     // token already visited on the current path
     std::vector<int> path_edges;   // edge ids from start to the current token
     CycleStore& out;
@@ -56,7 +72,7 @@ struct PrunedState {
 // If even sum + that minimum is not negative, no cycle below can be.
 bool cannot_close_negative(const PrunedState& state, int token, int hops, double sum) {
     int remaining = state.max_hops - hops;
-    double bound = state.best_back[back_index(remaining, token, state.graph.num_tokens)];
+    double bound = best_back_at(state.best_back, remaining, token);
     return sum + bound > PRUNE_TOLERANCE;
 }
 
@@ -113,47 +129,76 @@ void extend_pruned(PrunedState& state, int token, double path_sum) {
 
 // Step 1: lower bounds on the cost of getting back to start.
 //
-//   best_back[h * V + v] = minimum weight of any walk from v to start using
-//                          AT MOST h edges; +infinity if there is none.
+//   best_back[h][v] = minimum weight of any walk from v to start using
+//                     AT MOST h edges; +infinity if there is none.
 //
 // "Walk": tokens and pools may repeat. That makes the bound easy to compute
 // and still safe: every simple path is a walk, so the minimum over walks is
 // never above the weight of the path the DFS will actually take.
-std::vector<double> compute_best_back(const Graph& graph, int start, int k) {
-    int num_tokens = graph.num_tokens;
-    std::vector<double> best_back(static_cast<std::size_t>(k + 1) * num_tokens, INF);
+//
+// Stored only for tokens with outgoing edges (assign_rows), so the cost
+// follows the filtered graph, not the size of the snapshot's token list.
+// Rows are filled from the same edges in the same CSR order as a table over
+// every token would be, so each bound is the same double.
+BestBack compute_best_back(const Graph& graph, int start, int k) {
+    BestBack best_back;
+    assign_rows(graph, start, best_back);
+    int num_rows = best_back.num_rows;
+    best_back.table.assign(static_cast<std::size_t>(k + 1) * num_rows, INF);
+
+    // The tokens that own a row, in row order: the only ones the loop visits.
+    std::vector<int> token_of_row;
+    token_of_row.reserve(num_rows);
+    for (int u = 0; u < graph.num_tokens; ++u) {
+        if (best_back.row[u] >= 0) {
+            token_of_row.push_back(u);
+        }
+    }
 
     // h = 0: with no edges you are home only if you are already at start.
-    best_back[back_index(0, start, num_tokens)] = 0.0;
+    best_back.table[back_index(0, best_back.row[start], num_rows)] = 0.0;
 
     for (int h = 1; h <= k; ++h) {
-        for (int u = 0; u < num_tokens; ++u) {
+        for (int row = 0; row < num_rows; ++row) {
+            int u = token_of_row[row];
             // "At most h edges" includes "at most h - 1": start from the
             // previous row, so the bound never gets worse as h grows.
-            double best = best_back[back_index(h - 1, u, num_tokens)];
+            double best = best_back.table[back_index(h - 1, row, num_rows)];
 
             // Or take one edge u -> t first and then the best way home from
             // t with one edge fewer. The CSR arrays list exactly the edges
-            // leaving u, so no reverse graph is needed: one pass over all
-            // edges per h, O(k * E) in total.
+            // leaving u, so no reverse graph is needed: one pass over the
+            // filtered graph's edges per h, O(k * E') in total.
             for (int edge = graph.offsets[u]; edge < graph.offsets[u + 1]; ++edge) {
-                int t = graph.targets[edge];
-                double via_t = graph.weights[edge] + best_back[back_index(h - 1, t, num_tokens)];
+                int t_row = best_back.row[graph.targets[edge]];
+                // A target with no row has no way out: +infinity, skip it.
+                if (t_row < 0) {
+                    continue;
+                }
+                double via_t = graph.weights[edge] + best_back.table[back_index(h - 1, t_row, num_rows)];
                 if (via_t < best) {
                     best = via_t;
                 }
             }
-            best_back[back_index(h, u, num_tokens)] = best;
+            best_back.table[back_index(h, row, num_rows)] = best;
         }
     }
     return best_back;
+}
+
+double best_back_at(const BestBack& best_back, int h, int v) {
+    int row = best_back.row[v];
+    if (row < 0) {
+        return INF;
+    }
+    return best_back.table[back_index(h, row, best_back.num_rows)];
 }
 
 // Step 2: negative cycles through start, pruned by best_back.
 //
 // Output: exactly the cycles enumerate_cycles (dfs.cpp) finds for the same
 // graph, start and k whose sum_w < 0, one add_cycle call each.
-void pruned_dfs(const Graph& graph, int start, int k, const std::vector<double>& best_back,
+void pruned_dfs(const Graph& graph, int start, int k, const BestBack& best_back,
                 CycleStore& output) {
     PrunedState state{graph, start, k, best_back, std::vector<char>(graph.num_tokens, 0), {}, output};
     state.path_edges.reserve(k);
