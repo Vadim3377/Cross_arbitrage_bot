@@ -1,9 +1,13 @@
 # Multi-Hop DeFi Arbitrage Bot
+
 Vadim Pankov
 
 ## Summary
 
-TODO
+AMM pools price tokens independently, so their prices drift apart. A loop of swaps that returns more
+of the starting token than it spent is an arbitrage. Modelling tokens as vertices and pools as edges
+weighted by −log(rate) turns every such loop into a negative cycle. The bot reads pool states at one
+block, builds this graph, and searches it for short, profitable negative cycles.
 
 ## Findings
 
@@ -11,11 +15,89 @@ TODO
 
 ## How it works
 
-TODO
+### 1. A pool
+
+A constant-product pool holds reserves $R_{in}, R_{out}$ of two tokens. Swapping an input $x$
+(fee factor $\gamma = 1 - \text{fee}$) pays out
+
+$$\text{out}(x) = \frac{\gamma \, x \, R_{out}}{R_{in} + \gamma \, x}$$
+
+For a small trade the rate is $r = \gamma R_{out}/R_{in}$. For a larger trade it gets worse
+(slippage). The price depends only on the pool's own reserves, so it changes only when someone
+trades against that pool.
+
+### 2. How to earn on pools
+
+Pools do not see each other. A large trade on one pool moves its price and leaves the others
+unchanged, so the same pair can be priced differently on two pools, and cross rates can become
+inconsistent: going A → B → C can give a different rate from A → C directly. Buying where a token is
+cheap and selling where it is dear returns more of the starting token. All hops can run in one
+transaction, so there is no inventory risk. What limits profit is slippage, fees and gas.
+
+### 3. Why a graph
+
+Comparing each pair across exchanges finds only 2-hop opportunities. A profitable route can pass
+through any sequence of pools and tokens, so the natural structure is a directed multigraph: tokens
+are vertices, and each pool gives two directed edges, one per swap direction, labelled with its rate.
+Pools on the same pair become parallel edges. The rate of a route is the product of its edge rates.
+
+### 4. Arbitrage as a negative cycle
+
+A loop is profitable when $\prod r_i > 1$. Setting each edge weight to $w = -\ln r$ gives
+
+$$\prod_i r_i > 1 \iff \sum_i w_i < 0,$$
+
+so a profitable loop is a **negative cycle**, a standard graph problem (Bellman-Ford detects one in
+$O(VE)$). Three practical requirements go beyond plain detection and shape the rest of the design:
+the cycle must pass through a token I hold, it must be short because every hop costs gas, and its
+trade size must account for slippage.
+
+### 5. What the model needs as data
+
+For every pool: its two tokens, its reserves and its fee, all read at the **same block**, because a
+loop is only real if its prices existed at the same time. That is the specification for pool
+discovery.
+
+### Pipeline
+
+Python reads the pools and writes a snapshot. C++ searches the snapshot's graph. Python checks
+results with exact on-chain maths. The snapshot is a file, so every result can be rerun without
+network access.
 
 ## Pool discovery
 
-TODO
+**One block.** Every read is pinned to a single block number, as required in §5.
+
+**Which pools.** Enumerating every pair ever created (over 500,000 on Uniswap V2) is slow, and almost
+all of them are empty. Instead, I take 42 major tokens and ask each factory contract whether a pool
+exists for each pair: `getPair` on Uniswap V2 and SushiSwap, `getPool` for each of Uniswap V3's four
+fee tiers. Token addresses are verified against their on-chain `symbol()` and `decimals()` before use.
+
+**Batching.** Thousands of reads are bundled through Multicall3 into 24 RPC requests.
+
+**V2 is not enough.** Uniswap V2 and SushiSwap gave only 46 pools worth at least 10 WETH: liquidity
+has moved to Uniswap V3. A V3 pool concentrates liquidity in price ranges, but inside its current
+range it behaves exactly like a constant-product pool with virtual reserves
+
+$$x = \frac{L}{\sqrt{P}}, \qquad y = L\sqrt{P},$$
+
+where $L$ is the active liquidity and $\sqrt{P}$ comes from the pool's `sqrtPriceX96`. So V3 pools
+enter the same edge model as V2 pools, with their own fee. Of 459 V3 pools found, 262 had no
+liquidity in range and were dropped.
+
+**Minimum size.** A nearly empty pool can show a large price gap that disappears at any real trade
+size, so pools are filtered by value in WETH (real token balances, priced through each token's
+deepest WETH pool):
+
+| Min WETH | Uniswap V2 | SushiSwap | Uniswap V3 | Total |
+|---|---|---|---|---|
+| 0 | 178 | 108 | 197 | 483 |
+| 1 | 50 | 26 | 131 | **207** |
+| 10 | 29 | 17 | 95 | 141 |
+
+I use 1 WETH (207 pools, 39 tokens, block 26557676), with 10 WETH as a comparison.
+
+**Speed.** Fetching takes 12.75 s, of which about 75% is waiting on RPC.
 
 ## Path finding
 
@@ -31,44 +113,31 @@ TODO
 
 ## Assumptions
 
-TODO
+- All pools are read at the same block.
+- A V3 pool is modelled as a constant-product pool with virtual reserves, valid only while a trade stays within its current price range.
+- Pools worth less than 1 WETH are excluded.
 
 ## Language choice
 
-TODO
+Put the fast language where the time goes. Fetching is I/O-bound (about 75% of its time is RPC wait,
+most of the rest is decoding), so Python is fine there, and its arbitrary-precision integers
+reproduce on-chain maths exactly. Graph search is CPU-bound and is what gets benchmarked, so it is
+in C++17.
 
 ## How to reproduce
 
-Requirements: Python 3.11+, a C++17 compiler on PATH (GCC or Clang), CMake 3.16+
-and Ninja. CMake and Ninja can also be installed with `pip install cmake ninja`.
-
-With `make`:
-
-```
-make setup        # create .venv and install requirements
-make fetch        # needs .env with RPC_URL (copy .env.example)
-make build
-make test
-./solver/build/solver data/snapshot_<block>.json
-```
-
-Without `make`, the same steps by hand (on Windows use `.venv\Scripts\python`):
-
-```
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m fetcher.discover
+```bash
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                  # set RPC_URL
+python -m fetcher.discover                            # writes data/snapshot_<block>.json
 cmake -S solver -B solver/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build solver/build
-.venv/bin/python -m pytest tests
 ./solver/build/solver data/snapshot_<block>.json
+pytest
 ```
-
-Snapshots in `data/` are committed, so the build, the tests and the solver
-run without any RPC access.
-
-TODO
 
 ## References
 
-TODO
+1. Multicall3: github.com/mds1/multicall
+2. Uniswap Labs. "A Primer on Uniswap v3 Math." 2023.
