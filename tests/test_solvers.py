@@ -8,6 +8,7 @@ already checks against the Python oracle.
           each hop count h, if the DFS has a negative h-hop cycle, the DP
           reports an h-hop walk at least as cheap
   pruned  output must equal the DFS's negative cycles exactly
+  auto    output must equal both the DFS's negative cycles and pruned's
 
 Real data: the dev snapshot (data/dev/snapshot_dev.json, whitelist mode),
 k = 2, 3, 4, at the default thresholds and with no thresholds at all (the
@@ -167,7 +168,20 @@ def check_pruned(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs
         assert_same_cycle(found, expected)
 
 
-CHECKS = {"bf": check_bf, "dp": check_dp, "pruned": check_pruned}
+def check_auto(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs_negative: list[dict],
+               tmp_path: Path) -> None:
+    """auto runs one of the two DFS solvers; whichever it picks, the output
+    must be identical to both."""
+    auto = solver_cycles("auto", snapshot_path, k, min_weth, min_depth, tmp_path / "auto.json")
+    pruned = solver_cycles("pruned", snapshot_path, k, min_weth, min_depth, tmp_path / "pruned.json")
+    for reference in (dfs_negative, pruned):
+        assert len(auto) == len(reference)
+        for found, expected in zip(auto, reference):
+            assert cycle_key(found) == cycle_key(expected)
+            assert_same_cycle(found, expected)
+
+
+CHECKS = {"bf": check_bf, "dp": check_dp, "pruned": check_pruned, "auto": check_auto}
 
 
 # --- Real data -------------------------------------------------------------------
@@ -191,7 +205,7 @@ def dev_snapshot() -> Path:
     return DEV_SNAPSHOT
 
 
-@pytest.mark.parametrize("solver", ["bf", "dp", "pruned"])
+@pytest.mark.parametrize("solver", ["bf", "dp", "pruned", "auto"])
 @pytest.mark.parametrize("min_weth, min_depth", REAL_THRESHOLDS)
 @pytest.mark.parametrize("k", REAL_KS)
 def test_dev_snapshot(solver: str, k: int, min_weth: str, min_depth: str, dev_snapshot: Path,
@@ -202,7 +216,7 @@ def test_dev_snapshot(solver: str, k: int, min_weth: str, min_depth: str, dev_sn
 
 # --- Random data -----------------------------------------------------------------
 
-@pytest.mark.parametrize("solver", ["bf", "dp", "pruned"])
+@pytest.mark.parametrize("solver", ["bf", "dp", "pruned", "auto"])
 @pytest.mark.parametrize("seed", RANDOM_SEEDS)
 def test_random_graph(solver: str, seed: int, tmp_path: Path):
     snapshot, k, min_weth, min_depth = random_case(seed)
@@ -272,3 +286,13 @@ def test_pruned_visits_no_more_nodes(k: int, dev_snapshot: Path):
     assert pruned["negative cycles"] == plain["negative cycles"]
     assert int(pruned["nodes visited"]) <= int(plain["nodes visited"])
     assert int(plain["branches cut"]) == 0
+
+
+@pytest.mark.parametrize("k, expected", [(2, "dfs"), (3, "dfs"), (4, "pruned"), (5, "pruned")])
+def test_auto_reports_its_choice(k: int, expected: str, dev_snapshot: Path):
+    """auto must say which DFS it ran and why, following the k rule."""
+    result = run_solver("auto", dev_snapshot, k, "0", "0", ["--count-only"])
+    assert result.returncode == 0, result.stderr
+    counts = parse_counts(result.stdout)
+    assert counts["solver"] == expected
+    assert counts["auto chose"].startswith(expected + " (k = ")

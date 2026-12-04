@@ -3,7 +3,7 @@
 //   solver <snapshot.json>
 //       Print what the snapshot contains.
 //
-//   solver {dfs, pruned, bf, dp} --snapshot F [--start 0xC02a...] [--k 3]
+//   solver {dfs, pruned, auto, bf, dp} --snapshot F [--start 0xC02a...] [--k 3]
 //          [--min-weth 1] [--min-depth 1] [--out F | --count-only]
 //       Build the graph from pools worth at least --min-weth, keeping only
 //       swap directions whose 1% depth is at least --min-depth, and look for
@@ -11,6 +11,7 @@
 //       mainnet WETH):
 //         dfs     every simple cycle with 2..k hops (dfs.hpp)
 //         pruned  the negative ones among them, pruned search (pruned.hpp)
+//         auto    the negative ones, via dfs or pruned by k (PRUNED_FROM_K)
 //         bf      negative cycles found by Bellman-Ford/SPFA (bellman_ford.hpp)
 //         dp      cheapest closed walk of each length 1..k (hop_dp.hpp)
 //       Print counts and two median-of-5 timings:
@@ -46,6 +47,12 @@ const int TIMING_RUNS = 5;
 // Mainnet WETH. The default start is the address, not the symbol "WETH",
 // because spam tokens reuse that symbol.
 const char* const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
+// "auto" uses the pruned DFS from this k on, the plain DFS below it. Fitted
+// to measurements on snapshot 26558577 (README, Path finding): at k = 2 and 3
+// the plain DFS was faster on median under every filter tried (259 to 30,975
+// pools), at k = 4 the pruned DFS was faster under every filter. The pool
+// count did not move the crossover in that range, so the rule uses k only.
+const int PRUNED_FROM_K = 4;
 
 struct SolverOptions {
     std::string command;
@@ -62,12 +69,26 @@ struct SolverOptions {
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
-              << "  solver {dfs,pruned,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
+              << "  solver {dfs,pruned,auto,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
                  " [--min-depth 1] [--out F | --count-only] [--all]\n";
 }
 
 bool is_solver_command(const std::string& command) {
-    return command == "dfs" || command == "pruned" || command == "bf" || command == "dp";
+    return command == "dfs" || command == "pruned" || command == "auto" || command == "bf" ||
+           command == "dp";
+}
+
+// Which DFS "auto" runs, and the reason printed with it. Both return the
+// same cycles (the negative ones), so the choice only affects speed.
+std::string choose_dfs(int k, std::string& reason) {
+    if (k >= PRUNED_FROM_K) {
+        reason = "k = " + std::to_string(k) + " >= " + std::to_string(PRUNED_FROM_K) +
+                 ": pruned was faster at every measured k >= 4";
+        return "pruned";
+    }
+    reason = "k = " + std::to_string(k) + " < " + std::to_string(PRUNED_FROM_K) +
+             ": plain was faster on median at every measured k <= 3 (building the bound table costs more than it cuts)";
+    return "dfs";
 }
 
 // Flags come in "--name value" pairs, except the bare --count-only and --all. Anything
@@ -172,12 +193,19 @@ int run_solver(const SolverOptions& options) {
     Graph graph = build_graph(snapshot, parse_weth(options.min_weth), parse_weth(options.min_depth));
     int start = find_start_token(snapshot, options.start);
 
+    // "auto" resolves to the plain or the pruned DFS before anything runs.
+    std::string solver = options.command;
+    std::string auto_reason;
+    if (options.command == "auto") {
+        solver = choose_dfs(options.k, auto_reason);
+    }
+
     // Untimed warm-up that only counts. Its totals are the exact capacity the
     // store needs, so the timed runs never reallocate; clear_store keeps it.
     CycleStore store;
-    store.negative_only = options.command == "dfs" && !options.all;
+    store.negative_only = solver == "dfs" && !options.all;
     store.count_only = true;
-    solve(options.command, graph, start, options.k, store);
+    solve(solver, graph, start, options.k, store);
     if (!options.count_only) {
         reserve_store(store, store.num_kept, store.num_kept_edges);
     }
@@ -190,7 +218,7 @@ int run_solver(const SolverOptions& options) {
     for (int run = 0; run < TIMING_RUNS; ++run) {
         clear_store(store);
         auto run_start = std::chrono::steady_clock::now();
-        best_back_ms.push_back(solve(options.command, graph, start, options.k, store));
+        best_back_ms.push_back(solve(solver, graph, start, options.k, store));
         auto enumerated = std::chrono::steady_clock::now();
         if (!options.count_only) {
             std::vector<int> order = canonical_order(store, graph);
@@ -201,7 +229,10 @@ int run_solver(const SolverOptions& options) {
         output_ms.push_back(elapsed_ms(enumerated, output_done));
     }
 
-    std::cout << "solver: " << options.command << "\n";
+    std::cout << "solver: " << solver << "\n";
+    if (options.command == "auto") {
+        std::cout << "auto chose: " << solver << " (" << auto_reason << ")\n";
+    }
     std::cout << "k: " << options.k << "\n";
     std::cout << "pools: " << graph.num_pools << "\n";
     std::cout << "edges: " << num_edges(graph) << "\n";
@@ -211,13 +242,13 @@ int run_solver(const SolverOptions& options) {
     if (!options.count_only) {
         print_extra_counts(options, store, graph, start);
     }
-    if (options.command == "dfs" || options.command == "pruned") {
+    if (solver == "dfs" || solver == "pruned") {
         std::cout << "nodes visited: " << store.nodes_visited << "\n";
         std::cout << "branches cut: " << store.branches_cut << "\n";
     }
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "enumeration_ms (median of " << TIMING_RUNS << "): " << median(enumeration_ms) << "\n";
-    if (options.command == "pruned") {
+    if (solver == "pruned") {
         std::cout << "  of which best_back_ms (median of " << TIMING_RUNS << "): "
                   << median(best_back_ms) << "\n";
     }
