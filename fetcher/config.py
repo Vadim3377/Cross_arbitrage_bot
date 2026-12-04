@@ -86,17 +86,52 @@ WETH_SYMBOL: str = "WETH"
 # Pin the snapshot a couple of blocks behind head to avoid reorged blocks.
 BLOCK_OFFSET_FROM_LATEST: int = 2
 
+WEI_PER_WETH: int = 10**18
+
+# Default minimum pool value for the printed summary (consumers take their own).
 MIN_LIQUIDITY_WETH: int = 1
 
-# Thresholds for the sensitivity table: (label in WETH, value in wei).
-THRESHOLD_TABLE_WETH: list[tuple[str, int]] = [
-    ("0", 0),
-    ("0.01", 10**16),
+# Pools worth less than this are not written to the snapshot at all.
+SNAPSHOT_MIN_VALUE_WEI: int = 10**17
+
+# A token gets a WETH price only from a WETH pool worth at least this much;
+# a price read from a tinier pool is too easy to distort.
+PRICE_REFERENCE_MIN_WEI: int = 10**18
+
+# V3 pools worth at least this much get their tick data fetched.
+TICK_DATA_MIN_VALUE_WEI: int = 10**18
+# Bitmap words fetched on each side of the current one. One word covers
+# 256 x tickSpacing ticks, e.g. about +-46% in price for tickSpacing 60.
+TICK_WORDS_EACH_SIDE: int = 3
+
+# Meta-file tables: (label in WETH, value in wei).
+VALUE_THRESHOLDS_WETH: list[tuple[str, int]] = [
     ("0.1", 10**17),
     ("1", 10**18),
-    ("5", 5 * 10**18),
+    ("10", 10 * 10**18),
+    ("100", 100 * 10**18),
+]
+DEPTH_THRESHOLDS_WETH: list[tuple[str, int]] = [
+    ("0.1", 10**17),
+    ("1", 10**18),
     ("10", 10 * 10**18),
 ]
 
 MULTICALL_BATCH_SIZE: int = 500
 MAX_BATCH_RETRIES: int = 3
+
+# Factory deployment blocks: logs are scanned from here. Verified at runtime
+# (no contract code one block earlier, code at this block).
+V2_FACTORY_DEPLOY_BLOCKS: dict[str, int] = {
+    "uniswap_v2": 10000835,
+    "sushiswap": 10794229,
+}
+V3_FACTORY_DEPLOY_BLOCK: int = 12369621
+
+# eth_getLogs block range: start here, shrink when the RPC refuses (too
+# many results, or a timeout), and double after a few successes in a row.
+# Creation events are sparse, so wide ranges usually fit under the
+# provider's result cap (Infura: 10,000 logs per request).
+LOGS_INITIAL_BLOCK_RANGE: int = 500_000
+LOGS_MAX_BLOCK_RANGE: int = 2_000_000
+LOGS_GROW_AFTER_SUCCESSES: int = 3
