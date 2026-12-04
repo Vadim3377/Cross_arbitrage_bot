@@ -9,6 +9,10 @@ endif
 
 PYTHON := $(VENV_BIN)/python
 
+# Ninja behaves the same on Windows, Linux and macOS. Without it, CMake on
+# Windows picks a Visual Studio generator. Override: make build CMAKE_GENERATOR=...
+CMAKE_GENERATOR ?= Ninja
+
 .PHONY: setup fetch build test
 
 setup:
@@ -19,7 +23,7 @@ fetch:
 	$(PYTHON) -m fetcher.discover
 
 build:
-	cmake -S solver -B solver/build -DCMAKE_BUILD_TYPE=Release
+	cmake -S solver -B solver/build -G "$(CMAKE_GENERATOR)" -DCMAKE_BUILD_TYPE=Release
 	cmake --build solver/build
 
 test:
