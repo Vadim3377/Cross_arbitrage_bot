@@ -162,6 +162,9 @@ cmake --build solver/build
 pytest
 ```
 
+Linting (optional): `pip install -r requirements-dev.txt` adds pyflakes; run
+`python -m pyflakes fetcher oracle tests`.
+
 **Fetch times (measured).** Full discovery reads every pool-creation event since each factory was
 deployed. `eth_getLogs` goes to `LOGS_RPC_URL` (Infura; this plan allows at most 10,000 blocks per
 request), everything else to `RPC_URL`. The creation logs are cached in `data/cache/`, which is not
@@ -171,7 +174,7 @@ committed, so a later run only fetches blocks added since.
 |---|---|---|
 | Full fetch | 3,822 s (63.7 min) | 2,684 s prefetch + 66 s catch-up; 3,625 requests |
 | `--refresh --full-state` (all 609,054 pools) | 860 s (14.3 min) | 3 requests, 0.4 s |
-| `--refresh` (30,975 tracked pools) | 106 s | 3 requests, 0.4 s |
+| `--refresh` (30,975 tracked pools, token cache filled) | 91 s | 3 requests, 0.4 s |
 
 The full-fetch time started from a partly filled cache: Uniswap V2 logs up to block 22,428,942 were
 already cached by earlier interrupted runs; SushiSwap and Uniswap V3 were fetched from their
@@ -182,10 +185,49 @@ measured before `--refresh` tracked pools, when it read every pool's state; that
 
 A plain `--refresh` re-reads state only for tracked pools: those in the latest snapshot in `data/`
 (worth at least 0.1 WETH) plus every pool created since that snapshot's block. State changes every
-block, so these are re-read every run. Its 106 s split into: V2 state 19 s, V3 state 8 s, token
-metadata 42 s, V3 tick data 27 s, and 4 s to load the creation-log index. Use `--full-state` from
-time to time, and before publishing a snapshot: a pool that was empty at the last full read can be
-refilled later, and only a full state read notices it.
+block, so these are re-read every run. Token symbols and decimals do not change, so they are cached
+in `data/cache/tokens.json` and only new tokens are read; the first run that fills this cache spent
+46 s on them, later runs under 1 s. The measured 91 s split into: V2 state 27 s, V3 state 11 s, V3
+tick data 35 s, 8 s to load the creation-log index, 4 s to catch up the logs, and 0.6 s of token
+metadata. RPC wait was 64% of it.
+
+Use `--full-state` from time to time, and before publishing a snapshot: a pool that was empty at the
+last full read can be refilled later, and only a full state read notices it. It also re-reads all
+token metadata.
+
+## Reviewer quick start
+
+**Level 1: no RPC, the committed snapshot.** Everything in the write-up can be checked this way.
+It needs Python 3.11+, a C++17 compiler, CMake and Ninja; `pip` and the first CMake configure
+download packages (nlohmann/json for the solver), but nothing talks to a blockchain node.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate                      # Windows (Git Bash): source .venv/Scripts/activate
+pip install -r requirements-dev.txt
+cmake -S solver -B solver/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build solver/build
+pytest
+./solver/build/solver data/snapshot_26558577.json
+./solver/build/solver dfs --snapshot data/snapshot_26558577.json --k 3 --min-weth 1 --min-depth 1
+python -m oracle.brute --snapshot data/snapshot_26558577.json --k 3 --min-weth 1 --min-depth 1
+```
+
+`pytest` includes the differential tests (C++ against the Python oracle on the committed snapshot
+and 200 random graphs). The two `dfs`/`oracle` commands print the same cycle counts.
+
+**Level 2: a fresh snapshot.** Needs `RPC_URL` (any mainnet node, recent state only) and
+`LOGS_RPC_URL` (one that serves `eth_getLogs` back to block 10,000,835, e.g. Infura) in `.env`.
+
+```bash
+cp .env.example .env                           # fill in RPC_URL and LOGS_RPC_URL
+python -m fetcher.discover                     # first fetch: builds data/cache/, writes a snapshot
+python -m fetcher.discover --refresh           # every later update
+```
+
+Measured: the first fetch took 3,822 s (63.7 min), **partially cached**: Uniswap V2 logs up to
+block 22,428,942 were already in the cache. From an empty cache it takes longer (not measured).
+A `--refresh` afterwards took 91 s.
 
 ## References
 
