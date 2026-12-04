@@ -40,8 +40,8 @@ class CallResult:
 class MulticallClient:
     """Sends calls in batches at a fixed block and counts RPC requests.
 
-    The request counter exists so benchmarks report measured RPC usage,
-    including retries, instead of an estimate.
+    The request counter and timer exist so benchmarks report measured RPC
+    usage and RPC waiting time, including retries, instead of estimates.
     """
 
     def __init__(self, w3: Web3, block: int, batch_size: int, max_retries: int) -> None:
@@ -50,6 +50,7 @@ class MulticallClient:
         self.batch_size = batch_size
         self.max_retries = max_retries
         self.rpc_requests = 0
+        self.rpc_seconds = 0.0
 
     def run(self, calls: list[Call]) -> list[CallResult]:
         """Run all calls; results come back in the same order as the calls."""
@@ -97,10 +98,14 @@ class MulticallClient:
         for call in calls:
             call_tuples.append((call.target, True, call.data))
         payload = encode_call(MULTICALL3_AGGREGATE3, [AGGREGATE3_INPUT_TYPE], [call_tuples])
-        raw = self.w3.eth.call(
-            {"to": MULTICALL3_ADDRESS, "data": payload},
-            block_identifier=self.block,
-        )
+        request_start = time.perf_counter()
+        try:
+            raw = self.w3.eth.call(
+                {"to": MULTICALL3_ADDRESS, "data": payload},
+                block_identifier=self.block,
+            )
+        finally:
+            self.rpc_seconds += time.perf_counter() - request_start
         decoded = decode([AGGREGATE3_OUTPUT_TYPE], raw)[0]
         results = []
         for success, data in decoded:
