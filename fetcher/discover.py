@@ -1,4 +1,4 @@
-"""Entry point: python -m fetcher.discover [--mode full|whitelist] [--refresh [--full-state]] [--min-weth 1]
+"""Entry point: python -m fetcher.discover [--mode full|whitelist] [--refresh [--full-state]] [--min-weth 1] [--out F]
 
 Builds data/snapshot_<block>.json for the C++ solver: Uniswap V2, SushiSwap
 and Uniswap V3 pools, their state, value and depth, all at one pinned block.
@@ -450,7 +450,17 @@ def write_json(path: Path, content, indent: int | None) -> None:
         file.write("\n")
 
 
-def write_snapshot(block: int, tokens: list[Token], pools: list[Pool]) -> Path:
+def default_snapshot_path(block: int) -> Path:
+    """Where a snapshot goes when --out is not given."""
+    return DATA_DIR / f"snapshot_{block}.json"
+
+
+def meta_path_for(snapshot_path: Path) -> Path:
+    """snapshot_X.json -> snapshot_X.meta.json, in the same folder."""
+    return snapshot_path.with_name(snapshot_path.stem + ".meta.json")
+
+
+def write_snapshot(path: Path, block: int, tokens: list[Token], pools: list[Pool]) -> Path:
     """Write the snapshot the solver reads, in a stable order for diffs.
 
     One pool per line (no indentation inside pools): readable in a diff,
@@ -458,7 +468,6 @@ def write_snapshot(block: int, tokens: list[Token], pools: list[Pool]) -> Path:
     """
     sorted_pools = sorted(pools, key=lambda pool: (pool.dex, pool.fee_bps, pool.address))
     sorted_tokens = sorted(tokens, key=lambda token: token.address)
-    path = DATA_DIR / f"snapshot_{block}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     header = {
         "chain_id": CHAIN_ID,
@@ -528,6 +537,13 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=parse_weth(str(MIN_LIQUIDITY_WETH)),
         help=f"minimum pool value used in the printed summary (default {MIN_LIQUIDITY_WETH}). "
              "The snapshot itself keeps every pool worth >= 0.1 WETH.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="snapshot path (default data/snapshot_<block>.json); the meta file "
+             "is written next to it as <name>.meta.json",
     )
     args = parser.parse_args(argv)
     if args.refresh and args.mode != "full":
@@ -683,7 +699,10 @@ def run(args: argparse.Namespace) -> None:
     snapshot_tokens = []
     for address in sorted(tokens_used_by(snapshot_pools)):
         snapshot_tokens.append(tokens_by_address[address])
-    snapshot_path = write_snapshot(block, snapshot_tokens, snapshot_pools)
+    snapshot_path = args.out
+    if snapshot_path is None:
+        snapshot_path = default_snapshot_path(block)
+    write_snapshot(snapshot_path, block, snapshot_tokens, snapshot_pools)
     timer.stop()
 
     at_min = pools_at_least(snapshot_pools, args.min_weth)
@@ -710,7 +729,7 @@ def run(args: argparse.Namespace) -> None:
     }
     meta["stage_seconds"] = timer.seconds
     meta["total_seconds"] = round(total_seconds, 3)
-    write_json(DATA_DIR / f"snapshot_{block}.meta.json", meta, 2)
+    write_json(meta_path_for(snapshot_path), meta, 2)
     logger.info("wrote %s", snapshot_path)
     print(json.dumps(meta, indent=2))
 
