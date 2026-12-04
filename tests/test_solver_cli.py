@@ -3,10 +3,13 @@
 Runs the built binary, so these tests skip until `make build` has run.
 """
 
+import json
 import subprocess
 from pathlib import Path
 
 import pytest
+
+from oracle.brute import find_start
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = ROOT / "solver" / "build"
@@ -67,3 +70,38 @@ def test_committed_snapshot_prints_counts():
     result = run_solver([str(snapshots[-1])])
     assert result.returncode == 0, result.stderr
     assert "pools:" in result.stdout
+
+
+def ambiguous_snapshot() -> dict:
+    """Two tokens share the symbol "WETH", as on mainnet (spam tokens)."""
+    tokens = []
+    for index in range(3):
+        tokens.append({"address": f"0x{index + 1:040x}", "symbol": "WETH", "decimals": 18})
+    tokens[2]["symbol"] = "USDC"
+    pool = {
+        "address": "0x" + "f" * 40, "dex": "test", "model": "v2",
+        "token0": tokens[0]["address"], "token1": tokens[2]["address"],
+        "reserve0": "1000", "reserve1": "1000", "fee_bps": 30,
+        "value_weth": "5.000000000000000000",
+        "depth_1pct_weth": ["5.000000000000000000", "5.000000000000000000"],
+    }
+    return {"chain_id": 1, "block": 1, "fetched_at_utc": "test", "tokens": tokens, "pools": [pool]}
+
+
+def test_ambiguous_start_symbol_fails_loudly(tmp_path: Path):
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(ambiguous_snapshot()), encoding="utf-8")
+    result = run_solver(["dfs", "--snapshot", str(path), "--start", "WETH", "--k", "2"])
+    assert result.returncode != 0
+    assert "pass the token address" in result.stderr
+    with pytest.raises(ValueError, match="pass the token address"):
+        find_start(ambiguous_snapshot(), "WETH")
+
+
+def test_start_by_address_ignores_letter_case(tmp_path: Path):
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(ambiguous_snapshot()), encoding="utf-8")
+    address = "0x" + "0" * 39 + "1"
+    result = run_solver(["dfs", "--snapshot", str(path), "--start", address.upper().replace("0X", "0x"), "--k", "2"])
+    assert result.returncode == 0, result.stderr
+    assert find_start(ambiguous_snapshot(), address) == 0

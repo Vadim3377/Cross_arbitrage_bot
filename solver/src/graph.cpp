@@ -20,29 +20,67 @@ int lookup_token(const Graph& graph, const std::string& address) {
     return found->second;
 }
 
-}  // namespace
+// One directed edge before it is placed in the CSR arrays.
+struct EdgeSpec {
+    int from;
+    int to;
+    int pool;
+    int dir;
+    double weight;
+};
 
-Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth) {
-    Graph graph;
-    graph.num_tokens = static_cast<int>(snapshot.tokens.size());
-    graph.num_pools = 0;
-    for (int i = 0; i < graph.num_tokens; ++i) {
-        graph.token_index[snapshot.tokens[i].address] = i;
-    }
-
-    // Pass 1: which pools are kept, and how many edges leave each token.
-    std::vector<int> kept_pools;
-    std::vector<int> out_degree(graph.num_tokens, 0);
+// The kept edges, in snapshot pool order (direction 0 before 1), which is
+// also the order the oracle adds them in.
+std::vector<EdgeSpec> kept_edges(const Graph& graph, const Snapshot& snapshot,
+                                 const WethAmount& min_weth, const WethAmount& min_depth) {
+    std::vector<EdgeSpec> edges;
     for (int p = 0; p < static_cast<int>(snapshot.pools.size()); ++p) {
         const Pool& pool = snapshot.pools[p];
         if (!weth_at_least(pool.value_weth, min_weth)) {
             continue;
         }
-        kept_pools.push_back(p);
-        out_degree[lookup_token(graph, pool.token0)] += 1;
-        out_degree[lookup_token(graph, pool.token1)] += 1;
+        int token0 = lookup_token(graph, pool.token0);
+        int token1 = lookup_token(graph, pool.token1);
+        if (weth_at_least(pool.depth[0], min_depth)) {
+            edges.push_back({token0, token1, p, 0,
+                             edge_weight(pool.reserve0, pool.reserve1, pool.fee_bps)});
+        }
+        if (weth_at_least(pool.depth[1], min_depth)) {
+            edges.push_back({token1, token0, p, 1,
+                             edge_weight(pool.reserve1, pool.reserve0, pool.fee_bps)});
+        }
     }
-    graph.num_pools = static_cast<int>(kept_pools.size());
+    return edges;
+}
+
+int count_distinct_pools(const std::vector<EdgeSpec>& edges, int num_snapshot_pools) {
+    std::vector<char> seen(num_snapshot_pools, 0);
+    int count = 0;
+    for (const EdgeSpec& edge : edges) {
+        if (!seen[edge.pool]) {
+            seen[edge.pool] = 1;
+            count += 1;
+        }
+    }
+    return count;
+}
+
+}  // namespace
+
+Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth) {
+    Graph graph;
+    graph.num_tokens = static_cast<int>(snapshot.tokens.size());
+    for (int i = 0; i < graph.num_tokens; ++i) {
+        graph.token_index[snapshot.tokens[i].address] = i;
+    }
+
+    // Pass 1: which edges are kept, and how many leave each token.
+    std::vector<EdgeSpec> edges = kept_edges(graph, snapshot, min_weth, min_depth);
+    graph.num_pools = count_distinct_pools(edges, static_cast<int>(snapshot.pools.size()));
+    std::vector<int> out_degree(graph.num_tokens, 0);
+    for (const EdgeSpec& edge : edges) {
+        out_degree[edge.from] += 1;
+    }
 
     // Prefix sums turn degrees into each token's starting position.
     graph.offsets.assign(graph.num_tokens + 1, 0);
@@ -58,24 +96,13 @@ Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth) {
 
     // Pass 2: write each edge into the next free slot of its source token.
     std::vector<int> next_slot(graph.offsets.begin(), graph.offsets.end() - 1);
-    for (int p : kept_pools) {
-        const Pool& pool = snapshot.pools[p];
-        int token0 = lookup_token(graph, pool.token0);
-        int token1 = lookup_token(graph, pool.token1);
-
-        int forward = next_slot[token0];
-        next_slot[token0] += 1;
-        graph.targets[forward] = token1;
-        graph.weights[forward] = edge_weight(pool.reserve0, pool.reserve1, pool.fee_bps);
-        graph.pool_ids[forward] = p;
-        graph.dirs[forward] = 0;
-
-        int backward = next_slot[token1];
-        next_slot[token1] += 1;
-        graph.targets[backward] = token0;
-        graph.weights[backward] = edge_weight(pool.reserve1, pool.reserve0, pool.fee_bps);
-        graph.pool_ids[backward] = p;
-        graph.dirs[backward] = 1;
+    for (const EdgeSpec& edge : edges) {
+        int slot = next_slot[edge.from];
+        next_slot[edge.from] += 1;
+        graph.targets[slot] = edge.to;
+        graph.weights[slot] = edge.weight;
+        graph.pool_ids[slot] = edge.pool;
+        graph.dirs[slot] = edge.dir;
     }
     return graph;
 }

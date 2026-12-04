@@ -21,7 +21,7 @@
 
 struct Graph {
     int num_tokens;
-    int num_pools;                                // pools kept after --min-weth
+    int num_pools;                                // pools with at least one kept edge
     std::unordered_map<std::string, int> token_index;  // address -> vertex
     std::vector<int> offsets;
     std::vector<int> targets;
@@ -34,7 +34,8 @@ struct Graph {
 // weights sum below zero multiplies money by more than one (at marginal size).
 double edge_weight(double reserve_in, double reserve_out, int fee_bps);
 
-// Build the graph from pools worth at least min_weth.
-Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth);
+// Build the graph from pools worth at least min_weth, keeping each swap
+// direction only if its 1% depth is at least min_depth.
+Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth);
 
 int num_edges(const Graph& graph);

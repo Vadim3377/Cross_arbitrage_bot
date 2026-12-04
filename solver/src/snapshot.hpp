@@ -31,6 +31,9 @@ struct Pool {
     double reserve1;
     int fee_bps;
     WethAmount value_weth;
+    // Input, valued in WETH, that moves the price 1%:
+    // depth[0] for token0 -> token1, depth[1] for token1 -> token0.
+    WethAmount depth[2];
 };
 
 struct Snapshot {
@@ -48,5 +51,8 @@ bool weth_at_least(const WethAmount& value, const WethAmount& minimum);
 // Throws with a clear message if the file is missing, unreadable or malformed.
 Snapshot load_snapshot(const std::string& path);
 
-// Index of the token with this symbol in snapshot.tokens. Throws if absent.
-int find_token_by_symbol(const Snapshot& snapshot, const std::string& symbol);
+// Index of the start token in snapshot.tokens. `start` is an address
+// ("0x...", any letter case) or a symbol. Symbols are not unique on-chain
+// (spam tokens reuse "WETH"), so a symbol matching several tokens throws
+// instead of guessing; so does no match.
+int find_start_token(const Snapshot& snapshot, const std::string& start);

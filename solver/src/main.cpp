@@ -3,9 +3,11 @@
 //   solver <snapshot.json>
 //       Print what the snapshot contains.
 //
-//   solver dfs --snapshot F [--start WETH] [--k 3] [--min-weth 1] [--out F]
-//       Enumerate every cycle through --start with 2..k hops over pools worth
-//       at least --min-weth, print counts and the median runtime of 5 runs,
+//   solver dfs --snapshot F [--start 0xC02a...] [--k 3] [--min-weth 1] [--min-depth 1] [--out F]
+//       Enumerate every cycle through --start (address, or a unique symbol;
+//       default mainnet WETH) with 2..k hops over pools worth
+//       at least --min-weth, using only swap directions whose 1% depth is at
+//       least --min-depth. Print counts and the median runtime of 5 runs,
 //       and optionally write the cycles as JSON.
 
 #include <algorithm>
@@ -26,19 +28,23 @@
 namespace {
 
 const int TIMING_RUNS = 5;
+// Mainnet WETH. The default start is the address, not the symbol "WETH",
+// because spam tokens reuse that symbol.
+const char* const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
 
 struct DfsOptions {
     std::string snapshot;
-    std::string start = "WETH";
+    std::string start = WETH_ADDRESS;
     int k = 3;
     std::string min_weth = "1";
+    std::string min_depth = "1";
     std::string out;
 };
 
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
-              << "  solver dfs --snapshot F [--start WETH] [--k 3] [--min-weth 1] [--out F]\n";
+              << "  solver dfs --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1] [--min-depth 1] [--out F]\n";
 }
 
 // Flags come in "--name value" pairs; anything else is an error, so a typo
@@ -59,6 +65,8 @@ DfsOptions parse_dfs_options(int argc, char** argv) {
             options.k = std::stoi(value);
         } else if (flag == "--min-weth") {
             options.min_weth = value;
+        } else if (flag == "--min-depth") {
+            options.min_depth = value;
         } else if (flag == "--out") {
             options.out = value;
         } else {
@@ -82,8 +90,9 @@ double median(std::vector<double> values) {
 int run_dfs(const DfsOptions& options) {
     Snapshot snapshot = load_snapshot(options.snapshot);
     WethAmount min_weth = parse_weth(options.min_weth);
-    Graph graph = build_graph(snapshot, min_weth);
-    int start = find_token_by_symbol(snapshot, options.start);
+    WethAmount min_depth = parse_weth(options.min_depth);
+    Graph graph = build_graph(snapshot, min_weth, min_depth);
+    int start = find_start_token(snapshot, options.start);
 
     // Timed: enumeration + canonical sort, the same span the oracle times.
     std::vector<double> run_ms;

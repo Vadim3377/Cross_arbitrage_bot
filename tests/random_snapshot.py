@@ -67,11 +67,12 @@ def random_pool(rng: random.Random, num_tokens: int, pool_index: int) -> dict:
         "reserve1": random_reserve(rng),
         "fee_bps": rng.choice(FEE_TIERS_BPS),
         "value_weth": random_value_weth(rng),
+        "depth_1pct_weth": [random_value_weth(rng), random_value_weth(rng)],
     }
 
 
-def random_case(seed: int) -> tuple[dict, int, str]:
-    """(snapshot, k, min_weth) for one seed. Token 0 is always "WETH"."""
+def random_case(seed: int) -> tuple[dict, int, str, str]:
+    """(snapshot, k, min_weth, min_depth) for one seed. Token 0 is always "WETH"."""
     rng = random.Random(seed)
     num_tokens = rng.randint(5, 40)
     num_pools = rng.randint(num_tokens, 3 * num_tokens)
@@ -96,4 +97,5 @@ def random_case(seed: int) -> tuple[dict, int, str]:
     }
     k = rng.randint(2, 4)
     min_weth = rng.choice(MIN_WETH_CHOICES)
-    return snapshot, k, min_weth
+    min_depth = rng.choice(MIN_WETH_CHOICES)
+    return snapshot, k, min_weth, min_depth

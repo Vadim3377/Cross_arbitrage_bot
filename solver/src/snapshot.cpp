@@ -1,9 +1,12 @@
 #include "snapshot.hpp"
 
+#include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <string>
 #include <system_error>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -111,16 +114,45 @@ Snapshot load_snapshot(const std::string& path) {
         pool.reserve1 = parse_reserve(item.at("reserve1").get<std::string>());
         pool.fee_bps = item.at("fee_bps").get<int>();
         pool.value_weth = parse_weth(item.at("value_weth").get<std::string>());
+        const json& depth = item.at("depth_1pct_weth");
+        pool.depth[0] = parse_weth(depth.at(0).get<std::string>());
+        pool.depth[1] = parse_weth(depth.at(1).get<std::string>());
         snapshot.pools.push_back(pool);
     }
     return snapshot;
 }
 
-int find_token_by_symbol(const Snapshot& snapshot, const std::string& symbol) {
+namespace {
+
+std::string to_lower(std::string text) {
+    for (char& c : text) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return text;
+}
+
+bool token_matches(const Token& token, const std::string& start) {
+    if (start.rfind("0x", 0) == 0) {
+        return to_lower(token.address) == to_lower(start);
+    }
+    return token.symbol == start;
+}
+
+}  // namespace
+
+int find_start_token(const Snapshot& snapshot, const std::string& start) {
+    std::vector<int> matches;
     for (std::size_t i = 0; i < snapshot.tokens.size(); ++i) {
-        if (snapshot.tokens[i].symbol == symbol) {
-            return static_cast<int>(i);
+        if (token_matches(snapshot.tokens[i], start)) {
+            matches.push_back(static_cast<int>(i));
         }
     }
-    throw std::runtime_error("start token not in snapshot: " + symbol);
+    if (matches.empty()) {
+        throw std::runtime_error("start token not in snapshot: " + start);
+    }
+    if (matches.size() > 1) {
+        throw std::runtime_error("symbol " + start + " matches " + std::to_string(matches.size()) +
+                                 " tokens; pass the token address instead");
+    }
+    return matches[0];
 }
