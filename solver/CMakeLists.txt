@@ -26,6 +26,7 @@ add_executable(solver
   src/dfs.cpp
   src/bellman_ford.cpp
   src/hop_dp.cpp
+  src/pruned.cpp
 )
 target_link_libraries(solver PRIVATE nlohmann_json::nlohmann_json)
 

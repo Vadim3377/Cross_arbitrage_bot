@@ -3,13 +3,14 @@
 //   solver <snapshot.json>
 //       Print what the snapshot contains.
 //
-//   solver {dfs, bf, dp} --snapshot F [--start 0xC02a...] [--k 3]
+//   solver {dfs, pruned, bf, dp} --snapshot F [--start 0xC02a...] [--k 3]
 //          [--min-weth 1] [--min-depth 1] [--out F | --count-only]
 //       Build the graph from pools worth at least --min-weth, keeping only
 //       swap directions whose 1% depth is at least --min-depth, and look for
 //       cycles through --start (address, or a unique symbol; default
 //       mainnet WETH):
 //         dfs     every simple cycle with 2..k hops (dfs.hpp)
+//         pruned  the negative ones among them, pruned search (pruned.hpp)
 //         bf      negative cycles found by Bellman-Ford/SPFA (bellman_ford.hpp)
 //         dp      cheapest closed walk of each length 1..k (hop_dp.hpp)
 //       Print counts and two median-of-5 timings:
@@ -34,6 +35,7 @@
 #include "dfs.hpp"
 #include "graph.hpp"
 #include "hop_dp.hpp"
+#include "pruned.hpp"
 #include "snapshot.hpp"
 
 namespace {
@@ -57,12 +59,12 @@ struct SolverOptions {
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
-              << "  solver {dfs,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
+              << "  solver {dfs,pruned,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
                  " [--min-depth 1] [--out F | --count-only]\n";
 }
 
 bool is_solver_command(const std::string& command) {
-    return command == "dfs" || command == "bf" || command == "dp";
+    return command == "dfs" || command == "pruned" || command == "bf" || command == "dp";
 }
 
 // Flags come in "--name value" pairs, except the bare --count-only. Anything
@@ -115,6 +117,9 @@ SolverOptions parse_solver_options(int argc, char** argv) {
 void solve(const std::string& command, const Graph& graph, int start, int k, CycleStore& store) {
     if (command == "dfs") {
         enumerate_cycles(graph, start, k, store);
+    } else if (command == "pruned") {
+        std::vector<double> best_back = compute_best_back(graph, start, k);
+        pruned_dfs(graph, start, k, best_back, store);
     } else if (command == "bf") {
         find_negative_cycles_bf(graph, start, store);
     } else if (command == "dp") {
