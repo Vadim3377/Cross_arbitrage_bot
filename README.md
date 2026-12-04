@@ -124,7 +124,21 @@ way to ask "is there a loop?", not a way to list them.
 18. The depth filter alone does this: filtering only on pool value (at least 1 WETH) still
 leaves 21,403. Nearly all apparent opportunities come from pools too shallow to trade.
 
-**Pruned DFS (main solver).** TODO.
+**Pruned DFS (main solver).** The same search as the exhaustive DFS, keeping only negative
+cycles. First, one O(k·E) pass computes best_back[h][v]: the cheapest walk from v back to WETH
+in at most h edges. Then, before stepping to a token, the search adds that bound (for the hops
+it has left) to the weight of the path so far. If the result is above zero, no negative cycle
+can lie below that token and the whole branch is skipped. The bound is safe because a minimum
+over all walks is never above the weight of the simple path the DFS would take. The cut needs
+the result to exceed zero by more than 1e-12, because the bound and a cycle's sum_w add the
+same weights in different orders; rounding can then only cost extra search, never a missed
+cycle. The tests require its output to equal the exhaustive DFS's negative cycles, with
+bit-identical weights. On the committed snapshot (enumeration only, median of 5, table
+included), with no filter it takes 23.6 ms instead of 52.1 ms at k = 4 (2.2×) and 393 ms
+instead of 1,468 ms at k = 5 (3.7×), visiting 731,108 nodes instead of 2,555,192. With pools
+filtered to at least 0.1 WETH of depth, k = 5 drops from 16.5 ms to 1.7 ms (9.9×). It is slower
+for k ≤ 3, and at every k with the 1 WETH depth filter: there the exhaustive search takes at
+most 2.8 ms, and building the table (0.1–1.0 ms, over all 29,617 tokens) costs more than it saves.
 
 ## Trade sizing
 
