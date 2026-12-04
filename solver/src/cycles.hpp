@@ -1,0 +1,63 @@
+// Found cycles in flat arrays, shared by every solver.
+//
+// Cycle i is the edge ids edges[offsets[i] .. offsets[i+1]-1], in hop order,
+// with weight sum sum_w[i]. Edge ids index the Graph's CSR arrays, so pool,
+// direction and target of each hop are one array read away. No cycle owns a
+// vector: adding a cycle appends to three arrays, which keeps the hot path
+// free of allocations once capacity is reserved.
+//
+//   offsets: [0, 3, 5, 9, ...]    size num_cycles + 1
+//   edges:   [e e e | e e | e e e e | ...]
+//   sum_w:   [s0, s1, s2, ...]
+//
+// count_only: add_cycle only counts (found and negative), stores nothing.
+// That is how --count-only times enumeration without any output cost.
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "graph.hpp"
+#include "snapshot.hpp"
+
+struct CycleStore {
+    bool count_only = false;
+    std::int64_t num_found = 0;
+    std::int64_t num_negative = 0;
+    std::int64_t num_edges_found = 0;   // total hops of all cycles found
+    std::vector<int> offsets{0};
+    std::vector<int> edges;
+    std::vector<double> sum_w;
+    // Optional, one per cycle: 1 if the walk is a simple cycle. Only the
+    // hop-bounded DP fills it (its walks may repeat tokens); empty otherwise.
+    std::vector<char> simple;
+};
+
+// Forget all cycles but keep the allocated capacity.
+void clear_store(CycleStore& store);
+
+// Make room for this many cycles and edges in total, so filling the store
+// does not reallocate.
+void reserve_store(CycleStore& store, std::int64_t num_cycles, std::int64_t num_edges);
+
+// Record one cycle: path_edges followed by closing_edge. closing_edge < 0
+// means the cycle is path_edges alone.
+void add_cycle(CycleStore& store, const std::vector<int>& path_edges, int closing_edge, double sum_w);
+
+int store_size(const CycleStore& store);
+
+int cycle_hops(const CycleStore& store, int cycle);
+
+// Indices 0..n-1 ordered by (number of hops, pools, dirs): the order the
+// oracle uses. The store itself is not moved.
+std::vector<int> canonical_order(const CycleStore& store, const Graph& graph);
+
+// JSON array in the oracle's format, cycles in the given order:
+// [{"pools", "dirs", "tokens", "sum_w"}, ...], tokens as addresses starting
+// at the first hop's source. If the store has simple flags, each record also
+// gets "simple": true/false.
+std::string cycles_to_json(const CycleStore& store, const std::vector<int>& order,
+                           const Graph& graph, const Snapshot& snapshot);
+
+void write_text_file(const std::string& text, const std::string& path);

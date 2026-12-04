@@ -22,6 +22,7 @@ add_executable(solver
   src/main.cpp
   src/snapshot.cpp
   src/graph.cpp
+  src/cycles.cpp
   src/dfs.cpp
 )
 target_link_libraries(solver PRIVATE nlohmann_json::nlohmann_json)

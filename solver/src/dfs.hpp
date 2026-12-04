@@ -5,26 +5,15 @@
 // twice, and the two directions of a loop counted separately.
 #pragma once
 
-#include <string>
 #include <vector>
 
+#include "cycles.hpp"
 #include "graph.hpp"
-#include "snapshot.hpp"
 
-struct Cycle {
-    std::vector<int> pools;   // index into snapshot.pools, in hop order
-    std::vector<int> dirs;    // 0: token0->token1, 1: token1->token0
-    std::vector<int> tokens;  // vertices visited, starting and ending at S
-    double sum_w;
-};
+// Appends every such cycle to out (or only counts them if out.count_only).
+// sum_w is accumulated hop by hop from 0.0, left to right, exactly like the
+// oracle, so both produce the same doubles.
+void enumerate_cycles(const Graph& graph, int start, int max_hops, CycleStore& out);
 
-std::vector<Cycle> enumerate_cycles(const Graph& graph, int start, int max_hops);
-
-// Sort by (number of hops, pools, dirs): the order the oracle uses.
-void sort_canonical(std::vector<Cycle>& cycles);
-
-int count_negative(const std::vector<Cycle>& cycles);
-
-// Same JSON format as the oracle: [{"pools", "dirs", "tokens", "sum_w"}, ...]
-void write_cycles_json(const std::vector<Cycle>& cycles, const Snapshot& snapshot,
-                       const std::string& path);
+// True if a pool already used by one of path_edges.
+bool pool_on_path(const Graph& graph, const std::vector<int>& path_edges, int pool);

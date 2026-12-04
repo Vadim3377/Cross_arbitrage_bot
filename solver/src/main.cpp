@@ -3,12 +3,18 @@
 //   solver <snapshot.json>
 //       Print what the snapshot contains.
 //
-//   solver dfs --snapshot F [--start 0xC02a...] [--k 3] [--min-weth 1] [--min-depth 1] [--out F]
-//       Enumerate every cycle through --start (address, or a unique symbol;
-//       default mainnet WETH) with 2..k hops over pools worth
-//       at least --min-weth, using only swap directions whose 1% depth is at
-//       least --min-depth. Print counts and the median runtime of 5 runs,
-//       and optionally write the cycles as JSON.
+//   solver {dfs} --snapshot F [--start 0xC02a...] [--k 3]
+//          [--min-weth 1] [--min-depth 1] [--out F | --count-only]
+//       Build the graph from pools worth at least --min-weth, keeping only
+//       swap directions whose 1% depth is at least --min-depth, and look for
+//       cycles through --start (address, or a unique symbol; default
+//       mainnet WETH):
+//         dfs     every simple cycle with 2..k hops (dfs.hpp)
+//       Print counts and two median-of-5 timings:
+//         enumeration_ms  the solver filling the cycle store
+//         output_ms       canonical sort + JSON serialisation
+//       --out writes the JSON. --count-only times enumeration alone: cycles
+//       are counted, never stored, sorted or serialised.
 
 #include <algorithm>
 #include <chrono>
@@ -21,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include "cycles.hpp"
 #include "dfs.hpp"
 #include "graph.hpp"
 #include "snapshot.hpp"
@@ -32,31 +39,46 @@ const int TIMING_RUNS = 5;
 // because spam tokens reuse that symbol.
 const char* const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
 
-struct DfsOptions {
+struct SolverOptions {
+    std::string command;
     std::string snapshot;
     std::string start = WETH_ADDRESS;
     int k = 3;
     std::string min_weth = "1";
     std::string min_depth = "1";
     std::string out;
+    bool count_only = false;
 };
 
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
-              << "  solver dfs --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1] [--min-depth 1] [--out F]\n";
+              << "  solver {dfs} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
+                 " [--min-depth 1] [--out F | --count-only]\n";
 }
 
-// Flags come in "--name value" pairs; anything else is an error, so a typo
-// never silently falls back to a default.
-DfsOptions parse_dfs_options(int argc, char** argv) {
-    DfsOptions options;
-    for (int i = 2; i < argc; i += 2) {
+bool is_solver_command(const std::string& command) {
+    return command == "dfs";
+}
+
+// Flags come in "--name value" pairs, except the bare --count-only. Anything
+// else is an error, so a typo never silently falls back to a default.
+SolverOptions parse_solver_options(int argc, char** argv) {
+    SolverOptions options;
+    options.command = argv[1];
+    int i = 2;
+    while (i < argc) {
         std::string flag = argv[i];
+        if (flag == "--count-only") {
+            options.count_only = true;
+            i += 1;
+            continue;
+        }
         if (i + 1 >= argc) {
             throw std::runtime_error("missing value for " + flag);
         }
         std::string value = argv[i + 1];
+        i += 2;
         if (flag == "--snapshot") {
             options.snapshot = value;
         } else if (flag == "--start") {
@@ -79,7 +101,19 @@ DfsOptions parse_dfs_options(int argc, char** argv) {
     if (options.k < 2) {
         throw std::runtime_error("--k must be at least 2");
     }
+    if (options.count_only && !options.out.empty()) {
+        throw std::runtime_error("--count-only produces no cycles to write; drop --out");
+    }
     return options;
+}
+
+// One run of the chosen solver into store.
+void solve(const std::string& command, const Graph& graph, int start, int k, CycleStore& store) {
+    if (command == "dfs") {
+        enumerate_cycles(graph, start, k, store);
+    } else {
+        throw std::runtime_error("unknown solver: " + command);
+    }
 }
 
 double median(std::vector<double> values) {
@@ -87,33 +121,58 @@ double median(std::vector<double> values) {
     return values[values.size() / 2];
 }
 
-int run_dfs(const DfsOptions& options) {
+double elapsed_ms(std::chrono::steady_clock::time_point from, std::chrono::steady_clock::time_point to) {
+    return std::chrono::duration<double, std::milli>(to - from).count();
+}
+
+int run_solver(const SolverOptions& options) {
     Snapshot snapshot = load_snapshot(options.snapshot);
-    WethAmount min_weth = parse_weth(options.min_weth);
-    WethAmount min_depth = parse_weth(options.min_depth);
-    Graph graph = build_graph(snapshot, min_weth, min_depth);
+    Graph graph = build_graph(snapshot, parse_weth(options.min_weth), parse_weth(options.min_depth));
     int start = find_start_token(snapshot, options.start);
 
-    // Timed: enumeration + canonical sort, the same span the oracle times.
-    std::vector<double> run_ms;
-    std::vector<Cycle> cycles;
+    // Untimed warm-up that only counts. Its totals are the exact capacity the
+    // store needs, so the timed runs never reallocate; clear_store keeps it.
+    CycleStore store;
+    store.count_only = true;
+    solve(options.command, graph, start, options.k, store);
+    if (!options.count_only) {
+        reserve_store(store, store.num_found, store.num_edges_found);
+    }
+    store.count_only = options.count_only;
+
+    std::vector<double> enumeration_ms;
+    std::vector<double> output_ms;
+    std::string text;
     for (int run = 0; run < TIMING_RUNS; ++run) {
+        clear_store(store);
         auto run_start = std::chrono::steady_clock::now();
-        cycles = enumerate_cycles(graph, start, options.k);
-        sort_canonical(cycles);
-        auto run_end = std::chrono::steady_clock::now();
-        run_ms.push_back(std::chrono::duration<double, std::milli>(run_end - run_start).count());
+        solve(options.command, graph, start, options.k, store);
+        auto enumerated = std::chrono::steady_clock::now();
+        if (!options.count_only) {
+            std::vector<int> order = canonical_order(store, graph);
+            text = cycles_to_json(store, order, graph, snapshot);
+        }
+        auto output_done = std::chrono::steady_clock::now();
+        enumeration_ms.push_back(elapsed_ms(run_start, enumerated));
+        output_ms.push_back(elapsed_ms(enumerated, output_done));
     }
 
+    std::cout << "solver: " << options.command << "\n";
+    std::cout << "k: " << options.k << "\n";
     std::cout << "pools: " << graph.num_pools << "\n";
     std::cout << "edges: " << num_edges(graph) << "\n";
-    std::cout << "cycles: " << cycles.size() << "\n";
-    std::cout << "negative cycles: " << count_negative(cycles) << "\n";
-    std::cout << "runtime_ms (median of " << TIMING_RUNS << "): " << std::fixed
-              << std::setprecision(3) << median(run_ms) << "\n";
+    std::cout << "cycles: " << store.num_found << "\n";
+    std::cout << "negative cycles: " << store.num_negative << "\n";
+    std::cout << std::fixed << std::setprecision(3);
+    std::cout << "enumeration_ms (median of " << TIMING_RUNS << "): " << median(enumeration_ms) << "\n";
+    if (options.count_only) {
+        std::cout << "output_ms: none (--count-only)\n";
+    } else {
+        std::cout << "output_ms (median of " << TIMING_RUNS << "): " << median(output_ms) << "\n";
+    }
 
     if (!options.out.empty()) {
-        write_cycles_json(cycles, snapshot, options.out);
+        write_text_file(text, options.out);
     }
     return 0;
 }
@@ -167,8 +226,8 @@ int main(int argc, char** argv) {
     }
     try {
         std::string command = argv[1];
-        if (command == "dfs") {
-            return run_dfs(parse_dfs_options(argc, argv));
+        if (is_solver_command(command)) {
+            return run_solver(parse_solver_options(argc, argv));
         }
         if (argc == 2) {
             return run_summary(command);
