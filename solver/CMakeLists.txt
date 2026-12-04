@@ -19,3 +19,10 @@ FetchContent_MakeAvailable(json)
 
 add_executable(solver src/main.cpp)
 target_link_libraries(solver PRIVATE nlohmann_json::nlohmann_json)
+
+# A MinGW build otherwise depends on libstdc++/libgcc DLLs from the compiler's
+# folder. If that folder is not on PATH, Windows fails to load solver.exe and
+# it exits without printing anything. Static linking removes the dependency.
+if(MINGW)
+  target_link_options(solver PRIVATE -static-libgcc -static-libstdc++ -static)
+endif()
