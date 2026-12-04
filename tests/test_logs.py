@@ -99,7 +99,7 @@ def test_stated_limit_caps_growth(tmp_path: Path):
     w3 = FakeWeb3(timeout_above=10**9)
     w3.eth.span_limit = 50
     fetcher = make_fetcher(w3, tmp_path)
-    logs = fetcher.fetch("test", ADDRESS, TOPIC, 1, 3000)
+    logs = fetcher.update("test", ADDRESS, TOPIC, 1, 3000).load()
     assert [log["block"] for log in logs] == expected_blocks(1, 3000)
     assert fetcher.range_ceiling == 50
     refused = 0
@@ -116,7 +116,7 @@ def test_rate_limit_is_not_a_size_error():
 def test_every_log_exactly_once(tmp_path: Path):
     w3 = FakeWeb3(timeout_above=10**9)
     fetcher = make_fetcher(w3, tmp_path)
-    logs = fetcher.fetch("test", ADDRESS, TOPIC, 1, 3000)
+    logs = fetcher.update("test", ADDRESS, TOPIC, 1, 3000).load()
     blocks = [log["block"] for log in logs]
     assert blocks == expected_blocks(1, 3000)
     stats = fetcher.sources["test"]
@@ -127,24 +127,24 @@ def test_every_log_exactly_once(tmp_path: Path):
 def test_timeouts_shrink_the_range(tmp_path: Path):
     w3 = FakeWeb3(timeout_above=40)
     fetcher = make_fetcher(w3, tmp_path)
-    logs = fetcher.fetch("test", ADDRESS, TOPIC, 1, 1000)
+    logs = fetcher.update("test", ADDRESS, TOPIC, 1, 1000).load()
     assert [log["block"] for log in logs] == expected_blocks(1, 1000)
 
 
 def test_second_run_fetches_only_new_blocks(tmp_path: Path):
     first = FakeWeb3(timeout_above=10**9)
-    make_fetcher(first, tmp_path).fetch("test", ADDRESS, TOPIC, 1, 2000)
+    make_fetcher(first, tmp_path).update("test", ADDRESS, TOPIC, 1, 2000)
     assert cached_last_block(tmp_path, "test", ADDRESS, TOPIC, 1) == 2000
 
     second = FakeWeb3(timeout_above=10**9)
-    logs = make_fetcher(second, tmp_path).fetch("test", ADDRESS, TOPIC, 1, 2100)
+    logs = make_fetcher(second, tmp_path).update("test", ADDRESS, TOPIC, 1, 2100).load()
     assert [log["block"] for log in logs] == expected_blocks(1, 2100)
     for start, _end in second.eth.requests:
         assert start > 2000
 
 
 def test_cache_for_another_query_is_not_used(tmp_path: Path):
-    make_fetcher(FakeWeb3(timeout_above=10**9), tmp_path).fetch("test", ADDRESS, TOPIC, 1, 500)
+    make_fetcher(FakeWeb3(timeout_above=10**9), tmp_path).update("test", ADDRESS, TOPIC, 1, 500)
     assert cached_last_block(tmp_path, "test", ADDRESS, TOPIC, 2) is None
 
 

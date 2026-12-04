@@ -174,8 +174,13 @@ class LogFetcher:
         self.rpc_seconds = 0.0
         self.sources: dict[str, dict] = {}
 
-    def fetch(self, name: str, address: str, topic: str, from_block: int, to_block: int) -> list[dict]:
-        """All matching logs in [from_block, to_block], oldest first."""
+    def update(self, name: str, address: str, topic: str, from_block: int, to_block: int) -> "LogCache":
+        """Make sure the cache holds every matching log up to to_block.
+
+        Returns the cache rather than the logs: decoding all of them on every
+        run is slow, so callers read them through fetcher.pool_index, which
+        only decodes what was added since its last run.
+        """
         if name not in self.sources:
             self.sources[name] = new_source_stats()
         cache = LogCache(self.cache_dir, name, address, topic, from_block)
@@ -185,11 +190,7 @@ class LogFetcher:
         if next_block <= to_block:
             logger.info("%s: fetching logs for blocks %d..%d", name, next_block, to_block)
             self._fetch_range(cache, self.sources[name], address, topic, next_block, to_block)
-        logs = []
-        for log in cache.load():
-            if from_block <= log["block"] <= to_block:
-                logs.append(log)
-        return logs
+        return cache
 
     def _fetch_range(self, cache: "LogCache", stats: dict, address: str, topic: str, start: int, end: int) -> None:
         """Walk [start, end] in chunks, adapting the chunk size as we go.

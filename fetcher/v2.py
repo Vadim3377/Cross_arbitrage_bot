@@ -10,6 +10,7 @@ from fetcher import abi
 from fetcher.config import MODEL_V2, V2_FACTORIES, V2_FEE_BPS, ZERO_ADDRESS
 from fetcher.models import PairRef, Pool, Token, sorted_pair
 from fetcher.multicall import Call, MulticallClient
+from fetcher.pool_index import CreatedPool
 
 logger = logging.getLogger(__name__)
 
@@ -38,27 +39,23 @@ def verify_v2_factories(client: MulticallClient) -> dict[str, int]:
     return lengths
 
 
-def v2_refs_from_logs(dex: str, logs: list[dict], all_pairs_length: int) -> list[PairRef]:
-    """Turn PairCreated logs into pairs, checking none is missing or extra.
+def v2_refs_from_index(dex: str, created: list[CreatedPool], all_pairs_length: int) -> list[PairRef]:
+    """Pairs created up to the pinned block, checking none is missing or extra.
 
     Each PairCreated carries allPairsLength right after that pair was made,
     i.e. its 1-based index. A complete scan sees every index 1..N exactly
     once, where N is allPairsLength at the pinned block. Anything else means
-    a chunk was lost or duplicated, so we stop.
+    a chunk of logs was lost or duplicated, so we stop.
     """
     refs: list[PairRef] = []
     indices: set[int] = set()
-    for log in logs:
-        topics = log["topics"]
-        token0 = abi.address_from_topic(bytes.fromhex(topics[1][2:]))
-        token1 = abi.address_from_topic(bytes.fromhex(topics[2][2:]))
-        pair, index = abi.decode_pair_created_data(bytes.fromhex(log["data"][2:]))
-        indices.add(index)
-        refs.append(PairRef(address=pair, dex=dex, token0=token0, token1=token1, fee_bps=V2_FEE_BPS))
+    for pool in created:
+        indices.add(pool.pair_index)
+        refs.append(PairRef(address=pool.address, dex=dex, token0=pool.token0, token1=pool.token1, fee_bps=V2_FEE_BPS))
 
-    if len(logs) != all_pairs_length:
+    if len(created) != all_pairs_length:
         raise RuntimeError(
-            f"{dex}: found {len(logs)} PairCreated logs but allPairsLength() is {all_pairs_length}"
+            f"{dex}: found {len(created)} PairCreated logs but allPairsLength() is {all_pairs_length}"
         )
     if indices != set(range(1, all_pairs_length + 1)):
         raise RuntimeError(f"{dex}: PairCreated indices are not exactly 1..{all_pairs_length}")

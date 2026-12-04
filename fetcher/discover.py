@@ -1,4 +1,4 @@
-"""Entry point: python -m fetcher.discover [--mode full|whitelist] [--refresh] [--min-weth 1]
+"""Entry point: python -m fetcher.discover [--mode full|whitelist] [--refresh [--full-state]] [--min-weth 1]
 
 Builds data/snapshot_<block>.json for the C++ solver: Uniswap V2, SushiSwap
 and Uniswap V3 pools, their state, value and depth, all at one pinned block.
@@ -9,12 +9,21 @@ Modes:
   whitelist       only pools between ~40 hand-picked tokens, found by asking
                   each factory getPair / getPool for every token pair.
 
-Incremental runs: creation logs are cached in data/cache/ (not committed).
-A later full run only fetches logs for blocks after the cache; pool state
-and V3 tick data are always re-read, because they change every block.
---refresh makes that explicit: it requires the cache to exist (so it can
-never turn into a multi-hour scan by accident) and skips the deployment
-block checks, which were done when the cache was built.
+Incremental runs: creation logs are cached in data/cache/ (not committed),
+together with an index of the pools they announce (fetcher/pool_index.py),
+so a later run only fetches and decodes logs for blocks after the cache.
+
+--refresh is the quick update. It requires the cache (so it can never turn
+into a multi-hour scan by accident), skips the deployment-block checks
+(done when the cache was built), and re-reads state only for *tracked*
+pools: those in the latest snapshot in data/ (worth >= 0.1 WETH) plus every
+pool created since that snapshot's block. The other ~570,000 known pools
+were empty or nearly so at the last full read and are skipped.
+
+--refresh --full-state re-reads every known pool instead, like a plain full
+run. Use it now and then (and before a snapshot you will publish): a pool
+that was dead at the last full read can be refilled later, and only a full
+state read notices.
 
 Ordering detail: public RPCs only serve state for recent blocks, while the
 log scan can take a long time. So logs are fetched up to the chain head
@@ -69,11 +78,12 @@ from fetcher.depth import compute_depth
 from fetcher.liquidity import format_weth, pools_at_least, token_prices, value_pools
 from fetcher.logs import LogFetcher, cached_last_block, verify_deploy_block
 from fetcher.models import PairRef, Pool, Token
+from fetcher.pool_index import CreatedPool, decode_v2_log, decode_v3_log, update_pool_index
 from fetcher.multicall import MulticallClient
 from fetcher.redact import install_log_redaction, mask_url, redact, register_url
 from fetcher.tokens import fetch_metadata, verify_whitelist
-from fetcher.v2 import fetch_v2_pools, find_v2_pairs, v2_refs_from_logs, verify_v2_factories
-from fetcher.v3 import fetch_tick_data, fetch_v3_pools, find_v3_pools, v3_refs_from_logs, verify_v3_factory
+from fetcher.v2 import fetch_v2_pools, find_v2_pairs, v2_refs_from_index, verify_v2_factories
+from fetcher.v3 import fetch_tick_data, fetch_v3_pools, find_v3_pools, v3_refs_from_index, verify_v3_factory
 
 logger = logging.getLogger(__name__)
 
@@ -180,30 +190,120 @@ def check_caches_exist() -> None:
             raise RuntimeError(f"--refresh needs a log cache for {name} in {CACHE_DIR}; run without --refresh first")
 
 
-def discover_from_logs(fetcher: LogFetcher, block: int, v2_lengths: dict[str, int]) -> tuple[list[PairRef], list[PairRef], dict]:
+def created_up_to(created: list[CreatedPool], block: int) -> list[CreatedPool]:
+    """The cache can run past the pinned block (logs are prefetched to the
+    chain head); only pools that existed at the pinned block count."""
+    kept: list[CreatedPool] = []
+    for pool in created:
+        if pool.block <= block:
+            kept.append(pool)
+    return kept
+
+
+def discover_from_logs(
+    fetcher: LogFetcher, block: int, v2_lengths: dict[str, int]
+) -> tuple[list[PairRef], list[PairRef], dict[str, int], dict]:
     """Every pool created up to the pinned block, with the V2 integrity check.
 
-    v2_refs_from_logs raises if #logs != allPairsLength(), so reaching the
-    report line means the check passed. The V3 factory keeps no pool
-    counter, so there is nothing to check V3 against.
+    Returns V2/Sushi refs, V3 refs, each pool's creation block (by address)
+    and the meta report. v2_refs_from_index raises if #logs !=
+    allPairsLength(), so reaching the report line means the check passed.
+    The V3 factory keeps no pool counter, so there is nothing to check V3
+    against.
     """
     v2_refs: list[PairRef] = []
     v3_refs: list[PairRef] = []
+    created_block: dict[str, int] = {}
     report: dict = {}
     for name, factory, topic, deploy_block in log_sources():
-        logs = fetcher.fetch(name, factory, topic, deploy_block, block)
+        cache = fetcher.update(name, factory, topic, deploy_block, block)
+        decoder = decode_v2_log
         if name == V3_DEX_NAME:
-            v3_refs = v3_refs_from_logs(logs)
-            report[name] = {"logs_found": len(logs), "integrity_check": "not available (no pool counter)"}
+            decoder = decode_v3_log
+        all_created, decoded_now = update_pool_index(CACHE_DIR, name, cache.identity, decoder)
+        created = created_up_to(all_created, block)
+        for pool in created:
+            created_block[pool.address] = pool.block
+        if name == V3_DEX_NAME:
+            v3_refs = v3_refs_from_index(created)
+            report[name] = {"logs_found": len(created), "integrity_check": "not available (no pool counter)"}
         else:
-            v2_refs.extend(v2_refs_from_logs(name, logs, v2_lengths[name]))
+            v2_refs.extend(v2_refs_from_index(name, created, v2_lengths[name]))
             report[name] = {
-                "logs_found": len(logs),
+                "logs_found": len(created),
                 "all_pairs_length": v2_lengths[name],
                 "integrity_check": "passed",
             }
-        logger.info("%s: %d creation logs", name, len(logs))
-    return v2_refs, v3_refs, report
+        report[name]["logs_decoded_this_run"] = decoded_now
+        logger.info("%s: %d creation logs (%d decoded this run)", name, len(created), decoded_now)
+    return v2_refs, v3_refs, created_block, report
+
+
+# --- Tracked pools (--refresh) ------------------------------------------------
+
+def latest_snapshot_path() -> Path | None:
+    """The snapshot with the highest block in data/ (normally the committed one)."""
+    best: Path | None = None
+    best_block = -1
+    for path in DATA_DIR.glob("snapshot_*.json"):
+        if path.name.endswith(".meta.json"):
+            continue
+        block = int(path.stem.split("_")[1])
+        if block > best_block:
+            best = path
+            best_block = block
+    return best
+
+
+def snapshot_pool_addresses(path: Path) -> tuple[int, set[str]]:
+    """(block, addresses of its pools). Snapshots only hold pools worth >= 0.1 WETH."""
+    with open(path, encoding="utf-8") as file:
+        snapshot = json.load(file)
+    addresses: set[str] = set()
+    for pool in snapshot["pools"]:
+        addresses.add(pool["address"])
+    return snapshot["block"], addresses
+
+
+def select_tracked(
+    refs: list[PairRef], created_block: dict[str, int], base_block: int, base_addresses: set[str]
+) -> tuple[list[PairRef], int]:
+    """Pools in the base snapshot, plus pools created after its block.
+    Returns the tracked refs and how many of them are new."""
+    tracked: list[PairRef] = []
+    new_pools = 0
+    for ref in refs:
+        if created_block[ref.address] > base_block:
+            tracked.append(ref)
+            new_pools += 1
+        elif ref.address in base_addresses:
+            tracked.append(ref)
+    return tracked, new_pools
+
+
+def tracked_refs(
+    v2_refs: list[PairRef], v3_refs: list[PairRef], created_block: dict[str, int]
+) -> tuple[list[PairRef], list[PairRef], dict]:
+    """Narrow both ref lists to tracked pools; the dict goes to the meta file."""
+    base_path = latest_snapshot_path()
+    if base_path is None:
+        raise RuntimeError("--refresh needs a snapshot in data/ to know which pools to track; add --full-state")
+    base_block, base_addresses = snapshot_pool_addresses(base_path)
+    v2_tracked, v2_new = select_tracked(v2_refs, created_block, base_block, base_addresses)
+    v3_tracked, v3_new = select_tracked(v3_refs, created_block, base_block, base_addresses)
+    scope = {
+        "pools": "tracked",
+        "base_snapshot_block": base_block,
+        "base_snapshot_pools": len(base_addresses),
+        "known_pools": len(v2_refs) + len(v3_refs),
+        "tracked_pools": len(v2_tracked) + len(v3_tracked),
+        "new_pools_since_snapshot": v2_new + v3_new,
+    }
+    logger.info(
+        "tracking %d of %d known pools (%d new since block %d)",
+        scope["tracked_pools"], scope["known_pools"], scope["new_pools_since_snapshot"], base_block,
+    )
+    return v2_tracked, v3_tracked, scope
 
 
 def log_fetch_report(fetcher: LogFetcher) -> dict:
@@ -412,7 +512,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--refresh",
         action="store_true",
         help="full mode only: reuse the cached creation logs (must exist), fetch only "
-             "newer logs, and re-read all pool state",
+             "newer logs, and re-read state only for tracked pools (latest snapshot's "
+             "pools + pools created since)",
+    )
+    parser.add_argument(
+        "--full-state",
+        action="store_true",
+        help="with --refresh: re-read state for every known pool, to catch dead pools "
+             "that came back to life",
     )
     parser.add_argument(
         "--min-weth",
@@ -424,6 +531,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.refresh and args.mode != "full":
         parser.error("--refresh only applies to --mode full")
+    if args.full_state and not args.refresh:
+        parser.error("--full-state only applies with --refresh (a run without --refresh reads every pool)")
     return args
 
 
@@ -446,7 +555,7 @@ def run(args: argparse.Namespace) -> None:
     run_start = time.perf_counter()
     timer = StageTimer()
     direct = RpcCounter()
-    meta: dict = {"mode": args.mode, "refresh": args.refresh}
+    meta: dict = {"mode": args.mode, "refresh": args.refresh, "full_state": args.full_state}
 
     rpc_url, logs_url = rpc_urls()
     w3 = connect(rpc_url, RPC_TIMEOUT_SECONDS)
@@ -477,7 +586,7 @@ def run(args: argparse.Namespace) -> None:
         timer.start("prefetch_logs_to_head")
         head = direct.call(lambda: logs_w3.eth.block_number)
         for name, factory, topic, deploy_block in log_sources():
-            log_fetcher.fetch(name, factory, topic, deploy_block, head)
+            log_fetcher.update(name, factory, topic, deploy_block, head)
         timer.stop()
 
     timer.start("pin_block")
@@ -495,18 +604,27 @@ def run(args: argparse.Namespace) -> None:
     if args.mode == "full":
         timer.start("logs_to_pinned_block")
         wait_for_logs_head(logs_w3, block, direct)
-        v2_refs, v3_refs, logs_report = discover_from_logs(log_fetcher, block, v2_lengths)
+        v2_refs, v3_refs, created_block, logs_report = discover_from_logs(log_fetcher, block, v2_lengths)
         meta["creation_logs"] = logs_report
         meta["log_fetch"] = log_fetch_report(log_fetcher)
+        meta["pools_discovered"] = {"v2_and_sushiswap": len(v2_refs), V3_DEX_NAME: len(v3_refs)}
         timer.stop()
+        if args.refresh and not args.full_state:
+            timer.start("select_tracked")
+            v2_refs, v3_refs, meta["state_scope"] = tracked_refs(v2_refs, v3_refs, created_block)
+            timer.stop()
+        else:
+            meta["state_scope"] = {"pools": "all", "known_pools": len(v2_refs) + len(v3_refs)}
     else:
         timer.start("whitelist_lookup")
         whitelist = verify_whitelist(client)
         v2_refs, get_pair_calls = find_v2_pairs(client, whitelist)
         v3_refs, get_pool_calls = find_v3_pools(client, whitelist)
         meta["whitelist_lookup"] = {"get_pair_calls": get_pair_calls, "get_pool_calls": get_pool_calls}
+        meta["pools_discovered"] = {"v2_and_sushiswap": len(v2_refs), V3_DEX_NAME: len(v3_refs)}
         timer.stop()
-    meta["pools_discovered"] = {"v2_and_sushiswap": len(v2_refs), V3_DEX_NAME: len(v3_refs)}
+    # Pools whose state is read this run: all discovered, or only the tracked ones.
+    meta["pools_state_read"] = {"v2_and_sushiswap": len(v2_refs), V3_DEX_NAME: len(v3_refs)}
 
     timer.start("v2_state")
     v2_pools, v2_dropped = fetch_v2_pools(client, v2_refs)

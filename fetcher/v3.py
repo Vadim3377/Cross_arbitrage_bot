@@ -15,6 +15,7 @@ from fetcher.config import (
 )
 from fetcher.models import PairRef, Pool, Token, sorted_pair
 from fetcher.multicall import Call, MulticallClient
+from fetcher.pool_index import CreatedPool
 from fetcher.v3math import (
     covered_tick_range,
     initialized_ticks_in_word,
@@ -47,25 +48,20 @@ def verify_v3_factory(client: MulticallClient) -> None:
         )
 
 
-def v3_refs_from_logs(logs: list[dict]) -> list[PairRef]:
-    """Turn PoolCreated logs into pools. The fee (in pips) is the third topic.
+def v3_refs_from_index(created: list[CreatedPool]) -> list[PairRef]:
+    """Pools created up to the pinned block.
 
     V3 has no on-chain pool count to cross-check against, so the count of
     logs is reported in the meta file instead.
     """
     refs: list[PairRef] = []
-    for log in logs:
-        topics = log["topics"]
-        token0 = abi.address_from_topic(bytes.fromhex(topics[1][2:]))
-        token1 = abi.address_from_topic(bytes.fromhex(topics[2][2:]))
-        fee_pips = int(topics[3], 16)
-        _tick_spacing, pool = abi.decode_pool_created_data(bytes.fromhex(log["data"][2:]))
+    for pool in created:
         refs.append(PairRef(
-            address=pool,
+            address=pool.address,
             dex=V3_DEX_NAME,
-            token0=token0,
-            token1=token1,
-            fee_bps=fee_pips // PIPS_PER_BPS,
+            token0=pool.token0,
+            token1=pool.token1,
+            fee_bps=pool.fee_bps,
         ))
     return refs
 
