@@ -97,7 +97,10 @@ deepest WETH pool):
 
 I use 1 WETH (207 pools, 40 tokens, block 26557763), with 10 WETH as a comparison.
 
-**Speed.** Fetching takes 7.85 s, of which about 80% is waiting on RPC.
+**Speed.** Updating the snapshot with `--refresh` takes 106 s, of which 76% is waiting on RPC. It
+re-reads only the tracked pools: the 30,975 pools in the latest snapshot plus any created since, out
+of 609,054 known. `--refresh --full-state` re-reads every known pool (about 14 minutes; see
+"How to reproduce").
 
 ## Path finding
 
@@ -151,7 +154,8 @@ python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\a
 pip install -r requirements.txt
 cp .env.example .env                                  # set RPC_URL and LOGS_RPC_URL
 python -m fetcher.discover                            # full discovery, writes data/snapshot_<block>.json
-python -m fetcher.discover --refresh                  # later runs: new logs + current state only
+python -m fetcher.discover --refresh                  # later runs: new logs + tracked pools' state
+python -m fetcher.discover --refresh --full-state     # same, but re-read every known pool
 cmake -S solver -B solver/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build solver/build
 ./solver/build/solver data/snapshot_<block>.json
@@ -166,12 +170,22 @@ committed, so a later run only fetches blocks added since.
 | Run | Time | Of which getLogs |
 |---|---|---|
 | Full fetch | 3,822 s (63.7 min) | 2,684 s prefetch + 66 s catch-up; 3,625 requests |
-| `--refresh` straight after | 860 s (14.3 min) | 3 requests, 0.4 s |
+| `--refresh --full-state` (all 609,054 pools) | 860 s (14.3 min) | 3 requests, 0.4 s |
+| `--refresh` (30,975 tracked pools) | 106 s | 3 requests, 0.4 s |
 
 The full-fetch time started from a partly filled cache: Uniswap V2 logs up to block 22,428,942 were
 already cached by earlier interrupted runs; SushiSwap and Uniswap V3 were fetched from their
-deployment blocks. That run also predates a valuation fix that shrank the tick-data stage from 216 s to 32 s, so a full fetch today would be about 3 minutes shorter. A `--refresh` is almost all pool-state reads (V2 462 s, V3 244 s), which are
-repeated every run because state changes every block.
+deployment blocks. That run also predates a valuation fix that shrank the tick-data stage from
+216 s to 32 s, so a full fetch today would be about 3 minutes shorter. The `--full-state` row was
+measured before `--refresh` tracked pools, when it read every pool's state; that is what
+`--full-state` does now.
+
+A plain `--refresh` re-reads state only for tracked pools: those in the latest snapshot in `data/`
+(worth at least 0.1 WETH) plus every pool created since that snapshot's block. State changes every
+block, so these are re-read every run. Its 106 s split into: V2 state 19 s, V3 state 8 s, token
+metadata 42 s, V3 tick data 27 s, and 4 s to load the creation-log index. Use `--full-state` from
+time to time, and before publishing a snapshot: a pool that was empty at the last full read can be
+refilled later, and only a full state read notices it.
 
 ## References
 
