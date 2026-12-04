@@ -91,8 +91,7 @@ adds a one-time index build (~85 s) and token-metadata warm-up (~45 s). A full s
 ## Path finding
 
 A profitable loop is a negative cycle through WETH with at most k hops. I compare three ways of
-finding them. Results below are from a development snapshot (block 26558393, 255 pools); final
-numbers come from the full snapshot.
+finding them. Results below are from the committed snapshot (block 26558577, 30,975 pools).
 
 **One way to add up a cycle.** Every solver reports a cycle's weight, sum_w, by adding its edge
 weights left to right from the start token, starting at 0.0. Floating-point addition is not
@@ -103,7 +102,7 @@ that misses WETH has no start token; it is summed from its own first token.)
 **Exhaustive DFS (ground truth).** From WETH, extend paths one edge at a time, never reusing a
 token or a pool, and record every path that returns to WETH within k hops. It is complete by
 construction, but its cost grows like (branching factor)^k. A separate Python implementation
-serves as a test oracle: on the development snapshot and 200 random graphs, both return identical cycle
+serves as a test oracle: on the committed snapshot and 200 random graphs, both return identical cycle
 sets with bit-identical weights.
 
 **Bellman-Ford / SPFA (textbook baseline).** Detects a negative cycle in O(V·E). With no pool
@@ -116,10 +115,10 @@ computed in O(k·E). With no pool filter, at k = 4 it reported 3 negative closed
 only 2 were simple cycles: the DP optimises over walks, which may revisit a token. It is a fast
 way to ask "is there a loop?", not a way to list them.
 
-**Depth matters more than search.** With no filter, DFS found 19,189 negative cycles out of
-98,520 (k = 4). With pools filtered to at least 1 WETH of depth at 1% price impact, there were
-none. The depth filter alone does this: filtering only on pool value (at least 1 WETH) still
-leaves 5,544. Nearly all apparent opportunities come from pools too shallow to trade.
+**Depth matters more than search.** With no filter, DFS found 89,538 negative cycles out of
+372,306 (k = 4). With pools filtered to at least 1 WETH of depth at 1% price impact, there were
+18. The depth filter alone does this: filtering only on pool value (at least 1 WETH) still
+leaves 21,403. Nearly all apparent opportunities come from pools too shallow to trade.
 
 **Pruned DFS (main solver).** TODO.
 
