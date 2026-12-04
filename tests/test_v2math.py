@@ -1,6 +1,42 @@
 import pytest
 
-from fetcher.v2math import get_amount_out, get_amounts_out
+from fetcher.config import MODEL_V2, MODEL_V3_VIRTUAL
+from fetcher.models import Pool
+from fetcher.v2math import get_amount_out, get_amounts_out, pool_amount_out
+
+TOKEN_LOW = "0x0000000000000000000000000000000000000001"
+TOKEN_HIGH = "0x0000000000000000000000000000000000000002"
+
+
+def make_pool(model: str, fee_bps: int) -> Pool:
+    return Pool(
+        address="0x00000000000000000000000000000000000000aa",
+        dex="test",
+        model=model,
+        token0=TOKEN_LOW,
+        token1=TOKEN_HIGH,
+        reserve0=10_000,
+        reserve1=20_000,
+        balance0=10_000,
+        balance1=20_000,
+        fee_bps=fee_bps,
+    )
+
+
+def test_pool_amount_out_uses_direction():
+    pool = make_pool(MODEL_V2, 30)
+    assert pool_amount_out(pool, TOKEN_LOW, 1000) == get_amount_out(1000, 10_000, 20_000)
+    assert pool_amount_out(pool, TOKEN_HIGH, 1000) == get_amount_out(1000, 20_000, 10_000)
+
+
+def test_pool_amount_out_refuses_v3():
+    with pytest.raises(ValueError):
+        pool_amount_out(make_pool(MODEL_V3_VIRTUAL, 5), TOKEN_LOW, 1000)
+
+
+def test_pool_amount_out_refuses_other_v2_fee():
+    with pytest.raises(ValueError):
+        pool_amount_out(make_pool(MODEL_V2, 25), TOKEN_LOW, 1000)
 
 
 def test_known_value_small_numbers():
