@@ -66,41 +66,27 @@ network access.
 
 ## Pool discovery
 
-**One block.** Every read is pinned to a single block number, as required in §5.
+**One block.** Every read is pinned to a single block (26,558,577), so all prices coexist.
 
-**Which pools.** Enumerating every pair ever created (over 500,000 on Uniswap V2) is slow, and almost
-all of them are empty. Instead, I take 42 major tokens and ask each factory contract whether a pool
-exists for each pair: `getPair` on Uniswap V2 and SushiSwap, `getPool` for each of Uniswap V3's four
-fee tiers. Token addresses are verified against their on-chain `symbol()` and `decimals()` before use.
+**Every pool, not a hand-picked list.** A pool's existence is recorded only as an event in the
+block that created it, so I read every creation event from each factory's deployment:
+529,300 Uniswap V2 pairs and 4,845 SushiSwap pairs (both equal to the factory's own
+`allPairsLength()`, so discovery is provably complete) and 74,909 Uniswap V3 pools (the V3
+factory keeps no counter). This is a one-time cost: later runs read only new blocks.
 
-**Batching.** Thousands of reads are bundled through Multicall3 into 24 RPC requests.
+**Value is not depth.** A V3 pool can hold plenty of tokens but almost nothing at its current
+price, so its quoted rate only applies to dust-sized trades. Filtering by value let such pools
+through and produced fake opportunities. I filter by depth instead: how much, in WETH, can be
+traded before the pool's price moves 1%, computed exactly from V3 tick data. Of 30,975 pools
+worth at least 0.1 WETH, 259 have at least 1 WETH of depth (63 V2, 3 SushiSwap, 193 V3).
 
-**V2 is not enough.** Uniswap V2 and SushiSwap gave only 46 pools worth at least 10 WETH: liquidity
-has moved to Uniswap V3. A V3 pool concentrates liquidity in price ranges, but inside its current
-range it behaves exactly like a constant-product pool with virtual reserves
+**Tokens are identified by address, never by symbol.** A spam token also named "WETH" made an
+early version start its search from the wrong token.
 
-$$x = \frac{L}{\sqrt{P}}, \qquad y = L\sqrt{P},$$
-
-where $L$ is the active liquidity and $\sqrt{P}$ comes from the pool's `sqrtPriceX96`. So V3 pools
-enter the same edge model as V2 pools, with their own fee. Of 459 V3 pools found, 262 had no
-liquidity in range and were dropped.
-
-**Minimum size.** A nearly empty pool can show a large price gap that disappears at any real trade
-size, so pools are filtered by value in WETH (real token balances, priced through each token's
-deepest WETH pool):
-
-| Min WETH | Uniswap V2 | SushiSwap | Uniswap V3 | Total | Tokens |
-|---|---|---|---|---|---|
-| 0 | 178 | 108 | 197 | 483 | 42 |
-| 1 | 50 | 26 | 131 | **207** | 40 |
-| 10 | 29 | 17 | 95 | 141 | 39 |
-
-I use 1 WETH (207 pools, 40 tokens, block 26557763), with 10 WETH as a comparison.
-
-**Speed.** Updating the snapshot with `--refresh` takes 106 s, of which 76% is waiting on RPC. It
-re-reads only the tracked pools: the 30,975 pools in the latest snapshot plus any created since, out
-of 609,054 known. `--refresh --full-state` re-reads every known pool (about 14 minutes; see
-"How to reproduce").
+**Cost.** First full fetch: 63.7 min, from a partially cached state (an empty-cache time was not
+measured). Refresh: 91 s, re-reading only tracked pools (value ≥ 0.1 WETH); a fresh checkout
+adds a one-time index build (~85 s) and token-metadata warm-up (~45 s). A full state re-read
+(`--refresh --full-state`) took ~14 min, measured before the log-index optimisation.
 
 ## Path finding
 
