@@ -110,3 +110,13 @@ Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const We
 int num_edges(const Graph& graph) {
     return graph.offsets[graph.num_tokens];
 }
+
+std::vector<int> edge_sources(const Graph& graph) {
+    std::vector<int> sources(num_edges(graph), 0);
+    for (int u = 0; u < graph.num_tokens; ++u) {
+        for (int edge = graph.offsets[u]; edge < graph.offsets[u + 1]; ++edge) {
+            sources[edge] = u;
+        }
+    }
+    return sources;
+}

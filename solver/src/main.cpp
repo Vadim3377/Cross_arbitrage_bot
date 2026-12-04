@@ -3,13 +3,14 @@
 //   solver <snapshot.json>
 //       Print what the snapshot contains.
 //
-//   solver {dfs} --snapshot F [--start 0xC02a...] [--k 3]
+//   solver {dfs, bf} --snapshot F [--start 0xC02a...] [--k 3]
 //          [--min-weth 1] [--min-depth 1] [--out F | --count-only]
 //       Build the graph from pools worth at least --min-weth, keeping only
 //       swap directions whose 1% depth is at least --min-depth, and look for
 //       cycles through --start (address, or a unique symbol; default
 //       mainnet WETH):
 //         dfs     every simple cycle with 2..k hops (dfs.hpp)
+//         bf      negative cycles found by Bellman-Ford/SPFA (bellman_ford.hpp)
 //       Print counts and two median-of-5 timings:
 //         enumeration_ms  the solver filling the cycle store
 //         output_ms       canonical sort + JSON serialisation
@@ -27,6 +28,7 @@
 #include <string>
 #include <vector>
 
+#include "bellman_ford.hpp"
 #include "cycles.hpp"
 #include "dfs.hpp"
 #include "graph.hpp"
@@ -53,12 +55,12 @@ struct SolverOptions {
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
-              << "  solver {dfs} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
+              << "  solver {dfs,bf} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
                  " [--min-depth 1] [--out F | --count-only]\n";
 }
 
 bool is_solver_command(const std::string& command) {
-    return command == "dfs";
+    return command == "dfs" || command == "bf";
 }
 
 // Flags come in "--name value" pairs, except the bare --count-only. Anything
@@ -111,6 +113,8 @@ SolverOptions parse_solver_options(int argc, char** argv) {
 void solve(const std::string& command, const Graph& graph, int start, int k, CycleStore& store) {
     if (command == "dfs") {
         enumerate_cycles(graph, start, k, store);
+    } else if (command == "bf") {
+        find_negative_cycles_bf(graph, start, store);
     } else {
         throw std::runtime_error("unknown solver: " + command);
     }
@@ -123,6 +127,15 @@ double median(std::vector<double> values) {
 
 double elapsed_ms(std::chrono::steady_clock::time_point from, std::chrono::steady_clock::time_point to) {
     return std::chrono::duration<double, std::milli>(to - from).count();
+}
+
+// Solver-specific counts, available only when cycles were stored.
+void print_extra_counts(const SolverOptions& options, const CycleStore& store, const Graph& graph,
+                        int start) {
+    if (options.command == "bf") {
+        std::cout << "through start within k hops: "
+                  << count_through_start(store, graph, start, options.k) << "\n";
+    }
 }
 
 int run_solver(const SolverOptions& options) {
@@ -163,6 +176,9 @@ int run_solver(const SolverOptions& options) {
     std::cout << "edges: " << num_edges(graph) << "\n";
     std::cout << "cycles: " << store.num_found << "\n";
     std::cout << "negative cycles: " << store.num_negative << "\n";
+    if (!options.count_only) {
+        print_extra_counts(options, store, graph, start);
+    }
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "enumeration_ms (median of " << TIMING_RUNS << "): " << median(enumeration_ms) << "\n";
     if (options.count_only) {

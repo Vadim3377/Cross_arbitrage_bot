@@ -39,3 +39,7 @@ double edge_weight(double reserve_in, double reserve_out, int fee_bps);
 Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth);
 
 int num_edges(const Graph& graph);
+
+// Source token of every edge: the u with offsets[u] <= e < offsets[u+1].
+// CSR stores only targets; solvers that walk edges backwards need this.
+std::vector<int> edge_sources(const Graph& graph);
