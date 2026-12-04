@@ -14,10 +14,16 @@ include(FetchContent)
 FetchContent_Declare(
   json
   URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(json)
 
-add_executable(solver src/main.cpp)
+add_executable(solver
+  src/main.cpp
+  src/snapshot.cpp
+  src/graph.cpp
+  src/dfs.cpp
+)
 target_link_libraries(solver PRIVATE nlohmann_json::nlohmann_json)
 
 # A MinGW build otherwise depends on libstdc++/libgcc DLLs from the compiler's

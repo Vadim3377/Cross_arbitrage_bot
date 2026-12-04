@@ -1,119 +1,112 @@
-// Solver entry point (skeleton).
-// Loads a snapshot written by fetcher/discover.py and prints what it contains.
+// Solver command line.
 //
-// Reserves are parsed into double. The solver only needs them to rank paths
-// by log-price, where double's ~15-16 significant digits are plenty. Exact
-// integer maths (what a trade really returns) lives in Python, which checks
-// every candidate the solver finds. This also keeps the code portable: a
-// 128-bit integer type would be a GCC/Clang-only extension.
+//   solver <snapshot.json>
+//       Print what the snapshot contains.
+//
+//   solver dfs --snapshot F [--start WETH] [--k 3] [--min-weth 1] [--out F]
+//       Enumerate every cycle through --start with 2..k hops over pools worth
+//       at least --min-weth, print counts and the median runtime of 5 runs,
+//       and optionally write the cycles as JSON.
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
-#include <cstdint>
 #include <exception>
-#include <filesystem>
-#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include <nlohmann/json.hpp>
+#include "dfs.hpp"
+#include "graph.hpp"
+#include "snapshot.hpp"
 
-using json = nlohmann::json;
+namespace {
 
-struct Token {
-    std::string address;
-    std::string symbol;
-    int decimals;
+const int TIMING_RUNS = 5;
+
+struct DfsOptions {
+    std::string snapshot;
+    std::string start = "WETH";
+    int k = 3;
+    std::string min_weth = "1";
+    std::string out;
 };
 
-struct Pool {
-    std::string address;
-    std::string dex;
-    std::string model;
-    std::string token0;
-    std::string token1;
-    double reserve0;
-    double reserve1;
-    int fee_bps;
-};
+void print_usage() {
+    std::cerr << "usage:\n"
+              << "  solver <snapshot.json>\n"
+              << "  solver dfs --snapshot F [--start WETH] [--k 3] [--min-weth 1] [--out F]\n";
+}
 
-struct Snapshot {
-    std::uint64_t chain_id;
-    std::uint64_t block;
-    std::vector<Token> tokens;
-    std::vector<Pool> pools;
-};
-
-// Reserves are written as decimal strings. Check the format first, because
-// std::stod alone would also accept things like "1e5" or " 12abc".
-double parse_reserve(const std::string& text) {
-    if (text.empty()) {
-        throw std::runtime_error("empty reserve string");
-    }
-    for (char c : text) {
-        if (c < '0' || c > '9') {
-            throw std::runtime_error("reserve is not a decimal integer: " + text);
+// Flags come in "--name value" pairs; anything else is an error, so a typo
+// never silently falls back to a default.
+DfsOptions parse_dfs_options(int argc, char** argv) {
+    DfsOptions options;
+    for (int i = 2; i < argc; i += 2) {
+        std::string flag = argv[i];
+        if (i + 1 >= argc) {
+            throw std::runtime_error("missing value for " + flag);
+        }
+        std::string value = argv[i + 1];
+        if (flag == "--snapshot") {
+            options.snapshot = value;
+        } else if (flag == "--start") {
+            options.start = value;
+        } else if (flag == "--k") {
+            options.k = std::stoi(value);
+        } else if (flag == "--min-weth") {
+            options.min_weth = value;
+        } else if (flag == "--out") {
+            options.out = value;
+        } else {
+            throw std::runtime_error("unknown option: " + flag);
         }
     }
-    return std::stod(text);
+    if (options.snapshot.empty()) {
+        throw std::runtime_error("--snapshot is required");
+    }
+    if (options.k < 2) {
+        throw std::runtime_error("--k must be at least 2");
+    }
+    return options;
 }
 
-// Weight of the edge "swap token_in -> token_out" through one pool:
-//   w = -ln(gamma * R_out / R_in),  gamma = 1 - fee_bps / 10000.
-// gamma * R_out / R_in is the marginal exchange rate after fees, so a cycle
-// whose weights sum to less than zero multiplies money by more than one.
-double edge_weight(double reserve_in, double reserve_out, int fee_bps) {
-    double gamma = 1.0 - static_cast<double>(fee_bps) / 10000.0;
-    return -std::log(gamma * reserve_out / reserve_in);
+double median(std::vector<double> values) {
+    std::sort(values.begin(), values.end());
+    return values[values.size() / 2];
 }
 
-// Fail with a clear message on a bad path instead of a confusing parse error.
-// A directory, for example, can be "opened" on some systems but not read.
-void check_snapshot_path(const std::string& path) {
-    std::error_code error;
-    if (!std::filesystem::exists(path, error)) {
-        throw std::runtime_error("snapshot not found: " + path);
-    }
-    if (!std::filesystem::is_regular_file(path, error)) {
-        throw std::runtime_error("snapshot is not a regular file: " + path);
-    }
-}
+int run_dfs(const DfsOptions& options) {
+    Snapshot snapshot = load_snapshot(options.snapshot);
+    WethAmount min_weth = parse_weth(options.min_weth);
+    Graph graph = build_graph(snapshot, min_weth);
+    int start = find_token_by_symbol(snapshot, options.start);
 
-Snapshot load_snapshot(const std::string& path) {
-    check_snapshot_path(path);
-    std::ifstream file(path);
-    if (!file) {
-        throw std::runtime_error("cannot read snapshot: " + path);
-    }
-    json root = json::parse(file);
-
-    Snapshot snapshot;
-    snapshot.chain_id = root.at("chain_id").get<std::uint64_t>();
-    snapshot.block = root.at("block").get<std::uint64_t>();
-
-    for (const json& item : root.at("tokens")) {
-        Token token;
-        token.address = item.at("address").get<std::string>();
-        token.symbol = item.at("symbol").get<std::string>();
-        token.decimals = item.at("decimals").get<int>();
-        snapshot.tokens.push_back(token);
+    // Timed: enumeration + canonical sort, the same span the oracle times.
+    std::vector<double> run_ms;
+    std::vector<Cycle> cycles;
+    for (int run = 0; run < TIMING_RUNS; ++run) {
+        auto run_start = std::chrono::steady_clock::now();
+        cycles = enumerate_cycles(graph, start, options.k);
+        sort_canonical(cycles);
+        auto run_end = std::chrono::steady_clock::now();
+        run_ms.push_back(std::chrono::duration<double, std::milli>(run_end - run_start).count());
     }
 
-    for (const json& item : root.at("pools")) {
-        Pool pool;
-        pool.address = item.at("address").get<std::string>();
-        pool.dex = item.at("dex").get<std::string>();
-        pool.model = item.at("model").get<std::string>();
-        pool.token0 = item.at("token0").get<std::string>();
-        pool.token1 = item.at("token1").get<std::string>();
-        pool.reserve0 = parse_reserve(item.at("reserve0").get<std::string>());
-        pool.reserve1 = parse_reserve(item.at("reserve1").get<std::string>());
-        pool.fee_bps = item.at("fee_bps").get<int>();
-        snapshot.pools.push_back(pool);
+    std::cout << "pools: " << graph.num_pools << "\n";
+    std::cout << "edges: " << num_edges(graph) << "\n";
+    std::cout << "cycles: " << cycles.size() << "\n";
+    std::cout << "negative cycles: " << count_negative(cycles) << "\n";
+    std::cout << "runtime_ms (median of " << TIMING_RUNS << "): " << std::fixed
+              << std::setprecision(3) << median(run_ms) << "\n";
+
+    if (!options.out.empty()) {
+        write_cycles_json(cycles, snapshot, options.out);
     }
-    return snapshot;
+    return 0;
 }
 
 // Each pool gives two directed edges. Counting the finite ones checks that
@@ -121,19 +114,18 @@ Snapshot load_snapshot(const std::string& path) {
 int count_finite_edges(const std::vector<Pool>& pools) {
     int finite = 0;
     for (const Pool& pool : pools) {
-        double forward = edge_weight(pool.reserve0, pool.reserve1, pool.fee_bps);
-        double backward = edge_weight(pool.reserve1, pool.reserve0, pool.fee_bps);
-        if (std::isfinite(forward)) {
+        if (std::isfinite(edge_weight(pool.reserve0, pool.reserve1, pool.fee_bps))) {
             finite += 1;
         }
-        if (std::isfinite(backward)) {
+        if (std::isfinite(edge_weight(pool.reserve1, pool.reserve0, pool.fee_bps))) {
             finite += 1;
         }
     }
     return finite;
 }
 
-void print_summary(const Snapshot& snapshot) {
+int run_summary(const std::string& path) {
+    Snapshot snapshot = load_snapshot(path);
     std::map<std::string, int> pools_per_dex;
     std::map<std::string, int> pools_per_model;
     for (const Pool& pool : snapshot.pools) {
@@ -154,19 +146,28 @@ void print_summary(const Snapshot& snapshot) {
     std::cout << "directed edges with finite weight: "
               << count_finite_edges(snapshot.pools) << " of "
               << 2 * snapshot.pools.size() << "\n";
+    return 0;
 }
 
+}  // namespace
+
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::cerr << "usage: solver <snapshot.json>\n";
+    if (argc < 2) {
+        print_usage();
         return 2;
     }
     try {
-        Snapshot snapshot = load_snapshot(argv[1]);
-        print_summary(snapshot);
+        std::string command = argv[1];
+        if (command == "dfs") {
+            return run_dfs(parse_dfs_options(argc, argv));
+        }
+        if (argc == 2) {
+            return run_summary(command);
+        }
+        print_usage();
+        return 2;
     } catch (const std::exception& error) {
         std::cerr << "error: " << error.what() << "\n";
         return 1;
     }
-    return 0;
 }
