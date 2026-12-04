@@ -15,6 +15,7 @@ struct DfsState {
 // path_sum is the weight of path_edges, added as cycles.hpp requires.
 void extend(DfsState& state, int token, double path_sum) {
     const Graph& graph = state.graph;
+    state.out.nodes_visited += 1;
     for (int edge = graph.offsets[token]; edge < graph.offsets[token + 1]; ++edge) {
         int target = graph.targets[edge];
         if (pool_on_path(graph, state.path_edges, graph.pool_ids[edge])) {

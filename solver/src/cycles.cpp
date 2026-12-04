@@ -13,6 +13,8 @@ void clear_store(CycleStore& store) {
     store.num_negative = 0;
     store.num_kept = 0;
     store.num_kept_edges = 0;
+    store.nodes_visited = 0;
+    store.branches_cut = 0;
     store.offsets.clear();
     store.offsets.push_back(0);
     store.edges.clear();

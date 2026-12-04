@@ -33,10 +33,6 @@ RANDOM_SEEDS = range(200)
 REAL_KS = [2, 3, 4]
 # (min_weth, min_depth): the solver defaults, and no filtering.
 REAL_THRESHOLDS = [("1", "1"), ("0", "0")]
-PRUNED_STUB_REASON = (
-    "pruned DFS not implemented yet: fill in compute_best_back and pruned_dfs "
-    "in solver/src/pruned.cpp"
-)
 
 
 def find_solver() -> Path | None:
@@ -73,8 +69,6 @@ def solver_cycles(command: str, snapshot_path: Path, k: int, min_weth: str, min_
     if command == "dfs":
         extra.append("--all")
     result = run_solver(command, snapshot_path, k, min_weth, min_depth, extra)
-    if command == "pruned" and result.returncode != 0 and "not implemented" in result.stderr:
-        pytest.skip(PRUNED_STUB_REASON)
     assert result.returncode == 0, result.stderr
     with open(out_path, encoding="utf-8") as file:
         return json.load(file)
@@ -229,7 +223,7 @@ def parse_counts(stdout: str) -> dict[str, str]:
     return counts
 
 
-@pytest.mark.parametrize("solver, extra", [("dfs", ["--all"]), ("dfs", []), ("bf", []), ("dp", [])])
+@pytest.mark.parametrize("solver, extra", [("dfs", ["--all"]), ("dfs", []), ("pruned", []), ("bf", []), ("dp", [])])
 def test_count_only_matches_stored_counts(solver: str, extra: list[str], dev_snapshot: Path, tmp_path: Path):
     stored = run_solver(solver, dev_snapshot, 3, "0", "0", ["--out", str(tmp_path / "out.json")] + extra)
     counted = run_solver(solver, dev_snapshot, 3, "0", "0", ["--count-only"] + extra)
@@ -268,10 +262,13 @@ def test_count_only_with_out_is_an_error(dev_snapshot: Path, tmp_path: Path):
     assert "--count-only" in result.stderr
 
 
-def test_pruned_stub_fails_loudly_or_works(dev_snapshot: Path):
-    """While the stub throws, the solver must say so rather than print nothing."""
-    result = run_solver("pruned", dev_snapshot, 3, "1", "1", [])
-    if result.returncode != 0:
-        assert "not implemented" in result.stderr
-    else:
-        assert "negative cycles:" in result.stdout
+@pytest.mark.parametrize("k", REAL_KS)
+def test_pruned_visits_no_more_nodes(k: int, dev_snapshot: Path):
+    """Pruning only removes subtrees: the pruned DFS finds the same negative
+    cycles while visiting at most as many nodes as the plain DFS, and the
+    plain DFS never reports a cut."""
+    plain = parse_counts(run_solver("dfs", dev_snapshot, k, "0", "0", ["--count-only"]).stdout)
+    pruned = parse_counts(run_solver("pruned", dev_snapshot, k, "0", "0", ["--count-only"]).stdout)
+    assert pruned["negative cycles"] == plain["negative cycles"]
+    assert int(pruned["nodes visited"]) <= int(plain["nodes visited"])
+    assert int(plain["branches cut"]) == 0

@@ -43,6 +43,9 @@ struct CycleStore {
     std::int64_t num_negative = 0;
     std::int64_t num_kept = 0;          // cycles that pass negative_only
     std::int64_t num_kept_edges = 0;    // their total hops
+    // Search effort, filled by the two DFS solvers only:
+    std::int64_t nodes_visited = 0;     // calls of the recursive step
+    std::int64_t branches_cut = 0;      // descents the pruned DFS refused
     std::vector<int> offsets{0};
     std::vector<int> edges;
     std::vector<double> sum_w;

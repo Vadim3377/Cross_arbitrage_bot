@@ -124,12 +124,26 @@ SolverOptions parse_solver_options(int argc, char** argv) {
     return options;
 }
 
-// One run of the chosen solver into store.
-void solve(const std::string& command, const Graph& graph, int start, int k, CycleStore& store) {
+double median(std::vector<double> values) {
+    std::sort(values.begin(), values.end());
+    return values[values.size() / 2];
+}
+
+double elapsed_ms(std::chrono::steady_clock::time_point from, std::chrono::steady_clock::time_point to) {
+    return std::chrono::duration<double, std::milli>(to - from).count();
+}
+
+// One run of the chosen solver into store. Returns the milliseconds spent
+// building the pruned DFS's best_back table (already part of the run), so it
+// can also be reported on its own; 0 for the other solvers.
+double solve(const std::string& command, const Graph& graph, int start, int k, CycleStore& store) {
+    double best_back_ms = 0.0;
     if (command == "dfs") {
         enumerate_cycles(graph, start, k, store);
     } else if (command == "pruned") {
+        auto table_start = std::chrono::steady_clock::now();
         std::vector<double> best_back = compute_best_back(graph, start, k);
+        best_back_ms = elapsed_ms(table_start, std::chrono::steady_clock::now());
         pruned_dfs(graph, start, k, best_back, store);
     } else if (command == "bf") {
         find_negative_cycles_bf(graph, start, store);
@@ -138,15 +152,7 @@ void solve(const std::string& command, const Graph& graph, int start, int k, Cyc
     } else {
         throw std::runtime_error("unknown solver: " + command);
     }
-}
-
-double median(std::vector<double> values) {
-    std::sort(values.begin(), values.end());
-    return values[values.size() / 2];
-}
-
-double elapsed_ms(std::chrono::steady_clock::time_point from, std::chrono::steady_clock::time_point to) {
-    return std::chrono::duration<double, std::milli>(to - from).count();
+    return best_back_ms;
 }
 
 // Solver-specific counts, available only when cycles were stored.
@@ -179,11 +185,12 @@ int run_solver(const SolverOptions& options) {
 
     std::vector<double> enumeration_ms;
     std::vector<double> output_ms;
+    std::vector<double> best_back_ms;
     std::string text;
     for (int run = 0; run < TIMING_RUNS; ++run) {
         clear_store(store);
         auto run_start = std::chrono::steady_clock::now();
-        solve(options.command, graph, start, options.k, store);
+        best_back_ms.push_back(solve(options.command, graph, start, options.k, store));
         auto enumerated = std::chrono::steady_clock::now();
         if (!options.count_only) {
             std::vector<int> order = canonical_order(store, graph);
@@ -204,8 +211,16 @@ int run_solver(const SolverOptions& options) {
     if (!options.count_only) {
         print_extra_counts(options, store, graph, start);
     }
+    if (options.command == "dfs" || options.command == "pruned") {
+        std::cout << "nodes visited: " << store.nodes_visited << "\n";
+        std::cout << "branches cut: " << store.branches_cut << "\n";
+    }
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "enumeration_ms (median of " << TIMING_RUNS << "): " << median(enumeration_ms) << "\n";
+    if (options.command == "pruned") {
+        std::cout << "  of which best_back_ms (median of " << TIMING_RUNS << "): "
+                  << median(best_back_ms) << "\n";
+    }
     if (options.count_only) {
         std::cout << "output_ms: none (--count-only)\n";
     } else {
