@@ -12,7 +12,7 @@ struct DfsState {
     CycleStore& out;
 };
 
-// path_sum is the weight of path_edges, added left to right from 0.0.
+// path_sum is the weight of path_edges, added as cycles.hpp requires.
 void extend(DfsState& state, int token, double path_sum) {
     const Graph& graph = state.graph;
     for (int edge = graph.offsets[token]; edge < graph.offsets[token + 1]; ++edge) {

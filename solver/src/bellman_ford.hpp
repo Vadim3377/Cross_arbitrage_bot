@@ -20,8 +20,8 @@
 #include "cycles.hpp"
 #include "graph.hpp"
 
-// Appends each recovered cycle whose weight sum (re-added left to right from
-// 0.0 after rotation) is below zero.
+// Appends each recovered cycle whose sum_w (summed after rotation, as
+// cycles.hpp requires) is below zero.
 void find_negative_cycles_bf(const Graph& graph, int start, CycleStore& out);
 
 // Of the cycles in store, how many contain the start token and have at most

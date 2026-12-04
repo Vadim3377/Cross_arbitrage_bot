@@ -13,6 +13,18 @@
 // count_only: add_cycle only counts (found and negative), stores nothing.
 // That is how --count-only times enumeration without any output cost.
 //
+// sum_w CONTRACT, for every solver (dfs, pruned, bf, dp) and the Python
+// oracle: sum_w is the cycle's edge weights added one at a time, left to
+// right in hop order from the start token, starting from 0.0:
+//
+//   sum_w = ((0.0 + w[hop 1]) + w[hop 2]) + ... + w[hop n]
+//
+// Floating-point addition is not associative, so this fixed order is what
+// makes the same cycle get the same double from every solver; the tests
+// compare sum_w for exact equality. A Bellman-Ford cycle that does not pass
+// through the start token is summed from its own first token (its smallest
+// token index, see bellman_ford.hpp).
+//
 // negative_only: only cycles with sum_w < 0 are kept (stored, or counted in
 // num_kept). Every cycle is still counted in num_found.
 #pragma once

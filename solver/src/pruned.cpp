@@ -8,7 +8,7 @@
 //
 // What checks them (tests/test_solvers.py): the output of "solver pruned"
 // must equal the plain-DFS cycles with sum_w < 0, cycle for cycle (pools,
-// dirs, tokens, sum_w within 1e-12), on the dev snapshot for k = 2, 3, 4 and
+// dirs, tokens, and bit-identical sum_w), on the dev snapshot for k = 2, 3, 4 and
 // on 200 seeded random graphs. Those tests skip while either stub throws.
 
 #include "pruned.hpp"
@@ -49,8 +49,9 @@ std::vector<double> compute_best_back(const Graph& graph, int start, int k) {
 //
 // Output format: one add_cycle(output, path_edges, closing_edge, sum_w) call
 // per cycle (cycles.hpp), path_edges being the edge ids from start in hop
-// order. sum_w must be accumulated hop by hop from 0.0, left to right, like
-// the plain DFS, so the doubles match bit for bit. Order does not matter: the
+// order. sum_w must follow the contract in cycles.hpp (left to right from
+// 0.0, as the plain DFS does), so the doubles match bit for bit. Cycle order
+// does not matter: the
 // caller sorts canonically. add_cycle already honours output.count_only.
 //
 // Pruning: at token v, reached from start with path weight s after d edges,

@@ -94,6 +94,12 @@ A profitable loop is a negative cycle through WETH with at most k hops. I compar
 finding them. Results below are from a development snapshot (block 26558393, 255 pools); final
 numbers come from the full snapshot.
 
+**One way to add up a cycle.** Every solver reports a cycle's weight, sum_w, by adding its edge
+weights left to right from the start token, starting at 0.0. Floating-point addition is not
+associative, so fixing the order means the same cycle gets the same double from every solver
+and from the oracle, and the tests compare weights for exact equality. (A Bellman-Ford cycle
+that misses WETH has no start token; it is summed from its own first token.)
+
 **Exhaustive DFS (ground truth).** From WETH, extend paths one edge at a time, never reusing a
 token or a pool, and record every path that returns to WETH within k hops. It is complete by
 construction, but its cost grows like (branching factor)^k. A separate Python implementation

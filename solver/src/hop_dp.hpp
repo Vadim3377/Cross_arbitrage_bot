@@ -21,7 +21,7 @@
 #include "graph.hpp"
 
 // Appends, for each h in 1..k with dp[h][start] < 0, the recovered walk,
-// with sum_w re-added left to right from 0.0 and its simple flag in
+// with sum_w as cycles.hpp requires and its simple flag in
 // out.simple (unless out.count_only).
 void hop_dp_cycles(const Graph& graph, int start, int k, CycleStore& out);
 

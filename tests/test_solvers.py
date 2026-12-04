@@ -29,7 +29,6 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = ROOT / "solver" / "build"
 DEV_SNAPSHOT = ROOT / "data" / "dev" / "snapshot_dev.json"
 START_SYMBOL = "WETH"
-SUM_W_TOLERANCE = 1e-12
 RANDOM_SEEDS = range(200)
 REAL_KS = [2, 3, 4]
 # (min_weth, min_depth): the solver defaults, and no filtering.
@@ -114,13 +113,12 @@ def is_simple(cycle: dict) -> bool:
     return len(set(cycle["pools"])) == len(cycle["pools"])
 
 
-def assert_same_cycle(found: dict, expected: dict, exact: bool) -> None:
-    """exact: sum_w must be bit-identical, not just within SUM_W_TOLERANCE."""
+def assert_same_cycle(found: dict, expected: dict) -> None:
+    """Same cycle, same double: every solver sums sum_w left to right from
+    the start token, starting at 0.0 (contract in solver/src/cycles.hpp),
+    so any difference in sum_w is a bug."""
     assert found["tokens"] == expected["tokens"]
-    if exact:
-        assert found["sum_w"] == expected["sum_w"], (found, expected)
-    else:
-        assert abs(found["sum_w"] - expected["sum_w"]) <= SUM_W_TOLERANCE, (found, expected)
+    assert found["sum_w"] == expected["sum_w"], (found, expected)
 
 
 # --- The checks, shared by real and random data --------------------------------
@@ -137,13 +135,7 @@ def check_bf(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs_neg
         assert len(set(inner)) == len(inner), "predecessor cycles never repeat a token"
         if cycle["tokens"][0] == start and len(cycle["pools"]) <= k:
             assert cycle_key(cycle) in by_key, cycle
-            # Tolerance, not bit-equality: BF does not sum along its search
-            # path; it recovers the cycle from predecessor pointers, rotates
-            # it to start at WETH, then re-adds the weights. That happens to be
-            # the DFS's order today (all compared cycles match bit for bit),
-            # but nothing in BF's contract promises it, so only the cycle
-            # itself is required to match exactly.
-            assert_same_cycle(cycle, by_key[cycle_key(cycle)], exact=False)
+            assert_same_cycle(cycle, by_key[cycle_key(cycle)])
 
 
 def check_dp(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs_negative: list[dict],
@@ -156,11 +148,7 @@ def check_dp(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs_neg
         assert walk["simple"] == is_simple(walk), walk
         if walk["simple"]:
             assert cycle_key(walk) in by_key, walk
-            # Tolerance, not bit-equality: DP re-adds the weights of the walk
-            # it recovers from parent pointers. Today that is the DFS's order
-            # (all compared walks match bit for bit), but DP's contract does
-            # not promise it, so only the cycle itself must match exactly.
-            assert_same_cycle(walk, by_key[cycle_key(walk)], exact=False)
+            assert_same_cycle(walk, by_key[cycle_key(walk)])
         dp_by_hops[len(walk["pools"])] = walk
 
     cheapest_dfs = {}
@@ -170,7 +158,10 @@ def check_dp(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs_neg
             cheapest_dfs[hops] = cycle["sum_w"]
     for hops, cheapest in cheapest_dfs.items():
         assert hops in dp_by_hops, f"DFS has a negative {hops}-hop cycle, DP reported none"
-        assert dp_by_hops[hops]["sum_w"] <= cheapest + SUM_W_TOLERANCE
+        # Exact too: dp keeps a running minimum of sums added in the same
+        # order, and rounding is monotonic (a <= b implies a + w <= b + w),
+        # so the DP value can never round above the cycle it beats.
+        assert dp_by_hops[hops]["sum_w"] <= cheapest
 
 
 def check_pruned(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs_negative: list[dict],
@@ -179,9 +170,7 @@ def check_pruned(snapshot_path: Path, k: int, min_weth: str, min_depth: str, dfs
     assert len(pruned) == len(dfs_negative)
     for found, expected in zip(pruned, dfs_negative):
         assert cycle_key(found) == cycle_key(expected)
-        # Exact: same start token, same summation order as the plain DFS, so
-        # any difference in sum_w is a bug.
-        assert_same_cycle(found, expected, exact=True)
+        assert_same_cycle(found, expected)
 
 
 CHECKS = {"bf": check_bf, "dp": check_dp, "pruned": check_pruned}
