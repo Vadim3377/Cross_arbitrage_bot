@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <exception>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -68,10 +69,23 @@ double edge_weight(double reserve_in, double reserve_out, int fee_bps) {
     return -std::log(gamma * reserve_out / reserve_in);
 }
 
+// Fail with a clear message on a bad path instead of a confusing parse error.
+// A directory, for example, can be "opened" on some systems but not read.
+void check_snapshot_path(const std::string& path) {
+    std::error_code error;
+    if (!std::filesystem::exists(path, error)) {
+        throw std::runtime_error("snapshot not found: " + path);
+    }
+    if (!std::filesystem::is_regular_file(path, error)) {
+        throw std::runtime_error("snapshot is not a regular file: " + path);
+    }
+}
+
 Snapshot load_snapshot(const std::string& path) {
+    check_snapshot_path(path);
     std::ifstream file(path);
     if (!file) {
-        throw std::runtime_error("cannot open " + path);
+        throw std::runtime_error("cannot read snapshot: " + path);
     }
     json root = json::parse(file);
 
