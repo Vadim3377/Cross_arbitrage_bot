@@ -132,13 +132,43 @@ can lie below that token and the whole branch is skipped. The bound is safe beca
 over all walks is never above the weight of the simple path the DFS would take. The cut needs
 the result to exceed zero by more than 1e-12, because the bound and a cycle's sum_w add the
 same weights in different orders; rounding can then only cost extra search, never a missed
-cycle. The tests require its output to equal the exhaustive DFS's negative cycles, with
-bit-identical weights. On the committed snapshot (enumeration only, median of 5, table
-included), with no filter it takes 23.6 ms instead of 52.1 ms at k = 4 (2.2×) and 393 ms
-instead of 1,468 ms at k = 5 (3.7×), visiting 731,108 nodes instead of 2,555,192. With pools
-filtered to at least 0.1 WETH of depth, k = 5 drops from 16.5 ms to 1.7 ms (9.9×). It is slower
-for k ≤ 3, and at every k with the 1 WETH depth filter: there the exhaustive search takes at
-most 2.8 ms, and building the table (0.1–1.0 ms, over all 29,617 tokens) costs more than it saves.
+cycle. The table is kept only for tokens that have an outgoing edge in the filtered graph:
+the snapshot lists 29,617 tokens, but a depth filter can leave a few hundred connected. The
+tests require its output to equal the exhaustive DFS's negative cycles, with bit-identical
+weights.
+
+Measured on the committed snapshot: enumeration only (`--count-only`), median of 5, the pruned
+time includes building the table, shown in brackets. Both find the same negative cycles in
+every row.
+
+| Filter | k | Negative cycles | Exhaustive DFS | Pruned DFS (table) | Speed-up | Nodes visited, exhaustive → pruned |
+|---|---|---|---|---|---|---|
+| depth ≥ 1 WETH | 2 | 0 | 0.006 ms | 0.067 ms (0.063) | 0.1× | 183 → 1 |
+| depth ≥ 1 WETH | 3 | 9 | 0.025 ms | 0.077 ms (0.070) | 0.3× | 553 → 11 |
+| depth ≥ 1 WETH | 4 | 18 | 0.347 ms | 0.070 ms (0.061) | 5.0× | 3,032 → 20 |
+| depth ≥ 1 WETH | 5 | 26 | 1.382 ms | 0.071 ms (0.060) | 19.5× | 13,767 → 53 |
+| depth ≥ 0.1 WETH | 2 | 4 | 0.018 ms | 0.120 ms (0.113) | 0.1× | 997 → 5 |
+| depth ≥ 0.1 WETH | 3 | 56 | 0.092 ms | 0.167 ms (0.134) | 0.6× | 1,923 → 69 |
+| depth ≥ 0.1 WETH | 4 | 326 | 1.452 ms | 0.443 ms (0.240) | 3.3× | 11,801 → 1,170 |
+| depth ≥ 0.1 WETH | 5 | 2,090 | 9.366 ms | 1.042 ms (0.186) | 9.0× | 78,205 → 3,609 |
+| value ≥ 1 WETH only | 2 | 95 | 0.516 ms | 0.533 ms (0.383) | 1.0× | 29,870 → 87 |
+| value ≥ 1 WETH only | 3 | 1,085 | 1.345 ms | 1.809 ms (1.118) | 0.7× | 32,624 → 692 |
+| value ≥ 1 WETH only | 4 | 21,403 | 14.421 ms | 5.631 ms (1.270) | 2.6× | 96,970 → 41,862 |
+| value ≥ 1 WETH only | 5 | 222,785 | 143.933 ms | 41.959 ms (2.034) | 3.4× | 753,572 → 160,928 |
+| no filter | 2 | 307 | 0.741 ms | 0.737 ms (0.501) | 1.0× | 30,224 → 269 |
+| no filter | 3 | 3,117 | 1.839 ms | 2.273 ms (1.113) | 0.8× | 34,918 → 1,708 |
+| no filter | 4 | 89,538 | 32.839 ms | 18.444 ms (1.322) | 1.8× | 193,402 → 73,959 |
+| no filter | 5 | 1,390,587 | 1,310.909 ms | 274.108 ms (1.659) | 4.8× | 2,555,192 → 731,108 |
+
+**Choosing between them (`solver auto`).** Pruning wins from k = 4 and loses below it: at
+k ≤ 3 there is little left to cut, and building the table costs more than the search it saves.
+Because single runs this short are noisy, I repeated k = 2, 3, 4 nine times per filter. The
+exhaustive DFS was faster on median at k = 2 and k = 3 under all four filters (pruned won 0 of
+9 paired runs at k = 2, and 0–5 of 9 at k = 3); the pruned DFS was faster at k = 4 under all
+four (35 of 36 paired runs). Graph size, from 259 to 30,975 pools, did not move the crossover,
+so the rule uses k alone: `solver auto` runs the pruned DFS when k ≥ 4 and the exhaustive DFS
+otherwise, and prints which it chose and why. Both return the same cycles, so the choice
+affects only speed; the tests check that auto's output equals both.
 
 ## Trade sizing
 
