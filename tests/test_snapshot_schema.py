@@ -10,7 +10,21 @@ from pathlib import Path
 import pytest
 from web3 import Web3
 
-from fetcher.config import CHAIN_ID, FACTORIES, V2_FEE_BPS
+from fetcher.config import (
+    CHAIN_ID,
+    DEX_NAMES,
+    MODEL_V2,
+    MODEL_V3_VIRTUAL,
+    PIPS_PER_BPS,
+    V2_FEE_BPS,
+    V3_DEX_NAME,
+    V3_FEE_TIERS,
+)
+
+BASE_POOL_KEYS = {
+    "address", "dex", "model", "token0", "token1", "reserve0", "reserve1", "fee_bps",
+}
+V3_EXTRA_KEYS = {"sqrt_price_x96", "liquidity", "tick"}
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -72,19 +86,39 @@ def test_pools(path: Path):
 
     pool_addresses = set()
     for pool in snapshot["pools"]:
-        assert set(pool.keys()) == {
-            "address", "dex", "token0", "token1", "reserve0", "reserve1", "fee_bps",
-        }
         assert Web3.is_checksum_address(pool["address"])
-        assert pool["dex"] in FACTORIES
+        assert pool["dex"] in DEX_NAMES
         assert pool["token0"] in token_addresses
         assert pool["token1"] in token_addresses
-        assert int(pool["token0"], 16) < int(pool["token1"], 16), "V2 sorts token0 < token1"
+        assert int(pool["token0"], 16) < int(pool["token1"], 16), "pools sort token0 < token1"
         assert is_positive_decimal_string(pool["reserve0"])
         assert is_positive_decimal_string(pool["reserve1"])
-        assert pool["fee_bps"] == V2_FEE_BPS
+        if pool["model"] == MODEL_V2:
+            check_v2_pool(pool)
+        elif pool["model"] == MODEL_V3_VIRTUAL:
+            check_v3_pool(pool)
+        else:
+            pytest.fail(f"unknown model {pool['model']!r}")
         pool_addresses.add(pool["address"])
     assert len(pool_addresses) == len(snapshot["pools"]), "duplicate pool address"
+
+
+def check_v2_pool(pool: dict) -> None:
+    assert set(pool.keys()) == BASE_POOL_KEYS
+    assert pool["dex"] != V3_DEX_NAME
+    assert pool["fee_bps"] == V2_FEE_BPS
+
+
+def check_v3_pool(pool: dict) -> None:
+    allowed_fees = set()
+    for fee in V3_FEE_TIERS:
+        allowed_fees.add(fee // PIPS_PER_BPS)
+    assert set(pool.keys()) == BASE_POOL_KEYS | V3_EXTRA_KEYS
+    assert pool["dex"] == V3_DEX_NAME
+    assert pool["fee_bps"] in allowed_fees
+    assert is_positive_decimal_string(pool["sqrt_price_x96"])
+    assert is_positive_decimal_string(pool["liquidity"])
+    assert isinstance(pool["tick"], int)
 
 
 @pytest.mark.parametrize("path", SNAPSHOTS, ids=lambda path: path.name)
