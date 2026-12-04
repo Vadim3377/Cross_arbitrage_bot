@@ -89,15 +89,15 @@ liquidity in range and were dropped.
 size, so pools are filtered by value in WETH (real token balances, priced through each token's
 deepest WETH pool):
 
-| Min WETH | Uniswap V2 | SushiSwap | Uniswap V3 | Total |
-|---|---|---|---|---|
-| 0 | 178 | 108 | 197 | 483 |
-| 1 | 50 | 26 | 131 | **207** |
-| 10 | 29 | 17 | 95 | 141 |
+| Min WETH | Uniswap V2 | SushiSwap | Uniswap V3 | Total | Tokens |
+|---|---|---|---|---|---|
+| 0 | 178 | 108 | 197 | 483 | 42 |
+| 1 | 50 | 26 | 131 | **207** | 40 |
+| 10 | 29 | 17 | 95 | 141 | 39 |
 
-I use 1 WETH (207 pools, 39 tokens, block 26557676), with 10 WETH as a comparison.
+I use 1 WETH (207 pools, 40 tokens, block 26557763), with 10 WETH as a comparison.
 
-**Speed.** Fetching takes 12.75 s, of which about 75% is waiting on RPC.
+**Speed.** Fetching takes 7.85 s, of which about 80% is waiting on RPC.
 
 ## Path finding
 
@@ -119,12 +119,28 @@ TODO
 
 ## Language choice
 
-Put the fast language where the time goes. Fetching is I/O-bound (about 75% of its time is RPC wait,
-most of the rest is decoding), so Python is fine there, and its arbitrary-precision integers
-reproduce on-chain maths exactly. Graph search is CPU-bound and is what gets benchmarked, so it is
+Put the fast language where the time goes. Fetching is I/O-bound (about 80% of its time is RPC
+wait), so Python is fine there, and its arbitrary-precision integers reproduce on-chain maths
+exactly. Graph search is CPU-bound and is what gets benchmarked, so it is
 in C++17.
 
 ## How to reproduce
+
+Requirements: Python 3.11+, a C++17 compiler (GCC or Clang), CMake 3.16+ and Ninja
+(`pip install cmake ninja` works).
+
+With `make`:
+
+```bash
+make setup                                            # .venv + requirements
+cp .env.example .env                                  # set RPC_URL
+make fetch                                            # writes data/snapshot_<block>.json
+make build
+make test
+./solver/build/solver data/snapshot_<block>.json
+```
+
+Or the same steps by hand:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
