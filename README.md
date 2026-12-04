@@ -90,7 +90,32 @@ adds a one-time index build (~85 s) and token-metadata warm-up (~45 s). A full s
 
 ## Path finding
 
-TODO
+A profitable loop is a negative cycle through WETH with at most k hops. I compare three ways of
+finding them. Results below are from a development snapshot (block 26558393, 255 pools); final
+numbers come from the full snapshot.
+
+**Exhaustive DFS (ground truth).** From WETH, extend paths one edge at a time, never reusing a
+token or a pool, and record every path that returns to WETH within k hops. It is complete by
+construction, but its cost grows like (branching factor)^k. A separate Python implementation
+serves as a test oracle: on real snapshots and 200 random graphs, both return identical cycle
+sets with bit-identical weights.
+
+**Bellman-Ford / SPFA (textbook baseline).** Detects a negative cycle in O(V·E). With no pool
+filter it found exactly one negative cycle, and that cycle does not pass through WETH. It
+finds *a* cycle, not one I can trade from the token I hold, which is the limitation described
+by Zhang et al.
+
+**Hop-bounded DP (fast detector).** dp[h][v] is the best walk weight from WETH to v in h edges,
+computed in O(k·E). With no pool filter, at k = 4 it reported 3 negative closed walks, of which
+only 2 were simple cycles: the DP optimises over walks, which may revisit a token. It is a fast
+way to ask "is there a loop?", not a way to list them.
+
+**Depth matters more than search.** With no filter, DFS found 19,189 negative cycles out of
+98,520 (k = 4). With pools filtered to at least 1 WETH of depth at 1% price impact, there were
+none. The depth filter alone does this: filtering only on pool value (at least 1 WETH) still
+leaves 5,544. Nearly all apparent opportunities come from pools too shallow to trade.
+
+**Pruned DFS (main solver).** TODO.
 
 ## Trade sizing
 
@@ -98,7 +123,21 @@ TODO
 
 ## Optimisations & benchmarks
 
-TODO
+- **Write only profitable cycles.** DFS outputs negative cycles by default (`--all` writes every
+  cycle, used by the tests). Output time at k = 4 with no filter: 913 ms → 166 ms
+  (19,189 cycles written instead of 98,520).
+- **Flat cycle storage.** Found cycles live in three preallocated arrays (offsets, edge ids,
+  weights) instead of three vectors per cycle. Measured on the development snapshot at k = 4,
+  storing every cycle, same build flags; each figure is the median of 11 runs, each run itself
+  the median of 5:
+
+  | Filter | Cycles | Enumeration, old → new | Enumeration + sort, old → new |
+  |---|---|---|---|
+  | 1 WETH value and depth | 3,374 | 3.68 → 0.09 ms | 4.58 → 0.60 ms |
+  | none | 98,520 | 71.3 → 5.5 ms | 98.5 → 27.2 ms |
+
+  The new figures leave out an untimed counting pass that sizes the arrays (0.07 ms and 5.2 ms).
+  Including it, new enumeration takes 0.16 ms and 10.6 ms.
 
 ## Assumptions
 
