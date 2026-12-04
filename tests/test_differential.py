@@ -19,7 +19,6 @@ from random_snapshot import random_case
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = ROOT / "solver" / "build"
 DATA_DIR = ROOT / "data"
-SUM_W_TOLERANCE = 1e-12
 RANDOM_SEEDS = range(200)
 
 
@@ -86,8 +85,8 @@ def assert_same_cycles(cpp: list[dict], python: list[dict]) -> None:
         assert cpp_cycle["pools"] == python_cycle["pools"]
         assert cpp_cycle["dirs"] == python_cycle["dirs"]
         assert cpp_cycle["tokens"] == python_cycle["tokens"]
-        difference = abs(cpp_cycle["sum_w"] - python_cycle["sum_w"])
-        assert difference <= SUM_W_TOLERANCE, (cpp_cycle, python_cycle)
+        # Bit-identical: both add the same doubles in the same order.
+        assert cpp_cycle["sum_w"] == python_cycle["sum_w"], (cpp_cycle, python_cycle)
 
 
 @pytest.mark.parametrize("min_weth, min_depth", [("1", "1"), ("1", "10"), ("10", "1")])

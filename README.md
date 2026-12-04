@@ -97,13 +97,13 @@ numbers come from the full snapshot.
 **Exhaustive DFS (ground truth).** From WETH, extend paths one edge at a time, never reusing a
 token or a pool, and record every path that returns to WETH within k hops. It is complete by
 construction, but its cost grows like (branching factor)^k. A separate Python implementation
-serves as a test oracle: on real snapshots and 200 random graphs, both return identical cycle
+serves as a test oracle: on the development snapshot and 200 random graphs, both return identical cycle
 sets with bit-identical weights.
 
 **Bellman-Ford / SPFA (textbook baseline).** Detects a negative cycle in O(V·E). With no pool
 filter it found exactly one negative cycle, and that cycle does not pass through WETH. It
 finds *a* cycle, not one I can trade from the token I hold, which is the limitation described
-by Zhang et al.
+by Zhang et al. [3].
 
 **Hop-bounded DP (fast detector).** dp[h][v] is the best walk weight from WETH to v in h edges,
 computed in O(k·E). With no pool filter, at k = 4 it reported 3 negative closed walks, of which
@@ -258,3 +258,5 @@ A `--refresh` afterwards took 91 s.
 
 1. Multicall3: github.com/mds1/multicall
 2. Uniswap Labs. "A Primer on Uniswap v3 Math." 2023.
+3. Zhang, Y., Yan, T., Lin, J., Kraner, B., Tessone, C. J. "An Improved Algorithm to Identify More
+   Arbitrage Opportunities on Decentralized Exchanges." arXiv:2406.16573, 2024.
