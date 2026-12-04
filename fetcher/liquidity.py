@@ -1,11 +1,11 @@
-"""Estimate each pool's value in WETH so shallow pools can be filtered out.
+"""Token prices in WETH and each pool's value in WETH.
 
 Shallow pools produce fake "opportunities": a tiny pool with a stale price
 looks profitable on paper but cannot absorb a trade worth executing. All
-values are integer wei so the filter is exact and reproducible.
+values are integer wei so filters are exact and reproducible.
 
 Value is measured from the tokens a pool really holds (balances), while
-prices come from its reserves. The distinction matters for V3: its virtual
+prices come from reserves. The distinction matters for V3: its virtual
 reserves can be far larger than what it holds, but they give the exact spot
 price. Its real balances are the opposite: true amounts, but lopsided
 (concentrated liquidity can sit almost entirely in one token).
@@ -14,7 +14,10 @@ price. Its real balances are the opposite: true amounts, but lopsided
 from fetcher.models import Pool
 
 DROP_EMPTY_RESERVES = "empty reserves"
-DROP_NO_WETH_PRICE = "no WETH price for either token"
+DROP_UNPRICED_TOKEN = "token without a WETH price"
+
+UNPRICED_NO_WETH_POOL = "no WETH pool"
+UNPRICED_SHALLOW_WETH_POOL = "no WETH pool worth >= 1 WETH"
 
 WEI_PER_WETH = 10**18
 
@@ -57,95 +60,97 @@ def has_reserves(pool: Pool) -> bool:
     return pool.reserve0 > 0 and pool.reserve1 > 0
 
 
-def deepest_weth_pools(pools: list[Pool], weth: str) -> dict[str, Pool]:
-    """For each token, its WETH pool (any DEX) holding the most WETH.
+def value_via(pool: Pool, token: str, price_num: int, price_den: int) -> int:
+    """One estimate of the pool's value in wei of WETH: twice what its
+    `token` side is worth, at price_num / price_den WETH-wei per token unit.
 
-    The deepest pool gives the most trustworthy price: it is the hardest to
-    push away from the market price.
+    Only the token's own balance is used. Summing both sides at the pool's
+    spot price looks natural but is wrong for one-sided V3 positions: a
+    pool holding 28 WETH and a pile of a token whose only market is this
+    pool was valued at ~28,000 WETH, because the pile was converted at a
+    price nobody could sell it at. Doubling one side is the usual V2 rule
+    (both sides hold equal value there), so V2 values are unchanged.
+    value_pools takes the smaller of the two sides' estimates, so a pool
+    is worth at most twice its thinner side.
     """
-    deepest: dict[str, Pool] = {}
+    balance_token, _ = balances_for(pool, token)
+    return 2 * balance_token * price_num // price_den
+
+
+def token_prices(
+    pools: list[Pool], weth: str, min_reference_wei: int
+) -> tuple[dict[str, tuple[int, int]], dict[str, str]]:
+    """Each token's WETH price, from its deepest WETH pool worth >= min_reference_wei.
+
+    "Deepest" means holding the most WETH: the pool hardest to push away
+    from the market price. The price is that pool's spot rate, as
+    (WETH-wei, token units). Tokens with no qualifying pool are unpriced;
+    the second result gives the reason for each.
+    """
+    best: dict[str, Pool] = {}
+    has_weth_pool: set[str] = set()
     for pool in pools:
         if not contains(pool, weth) or not has_reserves(pool):
             continue
         token = other_token(pool, weth)
-        weth_balance, _ = balances_for(pool, weth)
-        current = deepest.get(token)
-        if current is None:
-            deepest[token] = pool
+        has_weth_pool.add(token)
+        if value_via(pool, weth, 1, 1) < min_reference_wei:
             continue
+        current = best.get(token)
+        if current is None:
+            best[token] = pool
+            continue
+        weth_balance, _ = balances_for(pool, weth)
         current_weth_balance, _ = balances_for(current, weth)
         if weth_balance > current_weth_balance:
-            deepest[token] = pool
-    return deepest
+            best[token] = pool
+
+    prices: dict[str, tuple[int, int]] = {weth: (1, 1)}
+    for token, reference in best.items():
+        token_reserve, weth_reserve = reserves_for(reference, token)
+        prices[token] = (weth_reserve, token_reserve)
+
+    unpriced: dict[str, str] = {}
+    for pool in pools:
+        for token in (pool.token0, pool.token1):
+            if token in prices or token in unpriced:
+                continue
+            if token in has_weth_pool:
+                unpriced[token] = UNPRICED_SHALLOW_WETH_POOL
+            else:
+                unpriced[token] = UNPRICED_NO_WETH_POOL
+    return prices, unpriced
 
 
-def value_via(pool: Pool, token: str, price_num: int, price_den: int) -> int:
-    """Pool value in wei of WETH, pricing everything through `token`.
+def value_pools(
+    pools: list[Pool], prices: dict[str, tuple[int, int]]
+) -> tuple[list[Pool], dict[str, int]]:
+    """Set value_weth_wei on every pool whose two tokens both have a price.
 
-    The other token's balance is converted into `token` at this pool's spot
-    price (reserve_token / reserve_other), then the total is converted to
-    WETH at price_num / price_den WETH-wei per token unit. One division at
-    the end keeps the integer rounding error to a single wei.
-
-    For a V2 pool (balances == reserves) this equals 2 x one side, the usual
-    V2 rule, because both sides hold equal value.
+    Each side gives an estimate (the whole pool priced through that token);
+    we keep the smaller, so one mispriced token cannot inflate the value.
+    Returns the valued pools and counts of the others by reason.
     """
-    balance_token, balance_other = balances_for(pool, token)
-    reserve_token, reserve_other = reserves_for(pool, token)
-    numerator = (balance_token * reserve_other + balance_other * reserve_token) * price_num
-    denominator = reserve_other * price_den
-    return numerator // denominator
-
-
-def value_in_weth_wei(pool: Pool, weth: str, reference: dict[str, Pool]) -> int | None:
-    """Pool value in wei of WETH, or None if no side can be priced.
-
-    A pool containing WETH is priced through WETH itself (price 1). Otherwise
-    each side is priced through its reference WETH pool and we take the
-    smaller estimate, so one mispriced reference cannot inflate the value.
-    """
-    if contains(pool, weth):
-        return value_via(pool, weth, 1, 1)
-
-    estimates: list[int] = []
-    for token in (pool.token0, pool.token1):
-        reference_pool = reference.get(token)
-        if reference_pool is None:
-            continue
-        ref_token_reserve, ref_weth_reserve = reserves_for(reference_pool, token)
-        estimates.append(value_via(pool, token, ref_weth_reserve, ref_token_reserve))
-
-    if len(estimates) == 0:
-        return None
-    return min(estimates)
-
-
-def assign_values(pools: list[Pool], weth: str) -> tuple[list[Pool], dict[str, int]]:
-    """Set value_weth_wei on every pool that can be valued.
-
-    Returns those pools and counts of the ones left out, by reason. No
-    minimum is applied here: the snapshot keeps every valued pool, and each
-    consumer picks its own minimum, so trying another threshold does not
-    need a new fetch.
-    """
-    reference = deepest_weth_pools(pools, weth)
     valued: list[Pool] = []
-    dropped = {DROP_EMPTY_RESERVES: 0, DROP_NO_WETH_PRICE: 0}
+    dropped = {DROP_EMPTY_RESERVES: 0, DROP_UNPRICED_TOKEN: 0}
     for pool in pools:
         if not has_reserves(pool):
             dropped[DROP_EMPTY_RESERVES] += 1
             continue
-        value = value_in_weth_wei(pool, weth, reference)
-        if value is None:
-            dropped[DROP_NO_WETH_PRICE] += 1
+        if pool.token0 not in prices or pool.token1 not in prices:
+            dropped[DROP_UNPRICED_TOKEN] += 1
             continue
-        pool.value_weth_wei = value
+        price0 = prices[pool.token0]
+        price1 = prices[pool.token1]
+        estimate0 = value_via(pool, pool.token0, price0[0], price0[1])
+        estimate1 = value_via(pool, pool.token1, price1[0], price1[1])
+        pool.value_weth_wei = min(estimate0, estimate1)
         valued.append(pool)
     return valued, dropped
 
 
 def pools_at_least(pools: list[Pool], min_value_wei: int) -> list[Pool]:
-    """Pools (already valued by assign_values) worth at least min_value_wei."""
+    """Pools (already valued) worth at least min_value_wei."""
     kept: list[Pool] = []
     for pool in pools:
         if pool.value_weth_wei >= min_value_wei:
