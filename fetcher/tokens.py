@@ -4,14 +4,22 @@ Two modes. The whitelist is checked strictly: its addresses were typed by
 hand, so any mismatch stops the run. In full mode tokens come from on-chain
 events and many are odd (bytes32 symbols, reverting symbol()), so problems
 are recorded instead of fatal.
+
+Full mode keeps a cache (data/cache/tokens.json, not committed): a token's
+symbol and decimals are fixed when it is deployed, so each token only needs
+reading once. Tokens whose decimals() failed are not cached and are tried
+again next run.
 """
 
+import json
 import logging
+from pathlib import Path
 
 from web3 import Web3
 
 from fetcher import abi
 from fetcher.config import TOKEN_WHITELIST
+from fetcher.logs import replace_with_retry
 from fetcher.models import Token
 from fetcher.multicall import Call, MulticallClient
 
@@ -112,3 +120,50 @@ def fetch_metadata(client: MulticallClient, addresses: list[str]) -> tuple[dict[
         tokens[address] = Token(address=address, symbol=symbol, decimals=decimals)
     logger.info("token metadata: %d ok, %d dropped", len(tokens), len(failed))
     return tokens, failed
+
+
+def load_token_cache(path: Path) -> dict[str, Token]:
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as file:
+        entries = json.load(file)
+    tokens: dict[str, Token] = {}
+    for address, entry in entries.items():
+        tokens[address] = Token(address=address, symbol=entry["symbol"], decimals=entry["decimals"])
+    return tokens
+
+
+def save_token_cache(path: Path, tokens: dict[str, Token]) -> None:
+    """Written to a temporary file and renamed, so a crash never leaves half a cache."""
+    entries = {}
+    for address in sorted(tokens):
+        token = tokens[address]
+        entries[address] = {"symbol": token.symbol, "decimals": token.decimals}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    with open(temporary, "w", encoding="utf-8") as file:
+        json.dump(entries, file)
+    replace_with_retry(temporary, path)
+
+
+def cached_metadata(
+    client: MulticallClient, addresses: list[str], cache_path: Path, read_all: bool
+) -> tuple[dict[str, Token], dict[str, str], dict[str, int]]:
+    """fetch_metadata, but only for tokens not in the cache (all of them if
+    read_all). Returns tokens, failures, and counts for the meta file."""
+    cache = load_token_cache(cache_path)
+    if read_all:
+        cache = {}
+    tokens: dict[str, Token] = {}
+    missing: list[str] = []
+    for address in addresses:
+        if address in cache:
+            tokens[address] = cache[address]
+        else:
+            missing.append(address)
+    fetched, failed = fetch_metadata(client, missing)
+    tokens.update(fetched)
+    cache.update(fetched)
+    save_token_cache(cache_path, cache)
+    stats = {"from_cache": len(addresses) - len(missing), "read": len(missing)}
+    return tokens, failed, stats

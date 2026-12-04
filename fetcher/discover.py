@@ -21,7 +21,7 @@ pool created since that snapshot's block. The other ~570,000 known pools
 were empty or nearly so at the last full read and are skipped.
 
 --refresh --full-state re-reads every known pool instead, like a plain full
-run. Use it now and then (and before a snapshot you will publish): a pool
+run, and re-reads all token metadata instead of using data/cache/tokens.json. Use it now and then (and before a snapshot you will publish): a pool
 that was dead at the last full read can be refilled later, and only a full
 state read notices.
 
@@ -81,7 +81,7 @@ from fetcher.models import PairRef, Pool, Token
 from fetcher.pool_index import CreatedPool, decode_v2_log, decode_v3_log, update_pool_index
 from fetcher.multicall import MulticallClient
 from fetcher.redact import install_log_redaction, mask_url, redact, register_url
-from fetcher.tokens import fetch_metadata, verify_whitelist
+from fetcher.tokens import cached_metadata, fetch_metadata, verify_whitelist
 from fetcher.v2 import fetch_v2_pools, find_v2_pairs, v2_refs_from_index, verify_v2_factories
 from fetcher.v3 import fetch_tick_data, fetch_v3_pools, find_v3_pools, v3_refs_from_index, verify_v3_factory
 
@@ -90,6 +90,7 @@ logger = logging.getLogger(__name__)
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 CACHE_DIR = DATA_DIR / "cache"
+TOKEN_CACHE_PATH = CACHE_DIR / "tokens.json"
 RPC_TIMEOUT_SECONDS = 60
 # A getLogs reply normally takes a second or two even for wide ranges, but
 # some endpoints stall one request for about a minute. A shorter timeout
@@ -518,7 +519,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--full-state",
         action="store_true",
-        help="with --refresh: re-read state for every known pool, to catch dead pools "
+        help="with --refresh: re-read state for every known pool (and all token metadata), to catch dead pools "
              "that came back to life",
     )
     parser.add_argument(
@@ -649,7 +650,12 @@ def run(args: argparse.Namespace) -> None:
 
     timer.start("token_metadata")
     addresses = sorted(tokens_used_by(snapshot_pools))
-    tokens_by_address, token_failures = fetch_metadata(client, addresses)
+    if args.mode == "full":
+        tokens_by_address, token_failures, meta["token_metadata"] = cached_metadata(
+            client, addresses, TOKEN_CACHE_PATH, args.full_state
+        )
+    else:
+        tokens_by_address, token_failures = fetch_metadata(client, addresses)
     kept_pools: list[Pool] = []
     for pool in snapshot_pools:
         if pool.token0 in tokens_by_address and pool.token1 in tokens_by_address:
