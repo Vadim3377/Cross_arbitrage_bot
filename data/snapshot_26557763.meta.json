@@ -1,0 +1,112 @@
+{
+  "block": 26557763,
+  "tokens_checked": 42,
+  "tokens_verified": 42,
+  "tokens_in_snapshot": 42,
+  "tokens_without_pools": [],
+  "v2_factory_all_pairs_length": {
+    "uniswap_v2": 529298,
+    "sushiswap": 4845
+  },
+  "v2_get_pair_calls": 1722,
+  "v2_pairs_existing": 286,
+  "v3_get_pool_calls": 3444,
+  "v3_pools_existing": 459,
+  "v3_pools_zero_liquidity": 262,
+  "pools_dropped_by_reason": {
+    "empty reserves": 0,
+    "no WETH price for either token": 0
+  },
+  "pools_in_snapshot": 483,
+  "pools_in_snapshot_by_dex": {
+    "uniswap_v2": 178,
+    "sushiswap": 108,
+    "uniswap_v3": 197
+  },
+  "min_weth": "1.000000000000000000",
+  "pools_at_min_weth": 207,
+  "pools_at_min_weth_by_dex": {
+    "uniswap_v2": 50,
+    "sushiswap": 26,
+    "uniswap_v3": 131
+  },
+  "v3_pools_at_min_weth_by_fee_bps": {
+    "1": 9,
+    "5": 23,
+    "30": 57,
+    "100": 42
+  },
+  "tokens_at_min_weth": 40,
+  "tokens_below_min_weth": [
+    {
+      "symbol": "BAL",
+      "address": "0xba100000625a3754423978a60c9317c58a424e3D",
+      "reason": "no pool worth >= 1.000000000000000000 WETH"
+    },
+    {
+      "symbol": "KNC",
+      "address": "0xdeFA4e8a7bcBA345F687a2f1456F5Edd9CE97202",
+      "reason": "no pool worth >= 1.000000000000000000 WETH"
+    }
+  ],
+  "threshold_table": {
+    "0": {
+      "uniswap_v2": 178,
+      "sushiswap": 108,
+      "uniswap_v3": 197,
+      "total": 483,
+      "tokens": 42
+    },
+    "0.01": {
+      "uniswap_v2": 79,
+      "sushiswap": 53,
+      "uniswap_v3": 175,
+      "total": 307,
+      "tokens": 42
+    },
+    "0.1": {
+      "uniswap_v2": 62,
+      "sushiswap": 39,
+      "uniswap_v3": 156,
+      "total": 257,
+      "tokens": 41
+    },
+    "1": {
+      "uniswap_v2": 50,
+      "sushiswap": 26,
+      "uniswap_v3": 131,
+      "total": 207,
+      "tokens": 40
+    },
+    "5": {
+      "uniswap_v2": 36,
+      "sushiswap": 19,
+      "uniswap_v3": 111,
+      "total": 166,
+      "tokens": 40
+    },
+    "10": {
+      "uniswap_v2": 29,
+      "sushiswap": 17,
+      "uniswap_v3": 95,
+      "total": 141,
+      "tokens": 39
+    }
+  },
+  "multicall_batch_size": 500,
+  "rpc_requests": 24,
+  "rpc_wait_seconds": 6.27,
+  "rpc_wait_fraction": 0.798,
+  "stage_seconds": {
+    "pin_block": 0.614,
+    "verify_tokens": 0.276,
+    "verify_factories": 0.304,
+    "v2_get_pairs": 1.978,
+    "v3_get_pools": 2.388,
+    "v2_fetch_reserves": 0.504,
+    "v3_fetch_state": 1.745,
+    "value_pools": 0.004,
+    "write_snapshot": 0.039
+  },
+  "total_seconds": 7.854
+}
