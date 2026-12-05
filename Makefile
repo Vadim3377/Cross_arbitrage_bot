@@ -13,7 +13,7 @@ PYTHON := $(VENV_BIN)/python
 # Windows picks a Visual Studio generator. Override: make build CMAKE_GENERATOR=...
 CMAKE_GENERATOR ?= Ninja
 
-.PHONY: setup fetch build test bench bench-quick findings
+.PHONY: setup fetch build test bench bench-quick findings validate validate-fresh
 
 setup:
 	$(PYTHON_BOOT) -m venv .venv
@@ -37,6 +37,15 @@ bench:
 bench-quick:
 	$(PYTHON) -m bench.run --quick
 
-# Trade sizing, gas and the findings funnel from the committed snapshot and gas file.
+# Trade sizing and the findings funnel from the committed snapshot, charging the
+# gas measured by simulated execution (data/gas_simulated_26558577.json).
 findings:
-	$(PYTHON) -m sizing.run
+	$(PYTHON) -m sizing.run --gas-file data/gas_simulated_26558577.json
+
+# Simulated execution at block 26558577 (needs LOGS_RPC_URL, an archive endpoint).
+validate:
+	$(PYTHON) -m validate
+
+# A new snapshot now, then solve -> size -> simulate at its block (needs RPC_URL and LOGS_RPC_URL).
+validate-fresh:
+	$(PYTHON) -m validate --fresh
