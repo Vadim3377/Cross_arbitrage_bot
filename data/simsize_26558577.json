@@ -1,0 +1,300 @@
+{
+ "block": 26558577,
+ "snapshot": "snapshot_26558577.json",
+ "gas_file": "gas_simulated_26558577.json",
+ "endpoint": "https://mainnet.infura.io/***",
+ "min_depth_weth": "1",
+ "max_stale_days": "30",
+ "max_candidates": 50,
+ "max_simulations": 30,
+ "rel_tol": 0.0001,
+ "gas_price_wei": 2302892152,
+ "funnel": {
+  "negative_cycles": 26,
+  "profitable_at_x_star": 26,
+  "profitable_after_gas": 0,
+  "after_gas_model_valid": 0,
+  "candidates": 1,
+  "candidates_model_after_gas": 0,
+  "candidates_exceeds_range": 1,
+  "sized": 1,
+  "profitable_after_gas_sized_by_simulation": 0
+ },
+ "summary": {
+  "all": {
+   "sized": 1,
+   "profitable": 0,
+   "unprofitable": 1
+  },
+  "exceeds_range": {
+   "sized": 1,
+   "profitable": 0,
+   "unprofitable": 1
+  },
+  "model_valid": {
+   "sized": 0,
+   "profitable": 0,
+   "unprofitable": 0
+  },
+  "model_after_gas": {
+   "sized": 0,
+   "profitable": 0,
+   "unprofitable": 0
+  },
+  "converged": 1,
+  "optimum_better_than_model_x_star": 1,
+  "simulations": 26
+ },
+ "rpc_requests": 28,
+ "rpc_requests_by_method": {
+  "eth_call": 27,
+  "eth_getStorageAt": 1
+ },
+ "seconds": 6.5,
+ "candidates": [
+  {
+   "path": "WETH -> DAI -> USDC -> USD1 -> USDT -> WETH",
+   "pools": [
+    29180,
+    29085,
+    29067,
+    29065,
+    29133
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "pool_addresses": [
+    "0x60594a405d53811d3BC4766596EFD80fd545A270",
+    "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+    "0x1e1DfFf79d95725aaAFD6b47aF4fbc28D859ce28",
+    "0x185A1fF695d30a22C19F44C6B41e2D6D1C8c1f11",
+    "0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "candidate_because": [
+    "exceeds_range"
+   ],
+   "model": {
+    "x_star_wei": 39257815328157714,
+    "gross_wei": 9002104235015,
+    "gas_units": 533746,
+    "net_wei": -1220157370326377
+   },
+   "simulated_at_model_x_star": {
+    "amount_in_wei": 39257815328157714,
+    "ok": true,
+    "final_balance_wei": 39266837281597867,
+    "transaction_gas": 564817,
+    "net_wei": -1291690683176031
+   },
+   "simulated_optimum": {
+    "amount_in_wei": 19649480064749997,
+    "ok": true,
+    "final_balance_wei": 19656237583969674,
+    "transaction_gas": 555183,
+    "net_wei": -1271769054404139
+   },
+   "simulations": 26,
+   "search": {
+    "bracket_wei": [
+     19648722791253502,
+     19649948085509611
+    ],
+    "converged": true
+   },
+   "profitable_sized_by_simulation": false,
+   "points": [
+    {
+     "amount_in_wei": 11455276131422408,
+     "ok": true,
+     "final_balance_wei": 11459761726083767,
+     "transaction_gas": 556129,
+     "net_wei": -1276219514938249
+    },
+    {
+     "amount_in_wei": 15830802263110361,
+     "ok": true,
+     "final_balance_wei": 15836597311407246,
+     "transaction_gas": 556123,
+     "net_wei": -1274896243949811
+    },
+    {
+     "amount_in_wei": 17502104526751812,
+     "ok": true,
+     "final_balance_wei": 17508341868985154,
+     "transaction_gas": 556113,
+     "net_wei": -1274430921091834
+    },
+    {
+     "amount_in_wei": 18535026131156868,
+     "ok": true,
+     "final_balance_wei": 18541520241195280,
+     "transaction_gas": 555183,
+     "net_wei": -1272032463585404
+    },
+    {
+     "amount_in_wei": 19173406790393262,
+     "ok": true,
+     "final_balance_wei": 19180052599598720,
+     "transaction_gas": 555183,
+     "net_wei": -1271880764418358
+    },
+    {
+     "amount_in_wei": 19417246504461001,
+     "ok": true,
+     "final_balance_wei": 19423950541795572,
+     "transaction_gas": 555171,
+     "net_wei": -1271794901583421
+    },
+    {
+     "amount_in_wei": 19510384987427821,
+     "ok": true,
+     "final_balance_wei": 19517109929527298,
+     "transaction_gas": 555183,
+     "net_wei": -1271801631524339
+    },
+    {
+     "amount_in_wei": 19567947735561920,
+     "ok": true,
+     "final_balance_wei": 19574685684326733,
+     "transaction_gas": 555183,
+     "net_wei": -1271788624859003
+    },
+    {
+     "amount_in_wei": 19603523470394642,
+     "ok": true,
+     "final_balance_wei": 19610269923693955,
+     "transaction_gas": 555183,
+     "net_wei": -1271780120324503
+    },
+    {
+     "amount_in_wei": 19625510483696018,
+     "ok": true,
+     "final_balance_wei": 19632262068489747,
+     "transaction_gas": 555183,
+     "net_wei": -1271774988830087
+    },
+    {
+     "amount_in_wei": 19639099205227364,
+     "ok": true,
+     "final_balance_wei": 19645853514113935,
+     "transaction_gas": 555183,
+     "net_wei": -1271772264737245
+    },
+    {
+     "amount_in_wei": 19644289634988681,
+     "ok": true,
+     "final_balance_wei": 19651045549099423,
+     "transaction_gas": 555183,
+     "net_wei": -1271770659513074
+    },
+    {
+     "amount_in_wei": 19647497496997394,
+     "ok": true,
+     "final_balance_wei": 19654253567683701,
+     "transaction_gas": 555183,
+     "net_wei": -1271770502937509
+    },
+    {
+     "amount_in_wei": 19648722791253502,
+     "ok": true,
+     "final_balance_wei": 19655480144085643,
+     "transaction_gas": 555183,
+     "net_wei": -1271769220791675
+    },
+    {
+     "amount_in_wei": 19649190812013116,
+     "ok": true,
+     "final_balance_wei": 19655947993530020,
+     "transaction_gas": 555183,
+     "net_wei": -1271769392106912
+    },
+    {
+     "amount_in_wei": 19649480064749997,
+     "ok": true,
+     "final_balance_wei": 19656237583969674,
+     "transaction_gas": 555183,
+     "net_wei": -1271769054404139
+    },
+    {
+     "amount_in_wei": 19649948085509611,
+     "ok": true,
+     "final_balance_wei": 19656705433412536,
+     "transaction_gas": 555183,
+     "net_wei": -1271769225720891
+    },
+    {
+     "amount_in_wei": 19650705359006106,
+     "ok": true,
+     "final_balance_wei": 19657462873292600,
+     "transaction_gas": 555183,
+     "net_wei": -1271769059337322
+    },
+    {
+     "amount_in_wei": 19652687926758710,
+     "ok": true,
+     "final_balance_wei": 19659445602482751,
+     "transaction_gas": 563845,
+     "net_wei": -1291716549720399
+    },
+    {
+     "amount_in_wei": 19661086218528740,
+     "ok": true,
+     "final_balance_wei": 19667845655564447,
+     "transaction_gas": 563845,
+     "net_wei": -1291714788408733
+    },
+    {
+     "amount_in_wei": 19811787449629658,
+     "ok": true,
+     "final_balance_wei": 19818581928006825,
+     "transaction_gas": 563845,
+     "net_wei": -1291679747067273
+    },
+    {
+     "amount_in_wei": 20206328394798316,
+     "ok": true,
+     "final_balance_wei": 20213210717890217,
+     "transaction_gas": 563845,
+     "net_wei": -1291591902352539
+    },
+    {
+     "amount_in_wei": 22910552262844820,
+     "ok": true,
+     "final_balance_wei": 22917996165828380,
+     "transaction_gas": 563845,
+     "net_wei": -1291030322460880
+    },
+    {
+     "amount_in_wei": 29990302262579276,
+     "ok": true,
+     "final_balance_wei": 29998811931688632,
+     "transaction_gas": 563845,
+     "net_wei": -1289964556335084
+    },
+    {
+     "amount_in_wei": 39257815328157714,
+     "ok": true,
+     "final_balance_wei": 39266837281597867,
+     "transaction_gas": 564817,
+     "net_wei": -1291690683176031
+    },
+    {
+     "amount_in_wei": 48525328393736152,
+     "ok": true,
+     "final_balance_wei": 48533866142869222,
+     "transaction_gas": 564829,
+     "net_wei": -1292202522188938
+    }
+   ]
+  }
+ ]
+}

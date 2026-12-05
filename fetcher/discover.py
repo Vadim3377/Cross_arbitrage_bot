@@ -45,7 +45,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from web3 import Web3
 
-from fetcher import abi
+from fetcher import abi, snapshot_file
 from fetcher.config import (
     BLOCK_OFFSET_FROM_LATEST,
     CHAIN_ID,
@@ -244,13 +244,11 @@ def discover_from_logs(
 # --- Tracked pools (--refresh) ------------------------------------------------
 
 def latest_snapshot_path() -> Path | None:
-    """The snapshot with the highest block in data/ (normally the committed one)."""
+    """The snapshot with the highest block in data/ (plain or .json.gz)."""
     best: Path | None = None
     best_block = -1
-    for path in DATA_DIR.glob("snapshot_*.json"):
-        if path.name.endswith(".meta.json"):
-            continue
-        block = int(path.stem.split("_")[1])
+    for path in snapshot_file.snapshot_paths(DATA_DIR):
+        block = snapshot_file.block_of(path)
         if block > best_block:
             best = path
             best_block = block
@@ -259,8 +257,7 @@ def latest_snapshot_path() -> Path | None:
 
 def snapshot_pool_addresses(path: Path) -> tuple[int, set[str]]:
     """(block, addresses of its pools). Snapshots only hold pools worth >= 0.1 WETH."""
-    with open(path, encoding="utf-8") as file:
-        snapshot = json.load(file)
+    snapshot = snapshot_file.load(path)
     addresses: set[str] = set()
     for pool in snapshot["pools"]:
         addresses.add(pool["address"])

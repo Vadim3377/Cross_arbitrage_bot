@@ -22,11 +22,16 @@ Data: `data/findings_26558577.json`. Reproduce with `make findings`.
 
 **Funnel.**
 
-| Depth filter (WETH) | Negative cycles | Profitable at x* | Profitable after gas | After gas, model valid |
-|---|---|---|---|---|
-| ≥ 1 | 26 | 26 | **0** | 0 |
-| ≥ 0.1 | 1,065 | 1,065 | **0** | 0 |
-| ≥ 0.1, staleness filter off | 2,090 | 2,090 | 587 | 162 |
+| Depth filter (WETH) | Negative cycles | Profitable at x* | Profitable after gas | After gas, model valid | Profitable after gas, sized by simulation |
+|---|---|---|---|---|---|
+| ≥ 1 | 26 | 26 | **0** | 0 | **0** of 1 candidate |
+| ≥ 0.1 | 1,065 | 1,065 | **0** | 0 | not run |
+| ≥ 0.1, staleness filter off | 2,090 | 2,090 | 587 | 162 | not run |
+| ≥ 1, fresh block 26,564,177 | 4,518 | 4,518 | 886 | 127 | **50 of 50** sized (cap 50; 2,573 candidates) |
+
+The last column comes from Simulation-based sizing (Trade sizing). Its candidates are the
+depth ≥ 1 loops that are profitable after gas in the model or flagged `exceeds_range`. The 50 with
+the highest model net profit are sized; the rest are not.
 
 - **Depth ≥ 1:** all 26 cycles have V3 hops, and one exceeds its tick range at x*. All 26 were
   executed in simulation (Simulated execution), and each loses 0.00065 to 0.0013 WETH after gas.
@@ -89,6 +94,51 @@ These counts are loops, not independent opportunities: the profitable loops shar
 WBTC/USDT V3 pool is in 213 of them), and executing one changes the others. The state is the
 state at the end of that block, so a real trade would have to be first in the next block, against
 every other searcher. Competition is not modelled.
+
+That snapshot is committed, gzipped: `data/snapshot_26564177.json.gz` (4,992,073 bytes; 17,726,114
+uncompressed), with `data/gas_simulated_26564177.json`. `make findings-fresh` rebuilds
+`data/findings_26564177.json` from the repository alone. It gives the same funnel as the run above:
+4,518 / 4,518 / 886 / 127 at depth ≥ 1 and 37,306 / 37,306 / 3,777 / 183 at depth ≥ 0.1. Its top
+loop is the same cirBTC loop, with x* = 25.324 WETH and a model net profit of 0.3416 WETH.
+Simulation needs RPC.
+
+**Opportunity lifetime** (`python -m validate.lifetime`, `data/lifetime_26564177.json`; 60 Infura
+requests: 40 `eth_call`, 11 `eth_getBlockByNumber`, 1 `eth_getLogs`, 8 `eth_getTransactionByHash`).
+The 20 loops with the highest simulated net profit at block N = 26,564,177 were re-simulated at
+the same input at N+1, …, N+10, stopping at the first block where the call reverts or the net
+profit is ≤ 0. Net profit at block B is charged at that block's base fee plus the same tip.
+- At N, Infura reproduced the fresh run's publicnode simulation to the wei for all 20 loops.
+- **All 20 vanished at N+1.** None reverted. Their net profit went from +0.155 … +0.343 WETH to
+  −0.233 … −0.930 WETH (inputs 14.4 to 29.6 WETH). The gross output fell by 0.409 to 1.245 WETH.
+  The base fee rose only 1.4% (65.59 to 66.50 gwei), so the loops' pools changed, not the gas.
+- **What changed:** block N+1 has 45 transactions with Swap events on the loops' 21 pools, 3 to 29
+  per loop. On 18 loops, the first of them is among the block's first 7 transactions (index 0, 4
+  or 6).
+- **Transactions that swapped on several of a loop's pools:** 8 such transactions, in 19 of the 20
+  loops. Seven come from one sender, `0x832bc12f…865A`, through contract `0xaD213Ae0…3221`, at
+  transaction indices 10 to 83. One of them, `0x5db21917…978f`, swapped on 3 of the 5 pools of
+  WETH → PAXG → XAUt → USDT → WBTC → WETH. The eighth, `0xe60504aa…9fda` (index 102, contract
+  `0xA3FEAe84…a865`), swapped on 2 pools of each of 13 loops. A transaction that swaps through
+  several pools of one loop is the pattern of a competing arbitrage. Its calldata was not decoded,
+  so this is likely, not proven.
+
+| # | Loop (k) | Input (WETH) | Net at N | Net at N+1 | Lifetime | Swap txs on its pools in N+1 | of which on ≥ 2 of its pools |
+|---|---|---|---|---|---|---|---|
+| 1 | WETH → cirBTC → USDC → USDT → WBTC → WETH (5) | 25.32 | +0.3433 | −0.8930 | 1 block | 17 | 1 |
+| 5 | WETH → cirBTC → USDC → USDT → WETH (4) | 21.88 | +0.2319 | −0.4342 | 1 block | 16 | 1 |
+| 6 | WETH → cirBTC → USDC → DAI → USDT → WETH (5) | 21.40 | +0.2172 | −0.4300 | 1 block | 9 | 1 |
+| 11 | WETH → cirBTC → USDC → WBTC → WETH (4) | 19.20 | +0.1739 | −0.2334 | 1 block | 6 | 1 |
+| 12 | WETH → PAXG → USDC → USDT → WBTC → WETH (5) | 19.10 | +0.1699 | −0.6611 | 1 block | 19 | 1 |
+| 13 | WETH → XAUt → USDT → WBTC → WETH (4) | 15.02 | +0.1682 | −0.6914 | 1 block | 12 | 1 |
+| 14 | WETH → USDT → WBTC → WETH (3) | 26.38 | +0.1646 | −0.8050 | 1 block | 15 | 0 |
+| 15 | WETH → PAXG → XAUt → USDT → WBTC → WETH (5) | 15.87 | +0.1618 | −0.5641 | 1 block | 14 | 3 |
+| 20 | WETH → USDC → USDT → WBTC → WETH (4) | 29.56 | +0.1548 | −0.8215 | 1 block | 29 | 3 |
+
+The table shows the best-ranked loop of each token path; all 20 rows, with transaction hashes,
+are in the JSON file. Lifetime = V − N, where V is the first block at which the loop no longer pays.
+Here every opportunity existed only in the state of block N: a trade had to be in block N+1, ahead
+of these transactions. The input stayed at the N-optimal size; whether a smaller trade still paid
+at N+1 was not tested.
 
 **Fee sensitivity.** Every pool's fee was scaled to 100, 75, 50, 25 and 0% of its real value, and
 the funnel was rerun at each level, with the staleness filter on and simulated gas. Only the model
@@ -340,6 +390,51 @@ direction of the trade. The hop is then marked with one of these statuses:
 - `beyond_tick_data`: there is no initialized tick on that side within the fetched range, and the
   trade leaves that range;
 - `no_tick_data`.
+
+**Simulation-based sizing** (`python -m validate.simsize --block B`, `data/simsize_<block>.json`).
+For V3 hops, exact sizing would mean porting Uniswap V3's swap maths: tick crossings, liquidity
+changes, rounding. This project does not port it. It measures the profit function itself instead:
+the objective is the net profit of an `eth_call` simulation (Simulated execution),
+final WETH − input − transaction gas × gas price. That is exact by construction: it runs the
+pools' own code at the pinned block, so it includes tick crossings, real token transfers and the
+gas actually used. Production searchers also size against simulated or locally executed state
+rather than a closed-form model.
+- **Search:** golden-section search on [0, 2·x*], over integer wei. Profit is concave in the input,
+  because it is a composition of concave increasing swap functions minus the input. Gas steps
+  slightly when a tick is crossed. The model x* is simulated first. The search stops when the
+  bracket is narrower than 10⁻⁴ × the best input, or after 30 simulations. A reverting call counts
+  as −∞.
+- **Candidates:** the depth ≥ 1 funnel (k ≤ 5, staleness filter on, simulated gas). A loop is a
+  candidate if it is profitable after gas in the model or flagged `exceeds_range`. They are ordered
+  by model net profit, and the first 50 per block are sized, to bound RPC use. Depth ≥ 0.1 was not
+  used: 3,594 of its 3,777 after-gas loops at the fresh block rest on a model flagged not valid
+  (2,762 have `no_tick_data`).
+- **Cost:** about 24 simulations per loop (24 or 25 here; all 51 searches converged), one
+  `eth_call` each. That is 28 Infura requests at block 26,558,577 (6.5 s) and 1,214 at block
+  26,564,177 (1,213 `eth_call` + 1 `eth_getStorageAt`, 212 s).
+
+| | Block 26,558,577 | Block 26,564,177 |
+|---|---|---|
+| Candidates (model after gas / flagged `exceeds_range`) | 1 (0 / 1) | 2,573 (886 / 2,446) |
+| Sized | 1 | 50: all profitable after gas in the model, 40 of them flagged `exceeds_range` |
+| Profitable after gas, sized by simulation | 0 | 50 |
+| `exceeds_range` loops sized: profitable / unprofitable | 0 / 1 | 40 / 0 |
+
+- **Block 26,558,577.** The only candidate is WETH → DAI → USDC → USD1 → USDT → WETH
+  (`exceeds_range`). Its model x* is 0.0393 WETH with a model net profit of −0.00122 WETH. At x*
+  the simulation gives −0.00129 WETH; the best simulated input, 0.0196 WETH, gives −0.00127 WETH.
+  Gas dominates either way.
+- **Block 26,564,177, model-valid loops (10).** The simulated optimum is within 0.94% of the model
+  x* and pays 0.0009 to 0.0021 WETH more than the model predicts.
+- **Block 26,564,177, `exceeds_range` loops (40).** The best input is up to 32% below the model
+  x*: the model overstates the depth beyond the crossed tick. Sizing by simulation raised net
+  profit above the simulation at x* by up to 0.258 WETH, 0.671 WETH in total over the 50 loops.
+  The largest case is WETH → cirBTC → USDC → USDT → WBTC → WETH: at its model x* (15.51 WETH) it
+  loses 0.076 WETH; at 13.20 WETH it earns +0.182 WETH. It is the one loop that sizing by simulation
+  turned from unprofitable at x* into profitable.
+- **What the cap leaves out.** Ranking by model net put only loops that were already profitable
+  after gas in the model into the top 50. The 1,687 candidates flagged `exceeds_range` whose model
+  net is ≤ 0 were not sized at the fresh block. Whether any of them pays was not measured.
 
 **Gas, receipt estimate** (`python -m sizing.run --measure-gas`, saved to
 `data/gas_26558577.json`). This was the Phase 4 estimate. Since Phase 5 the funnel charges the gas
@@ -682,12 +777,19 @@ in C++17.
 
 ## How to reproduce
 
-All results reproduce from the committed snapshot (`data/snapshot_26558577.json` and its
-`.meta.json`) without any RPC access: build the solver and run it, or run `pytest`. Fetching is
-only needed for a new snapshot.
+All results except simulation reproduce from the committed snapshots without any RPC access:
+build the solver and run it, or run `pytest`. There are two snapshots, each with its `.meta.json`:
+- `data/snapshot_26558577.json`, the main snapshot;
+- `data/snapshot_26564177.json.gz`, the fresh block, gzipped.
+
+The solver (through zlib), the oracle, `sizing`, `validate` and `bench` read plain or gzipped
+JSON. They detect the gzip magic bytes, not the file name (`fetcher/snapshot_file.py`;
+`python -m fetcher.snapshot_file compress F` writes a deterministic `.json.gz`). Fetching is only
+needed for a new snapshot.
 
 Requirements: Python 3.11+, a C++17 compiler (GCC or Clang), CMake 3.16+ and Ninja
-(`pip install cmake ninja` works).
+(`pip install cmake ninja` works). The solver links zlib: the system's if CMake finds it, otherwise
+CMake downloads and builds zlib 1.3.1.
 
 With `make`:
 
@@ -719,8 +821,11 @@ Findings, simulation and validation:
 
 ```bash
 make findings                      # python -m sizing.run --gas-file data/gas_simulated_26558577.json
+make findings-fresh                # the same for data/snapshot_26564177.json.gz (no RPC, about 3 min)
 make validate                      # python -m validate: simulate at block 26558577 (needs LOGS_RPC_URL, an archive node)
 make validate-fresh                # python -m validate --fresh: new snapshot -> solve -> size -> simulate (RPC_URL)
+make lifetime                      # python -m validate.lifetime: top 20 loops at N+1..N+10 (LOGS_RPC_URL)
+make simsize                       # python -m validate.simsize --block B: size by simulation (LOGS_RPC_URL)
 python -m fetcher.staleness --snapshot data/snapshot_<block>.json --endpoint logs   # add timestamps to an older snapshot
 python -m simulate.executor        # recompile simulate/CycleExecutor.sol (needs py-solc-x)
 ```
@@ -762,9 +867,10 @@ token metadata.
 
 ## Reviewer quick start
 
-**Level 1: no RPC, the committed snapshot.** Everything in the write-up can be checked this way.
-It needs Python 3.11+, a C++17 compiler, CMake and Ninja; `pip` and the first CMake configure
-download packages (nlohmann/json for the solver), but nothing talks to a blockchain node.
+**Level 1: no RPC, the committed snapshots.** Everything in the write-up except the simulations
+(which need an archive endpoint) can be checked this way. It needs Python 3.11+, a C++17 compiler,
+CMake and Ninja; `pip` and the first CMake configure download packages (nlohmann/json for the
+solver, and zlib if the system has none), but nothing talks to a blockchain node.
 
 ```bash
 python -m venv .venv
@@ -778,8 +884,9 @@ pytest
 python -m oracle.brute --snapshot data/snapshot_26558577.json --k 3 --min-weth 1 --min-depth 1
 ```
 
-`pytest` includes the differential tests (C++ against the Python oracle on the committed snapshot
-and 200 random graphs). The two `dfs`/`oracle` commands print the same cycle counts.
+`pytest` includes the differential tests (C++ against the Python oracle on the latest committed
+snapshot, which is now the gzipped fresh one, and on 200 random graphs). The schema tests cover
+both snapshots. The two `dfs`/`oracle` commands print the same cycle counts.
 
 **Level 2: a fresh snapshot.** Needs `RPC_URL` (any mainnet node, recent state only) and
 `LOGS_RPC_URL` (one that serves `eth_getLogs` back to block 10,000,835, e.g. Infura) in `.env`.

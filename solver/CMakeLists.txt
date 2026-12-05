@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(solver CXX)
+project(solver C CXX)  # C only for the zlib fallback build
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,6 +18,21 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(json)
 
+# zlib reads gzip-compressed snapshots (.json.gz). Use the system zlib if
+# there is one (MSYS2, Linux and macOS ship it); otherwise build it from source.
+find_package(ZLIB QUIET)
+if(NOT ZLIB_FOUND)
+  FetchContent_Declare(
+    zlib
+    URL https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  )
+  set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(zlib)
+  add_library(ZLIB::ZLIB ALIAS zlibstatic)
+  target_include_directories(zlibstatic INTERFACE ${zlib_SOURCE_DIR} ${zlib_BINARY_DIR})
+endif()
+
 add_executable(solver
   src/main.cpp
   src/snapshot.cpp
@@ -28,7 +43,7 @@ add_executable(solver
   src/hop_dp.cpp
   src/pruned.cpp
 )
-target_link_libraries(solver PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(solver PRIVATE nlohmann_json::nlohmann_json ZLIB::ZLIB)
 
 # A MinGW build otherwise depends on libstdc++/libgcc DLLs from the compiler's
 # folder. If that folder is not on PATH, Windows fails to load solver.exe and

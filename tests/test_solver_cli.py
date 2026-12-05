@@ -9,7 +9,9 @@ from pathlib import Path
 
 import pytest
 
+from fetcher import snapshot_file
 from oracle.brute import find_start
+from random_snapshot import random_case
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = ROOT / "solver" / "build"
@@ -62,9 +64,8 @@ def test_no_arguments_prints_usage():
 
 def test_committed_snapshot_prints_counts():
     snapshots = []
-    for path in sorted(DATA_DIR.glob("snapshot_*.json")):
-        if not path.name.endswith(".meta.json"):
-            snapshots.append(path)
+    for path in snapshot_file.snapshot_paths(DATA_DIR):
+        snapshots.append(path)
     if len(snapshots) == 0:
         pytest.skip("no snapshots in data/")
     result = run_solver([str(snapshots[-1])])
@@ -105,3 +106,30 @@ def test_start_by_address_ignores_letter_case(tmp_path: Path):
     result = run_solver(["dfs", "--snapshot", str(path), "--start", address.upper().replace("0X", "0x"), "--k", "2"])
     assert result.returncode == 0, result.stderr
     assert find_start(ambiguous_snapshot(), address) == 0
+
+
+def test_gzip_snapshot_gives_the_same_cycles(tmp_path: Path):
+    """A .json.gz snapshot is read like the plain file, by the solver and by
+    the Python loader (fetcher/snapshot_file.py)."""
+    snapshot, _, _, _ = random_case(7)
+    plain = tmp_path / "snapshot.json"
+    plain.write_text(json.dumps(snapshot), encoding="utf-8")
+    packed = snapshot_file.compress(plain, tmp_path / "snapshot.json.gz")
+    assert snapshot_file.load(packed) == snapshot_file.load(plain) == snapshot
+    outputs = []
+    for path in (plain, packed):
+        out = tmp_path / (path.name + ".cycles.json")
+        result = run_solver(["dfs", "--snapshot", str(path), "--start", "WETH", "--k", "4", "--min-weth", "0",
+                             "--min-depth", "0", "--all", "--runs", "1", "--out", str(out)])
+        assert result.returncode == 0, result.stderr
+        outputs.append(out.read_bytes())
+    assert outputs[0] == outputs[1]
+    assert len(json.loads(outputs[0])) > 0
+
+
+def test_corrupt_gzip_fails_loudly(tmp_path: Path):
+    path = tmp_path / "snapshot.json.gz"
+    path.write_bytes(b"\x1f\x8b" + b"\x00" * 30)
+    result = run_solver([str(path)])
+    assert result.returncode != 0
+    assert "error:" in result.stderr

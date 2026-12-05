@@ -4,13 +4,13 @@ Benchmarks are reproduced from committed snapshots without RPC, so a malformed
 snapshot would silently break them. These tests need no network.
 """
 
-import json
 from functools import lru_cache
 from pathlib import Path
 
 import pytest
 from web3 import Web3
 
+from fetcher import snapshot_file
 from oracle.brute import weth_to_wei
 from fetcher.config import (
     CHAIN_ID,
@@ -39,17 +39,16 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def snapshot_paths() -> list[Path]:
     paths = []
-    for path in sorted(DATA_DIR.glob("snapshot_*.json")):
-        if not path.name.endswith(".meta.json"):
-            paths.append(path)
+    for path in snapshot_file.snapshot_paths(DATA_DIR):
+        paths.append(path)
     return paths
 
 
 @lru_cache(maxsize=None)
 def load(path: Path) -> dict:
-    """Cached: snapshots are large and every test reads the same file."""
-    with open(path, encoding="utf-8") as file:
-        return json.load(file)
+    """Cached: snapshots are large and every test reads the same file.
+    Plain or gzip-compressed JSON."""
+    return snapshot_file.load(path)
 
 
 def is_positive_decimal_string(value: object) -> bool:
@@ -83,7 +82,7 @@ def test_top_level(path: Path):
     assert snapshot["chain_id"] == CHAIN_ID
     assert isinstance(snapshot["block"], int)
     assert isinstance(snapshot["block_timestamp"], int)
-    assert path.name == f"snapshot_{snapshot['block']}.json"
+    assert path.name in (f"snapshot_{snapshot['block']}.json", f"snapshot_{snapshot['block']}.json.gz")
 
 
 @pytest.mark.parametrize("path", SNAPSHOTS, ids=lambda path: path.name)

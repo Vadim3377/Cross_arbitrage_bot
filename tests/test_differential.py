@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from fetcher import snapshot_file
 from oracle.brute import WETH_ADDRESS, cycles_to_json, find_cycles, weth_to_wei
 from random_snapshot import random_case
 
@@ -32,9 +33,8 @@ def find_solver() -> Path | None:
 
 def latest_snapshot() -> Path | None:
     snapshots = []
-    for path in sorted(DATA_DIR.glob("snapshot_*.json")):
-        if not path.name.endswith(".meta.json"):
-            snapshots.append(path)
+    for path in snapshot_file.snapshot_paths(DATA_DIR):
+        snapshots.append(path)
     if len(snapshots) == 0:
         return None
     return snapshots[-1]
@@ -74,8 +74,7 @@ def real_snapshot() -> tuple[Path, dict]:
     snapshot_path = latest_snapshot()
     if snapshot_path is None:
         pytest.skip("no snapshots in data/")
-    with open(snapshot_path, encoding="utf-8") as file:
-        return snapshot_path, json.load(file)
+    return snapshot_path, snapshot_file.load(snapshot_path)
 
 
 def assert_same_cycles(cpp: list[dict], python: list[dict]) -> None:

@@ -18,6 +18,8 @@ import random
 from decimal import Decimal
 from pathlib import Path
 
+from fetcher import snapshot_file
+
 # Pool fields the solver reads (solver/src/snapshot.cpp). Others (V3 tick
 # lists) are left out of subset files to keep them small.
 SOLVER_POOL_FIELDS = [
@@ -27,8 +29,8 @@ SOLVER_POOL_FIELDS = [
 
 
 def load_snapshot(path: Path) -> dict:
-    with open(path, encoding="utf-8") as file:
-        return json.load(file)
+    """Plain or gzip-compressed JSON (fetcher/snapshot_file.py)."""
+    return snapshot_file.load(path)
 
 
 def pool_depth(pool: dict) -> Decimal:

@@ -1,0 +1,217 @@
+{
+  "mode": "full",
+  "refresh": true,
+  "full_state": false,
+  "endpoints": {
+    "state": "https://ethereum-rpc.publicnode.com/***",
+    "logs": "https://mainnet.infura.io/***"
+  },
+  "block": 26564177,
+  "creation_logs": {
+    "uniswap_v2": {
+      "logs_found": 529308,
+      "all_pairs_length": 529308,
+      "integrity_check": "passed",
+      "logs_decoded_this_run": 8
+    },
+    "sushiswap": {
+      "logs_found": 4845,
+      "all_pairs_length": 4845,
+      "integrity_check": "passed",
+      "logs_decoded_this_run": 0
+    },
+    "uniswap_v3": {
+      "logs_found": 74911,
+      "integrity_check": "not available (no pool counter)",
+      "logs_decoded_this_run": 2
+    }
+  },
+  "log_fetch": {
+    "uniswap_v2": {
+      "get_logs_calls": 1,
+      "retries": 0,
+      "range_shrinks": 0,
+      "logs_fetched": 8,
+      "seconds": 0.255
+    },
+    "sushiswap": {
+      "get_logs_calls": 1,
+      "retries": 0,
+      "range_shrinks": 0,
+      "logs_fetched": 0,
+      "seconds": 0.247
+    },
+    "uniswap_v3": {
+      "get_logs_calls": 1,
+      "retries": 0,
+      "range_shrinks": 0,
+      "logs_fetched": 2,
+      "seconds": 1.533
+    }
+  },
+  "pools_discovered": {
+    "v2_and_sushiswap": 534153,
+    "uniswap_v3": 74911
+  },
+  "state_scope": {
+    "pools": "tracked",
+    "base_snapshot_block": 26558577,
+    "base_snapshot_pools": 30975,
+    "known_pools": 609064,
+    "tracked_pools": 30985,
+    "new_pools_since_snapshot": 10
+  },
+  "pools_state_read": {
+    "v2_and_sushiswap": 29066,
+    "uniswap_v3": 1919
+  },
+  "state_drops": {
+    "v2_and_sushiswap": {
+      "getReserves failed": 0,
+      "empty reserves": 0
+    },
+    "uniswap_v3": {
+      "liquidity() failed": 0,
+      "zero liquidity": 6,
+      "state call failed": 0,
+      "fee mismatch": 0
+    }
+  },
+  "tokens_priced": 29601,
+  "tokens_unpriced": {
+    "no WETH pool worth >= 1 WETH": 22,
+    "no WETH pool": 3
+  },
+  "valuation_drops": {
+    "empty reserves": 0,
+    "token without a WETH price": 26,
+    "value below 0.1 WETH": 6
+  },
+  "token_metadata": {
+    "from_cache": 29599,
+    "read": 2
+  },
+  "token_metadata_drops": {
+    "tokens": {},
+    "pools": 0
+  },
+  "tick_data": {
+    "pools_requested": 1565,
+    "pools_with_tick_data": 1565,
+    "pools_failed": 0,
+    "initialized_ticks": 28035,
+    "words_each_side": 3
+  },
+  "last_update": {
+    "v3_observation_calls": 1900,
+    "v3_observation_failed": 0,
+    "block_timestamp": 1796476139
+  },
+  "depth_flags": {
+    "pools_truncated": 0,
+    "directions_truncated": 0,
+    "pools_in_range_only": 335
+  },
+  "pools_in_snapshot": 30947,
+  "pools_in_snapshot_by_dex": {
+    "uniswap_v2": 28675,
+    "sushiswap": 372,
+    "uniswap_v3": 1900
+  },
+  "tokens_in_snapshot": 29601,
+  "value_table": {
+    "0.1": {
+      "uniswap_v2": 28675,
+      "sushiswap": 372,
+      "uniswap_v3": 1900,
+      "total": 30947,
+      "tokens": 29601
+    },
+    "1": {
+      "uniswap_v2": 28443,
+      "sushiswap": 283,
+      "uniswap_v3": 1565,
+      "total": 30291,
+      "tokens": 29545
+    },
+    "10": {
+      "uniswap_v2": 2326,
+      "sushiswap": 77,
+      "uniswap_v3": 563,
+      "total": 2966,
+      "tokens": 2742
+    },
+    "100": {
+      "uniswap_v2": 264,
+      "sushiswap": 15,
+      "uniswap_v3": 151,
+      "total": 430,
+      "tokens": 370
+    }
+  },
+  "depth_table": {
+    "0.1": {
+      "uniswap_v2": 640,
+      "sushiswap": 28,
+      "uniswap_v3": 483,
+      "total": 1151,
+      "edges": 2274,
+      "tokens": 982
+    },
+    "1": {
+      "uniswap_v2": 62,
+      "sushiswap": 3,
+      "uniswap_v3": 191,
+      "total": 256,
+      "edges": 487,
+      "tokens": 193
+    },
+    "10": {
+      "uniswap_v2": 7,
+      "sushiswap": 0,
+      "uniswap_v3": 67,
+      "total": 74,
+      "edges": 131,
+      "tokens": 46
+    }
+  },
+  "summary_min_weth": "1.000000000000000000",
+  "summary_pools_by_dex": {
+    "uniswap_v2": 28443,
+    "sushiswap": 283,
+    "uniswap_v3": 1565
+  },
+  "summary_v3_pools_by_fee_bps": {
+    "1": 73,
+    "5": 79,
+    "30": 592,
+    "100": 821
+  },
+  "summary_tokens": 29545,
+  "rpc": {
+    "requests": 178,
+    "log_requests": 3,
+    "multicall_requests": 169,
+    "retries": 0,
+    "calls_failed_after_retries": 0,
+    "wait_seconds": 52.732,
+    "wait_share": 0.56
+  },
+  "stage_seconds": {
+    "connect": 0.981,
+    "prefetch_logs_to_head": 2.321,
+    "pin_block": 0.046,
+    "verify_factories": 0.311,
+    "logs_to_pinned_block": 5.743,
+    "select_tracked": 0.505,
+    "v2_state": 22.429,
+    "v3_state": 12.076,
+    "valuation": 0.362,
+    "token_metadata": 1.217,
+    "tick_data": 38.999,
+    "last_update": 2.386,
+    "depth": 3.696,
+    "write_snapshot": 2.68
+  },
+  "total_seconds": 94.156
+}

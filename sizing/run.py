@@ -1,4 +1,8 @@
-"""Findings: python -m sizing.run [--measure-gas] [--gas-file F] [--max-stale-days 30|off]
+"""Findings: python -m sizing.run [--snapshot F] [--measure-gas] [--gas-file F] [--max-stale-days 30|off]
+            [--no-sensitivity]
+
+  --snapshot        default data/snapshot_26558577.json; plain or .json.gz
+                    (data/snapshot_26564177.json.gz is the fresh block).
 
   --measure-gas     sample gas over RPC (sizing/gas.py) and write
                     data/gas_<block>.json first; needs RPC_URL and LOGS_RPC_URL.
@@ -11,7 +15,11 @@
                     With the filter on, each depth section also reports
                     the funnel without it and which survivors it removed.
 
-Writes data/findings_<block>.json and sizing/fee_sensitivity_depth_<D>.svg.
+  --no-sensitivity  skip the fee sensitivity (the slowest part).
+
+Writes data/findings_<block>.json and the fee sensitivity charts:
+sizing/fee_sensitivity_depth_<D>.svg for the default snapshot,
+sizing/fee_sensitivity_<block>_depth_<D>.svg for any other.
 
 For each depth filter in DEPTH_FILTERS: the funnel (sizing/funnel.py) at
 real fees, the prices that the pools of the most frequent intermediate
@@ -30,6 +38,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from bench import charts
+from fetcher import snapshot_file
 from fetcher.staleness import DEFAULT_MAX_STALE_DAYS, parse_max_stale_days
 from sizing import funnel, gas, sensitivity
 
@@ -142,10 +151,10 @@ def cycle_key(record: dict) -> tuple:
     return tuple(record["pools"]), tuple(record["dirs"])
 
 
-def without_filter(snapshot: dict, gas_info: dict, label: str, after_gas: list[dict]) -> dict:
+def without_filter(snapshot_path: Path, snapshot: dict, gas_info: dict, label: str, after_gas: list[dict]) -> dict:
     """The same funnel with the staleness filter off, and the after-gas
     survivors the filter removed (with the tokens they pass through)."""
-    cycles = funnel.solver_cycles(SNAPSHOT_PATH, label, "off")
+    cycles = funnel.solver_cycles(snapshot_path, label, "off")
     result = funnel.run_funnel(snapshot, cycles, gas_info, 100, exact=True)
     _, unfiltered_after_gas, _ = funnel.stages(result["records"])
     kept = set()
@@ -162,26 +171,33 @@ def without_filter(snapshot: dict, gas_info: dict, label: str, after_gas: list[d
             "removed_intermediate_tokens": funnel.intermediate_tokens(snapshot, removed)}
 
 
-def depth_section(snapshot: dict, gas_info: dict, label: str, min_depth_wei: int,
-                  max_stale_days: int | None) -> dict:
-    cycles = funnel.solver_cycles(SNAPSHOT_PATH, label, stale_flag(max_stale_days))
+def depth_section(snapshot_path: Path, snapshot: dict, gas_info: dict, label: str, min_depth_wei: int,
+                  max_stale_days: int | None, with_sensitivity: bool) -> dict:
+    cycles = funnel.solver_cycles(snapshot_path, label, stale_flag(max_stale_days))
     result = funnel.run_funnel(snapshot, cycles, gas_info, 100, exact=True)
     _, after_gas, _ = funnel.stages(result["records"])
     section = {"min_depth_weth": label, "max_hops": funnel.MAX_HOPS, "max_stale_days": stale_flag(max_stale_days),
                "counts": result["counts"], "intermediate_tokens": result["intermediate_tokens"],
                "top": result["top"]}
     if max_stale_days is not None:
-        section["without_stale_filter"] = without_filter(snapshot, gas_info, label, after_gas)
+        section["without_stale_filter"] = without_filter(snapshot_path, snapshot, gas_info, label, after_gas)
     leaders = result["intermediate_tokens"]["profitable_after_gas"]
     if leaders:
         token = leaders[0]["token"]
         section["leading_token_after_gas"] = {"token": token, "symbol": leaders[0]["symbol"],
                                               "pools": token_pools(snapshot, after_gas, token)}
-    section["fee_sensitivity"] = sensitivity.run_all(snapshot, gas_info, min_depth_wei, max_stale_days, cycles)
+    if with_sensitivity:
+        section["fee_sensitivity"] = sensitivity.run_all(snapshot, gas_info, min_depth_wei, max_stale_days, cycles)
     return section
 
 
-def draw_sensitivity(label: str, levels: list[dict], note: str) -> None:
+def chart_path(snapshot_path: Path, block: int, label: str) -> Path:
+    if snapshot_path.resolve() == SNAPSHOT_PATH.resolve():
+        return CHART_DIR / f"fee_sensitivity_depth_{label}.svg"
+    return CHART_DIR / f"fee_sensitivity_{block}_depth_{label}.svg"
+
+
+def draw_sensitivity(path: Path, label: str, levels: list[dict], note: str) -> None:
     categories = []
     stages = {"negative cycles": [], "profitable after gas": [], "after gas, model valid": []}
     keys = {"negative cycles": "negative_cycles", "profitable after gas": "profitable_after_gas",
@@ -193,7 +209,7 @@ def draw_sensitivity(label: str, levels: list[dict], note: str) -> None:
     series = []
     for name, values in stages.items():
         series.append({"label": name, "values": values})
-    charts.render_categories(CHART_DIR / f"fee_sensitivity_depth_{label}.svg",
+    charts.render_categories(path,
                              f"Loops vs pool fees, depth ≥ {label} WETH, k ≤ {funnel.MAX_HOPS}",
                              "every pool's fee, as % of its real fee", categories, "cycles", series,
                              note)
@@ -209,6 +225,8 @@ def chart_note(snapshot: dict, gas_info: dict, max_stale_days: int | None) -> st
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Trade sizing, gas and the findings funnel.")
+    parser.add_argument("--snapshot", type=Path, default=SNAPSHOT_PATH, help="plain or .json.gz snapshot")
+    parser.add_argument("--no-sensitivity", action="store_true", help="skip the fee sensitivity")
     parser.add_argument("--measure-gas", action="store_true", help="sample gas over RPC first")
     parser.add_argument("--gas-file", type=Path, help="gas file to charge (default data/gas_<block>.json)")
     parser.add_argument("--max-stale-days", default=str(DEFAULT_MAX_STALE_DAYS),
@@ -219,7 +237,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
-    snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    snapshot = snapshot_file.load(args.snapshot)
     max_stale_days = parse_max_stale_days(args.max_stale_days)
     path = gas_path(snapshot["block"])
     if args.measure_gas:
@@ -229,7 +247,7 @@ def main(argv: list[str] | None = None) -> None:
     gas_info = json.loads(path.read_text(encoding="utf-8"))
     findings = {
         "block": snapshot["block"],
-        "snapshot": SNAPSHOT_PATH.name,
+        "snapshot": args.snapshot.name,
         "start": funnel.START,
         "assumptions": ASSUMPTIONS,
         "gas": gas_summary(gas_info),
@@ -237,9 +255,12 @@ def main(argv: list[str] | None = None) -> None:
         "depth_filters": [],
     }
     for label, min_depth_wei in DEPTH_FILTERS:
-        section = depth_section(snapshot, gas_info, label, min_depth_wei, max_stale_days)
+        section = depth_section(args.snapshot, snapshot, gas_info, label, min_depth_wei, max_stale_days,
+                                not args.no_sensitivity)
         findings["depth_filters"].append(section)
-        draw_sensitivity(label, section["fee_sensitivity"], chart_note(snapshot, gas_info, max_stale_days))
+        if not args.no_sensitivity:
+            draw_sensitivity(chart_path(args.snapshot, snapshot["block"], label), label,
+                             section["fee_sensitivity"], chart_note(snapshot, gas_info, max_stale_days))
         print(f"depth >= {label}: {json.dumps(section['counts'])}", flush=True)
     out = ROOT / "data" / f"findings_{snapshot['block']}.json"
     out.write_text(json.dumps(findings, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

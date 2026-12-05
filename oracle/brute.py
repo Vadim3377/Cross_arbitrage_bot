@@ -23,6 +23,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from fetcher import snapshot_file
+
 WETH_DECIMALS = 18
 TIMING_RUNS = 5
 # Mainnet WETH. The default start is the address, not the symbol "WETH",
@@ -86,8 +88,8 @@ def edge_weight(reserve_in: int, reserve_out: int, fee_bps: int) -> float:
 
 
 def load_snapshot(path: Path) -> dict:
-    with open(path, encoding="utf-8") as file:
-        return json.load(file)
+    """Plain or gzip-compressed JSON (fetcher/snapshot_file.py)."""
+    return snapshot_file.load(path)
 
 
 def is_stale(snapshot: dict, pool: dict, max_stale_days: int | None) -> bool:

@@ -56,6 +56,7 @@ WethAmount parse_weth(const std::string& text);
 
 bool weth_at_least(const WethAmount& value, const WethAmount& minimum);
 
+// Reads plain JSON or gzip-compressed JSON (.json.gz, detected by its magic bytes).
 // Throws with a clear message if the file is missing, unreadable or malformed.
 Snapshot load_snapshot(const std::string& path);
 

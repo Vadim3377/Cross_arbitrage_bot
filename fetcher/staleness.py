@@ -32,7 +32,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from web3 import Web3
 
-from fetcher import abi
+from fetcher import abi, snapshot_file
 from fetcher.config import MODEL_V2
 from fetcher.models import Pool
 from fetcher.multicall import Call, MulticallClient
@@ -179,11 +179,17 @@ def main(argv: list[str] | None = None) -> None:
         url = os.environ["LOGS_RPC_URL"]
     register_url(url)
     w3 = Web3(Web3.HTTPProvider(url, request_kwargs={"timeout": 60}))
-    snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
+    snapshot = snapshot_file.load(args.snapshot)
     client = MulticallClient(w3, snapshot["block"], BATCH_SIZE, MAX_RETRIES)
     block_timestamp = w3.eth.get_block(snapshot["block"])["timestamp"]
     add_timestamps(client, snapshot, block_timestamp)
-    write_snapshot_dict(args.snapshot, snapshot)
+    if args.snapshot.name.endswith(".gz"):
+        plain = args.snapshot.with_name(args.snapshot.name[:-3])
+        write_snapshot_dict(plain, snapshot)
+        snapshot_file.compress(plain, args.snapshot)
+        plain.unlink()
+    else:
+        write_snapshot_dict(args.snapshot, snapshot)
     print(json.dumps({"snapshot": str(args.snapshot), "endpoint": mask_url(url), "block_timestamp": block_timestamp,
                       "pools": len(snapshot["pools"]), "multicall_requests": client.rpc_requests + 1}))
 

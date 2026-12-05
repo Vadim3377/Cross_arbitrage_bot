@@ -39,6 +39,7 @@ from dotenv import load_dotenv
 from web3 import Web3
 
 from bench.solvers import find_solver
+from fetcher import snapshot_file
 from fetcher.redact import install_log_redaction, mask_url, register_url
 from fetcher.v2math import get_amount_out
 from simulate import run as sim
@@ -228,7 +229,7 @@ def funnel_counts(snapshot: dict, cycles: list[dict], gas_info: dict) -> dict:
 
 def validate(snapshot_path: Path, w3: Web3, endpoint: str) -> dict:
     started = time.perf_counter()
-    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    snapshot = snapshot_file.load(snapshot_path)
     block = snapshot["block"]
     rpc = sim.CountingRpc(w3)
     header = rpc.request("eth_getBlockByNumber", [hex(block), False])["result"]

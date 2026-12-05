@@ -1,0 +1,3815 @@
+{
+ "block": 26564177,
+ "endpoint": "https://mainnet.infura.io/***",
+ "top": 20,
+ "blocks_followed": 10,
+ "selection": "highest simulated net at N among data/validation_fresh_26564177.json sets depth_1 and depth_0.1 (deduplicated), at their model x*",
+ "net_rule": "final WETH - input - transaction gas x (baseFeePerGas of the block + priority fee)",
+ "priority_fee_per_gas": 235569208,
+ "base_fee_per_gas": {
+  "26564177": 65593493812,
+  "26564178": 66495269338,
+  "26564179": 74801930697,
+  "26564180": 83819988503,
+  "26564181": 94291978346,
+  "26564182": 103170696291,
+  "26564183": 116061433302,
+  "26564184": 127326661646,
+  "26564185": 121586232479,
+  "26564186": 122691077454,
+  "26564187": 124871969634
+ },
+ "rpc_requests": 60,
+ "rpc_requests_by_method": {
+  "eth_getBlockByNumber": 11,
+  "eth_call": 40,
+  "eth_getLogs": 1,
+  "eth_getTransactionByHash": 8
+ },
+ "rpc_requests_before_log_analysis": {
+  "eth_getBlockByNumber": 11,
+  "eth_call": 40
+ },
+ "seconds": 11.4,
+ "table": [
+  {
+   "rank": 1,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.3432949357551431,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 17,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 2,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.32566651857752105,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 10,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 3,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.31598097373793327,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 14,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 4,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.2994487128348661,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 7,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 5,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WETH",
+   "net_at_n_weth": 0.2319042636899915,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 16,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 6,
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "net_at_n_weth": 0.21719699018399916,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 9,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 7,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WETH",
+   "net_at_n_weth": 0.2168487648065822,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 9,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 8,
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "net_at_n_weth": 0.21236413812791557,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 9,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 9,
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "net_at_n_weth": 0.203864351600821,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 10,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 10,
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "net_at_n_weth": 0.19930184756163608,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 10,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 11,
+   "path": "WETH -> cirBTC -> USDC -> WBTC -> WETH",
+   "net_at_n_weth": 0.1739470875287205,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 6,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 12,
+   "path": "WETH -> PAXG -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.16985189353914337,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 19,
+   "multi_pool_txs": [
+    "0xf7aa113febf82cf5612d1a09131583fb3fc00c7eda5eb7dda52e813a10444a0c"
+   ]
+  },
+  {
+   "rank": 13,
+   "path": "WETH -> XAUt -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.16819108464939425,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 12,
+   "multi_pool_txs": [
+    "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c"
+   ]
+  },
+  {
+   "rank": 14,
+   "path": "WETH -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.16464185512294274,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 15,
+   "multi_pool_txs": []
+  },
+  {
+   "rank": 15,
+   "path": "WETH -> PAXG -> XAUt -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.16183086465457605,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 14,
+   "multi_pool_txs": [
+    "0xfa117209b15f826828d0ca98a8de1980f9eed397295a8c6328e36adde1a654ac",
+    "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+    "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c"
+   ]
+  },
+  {
+   "rank": 16,
+   "path": "WETH -> PAXG -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.1570587357962984,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 12,
+   "multi_pool_txs": [
+    "0xf7aa113febf82cf5612d1a09131583fb3fc00c7eda5eb7dda52e813a10444a0c"
+   ]
+  },
+  {
+   "rank": 17,
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WETH",
+   "net_at_n_weth": 0.15674885335985414,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 9,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 18,
+   "path": "WETH -> cirBTC -> USDC -> WBTC -> WETH",
+   "net_at_n_weth": 0.15626855853479932,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 3,
+   "multi_pool_txs": [
+    "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda"
+   ]
+  },
+  {
+   "rank": 19,
+   "path": "WETH -> XAUt -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.1561793019446166,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 9,
+   "multi_pool_txs": [
+    "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c"
+   ]
+  },
+  {
+   "rank": 20,
+   "path": "WETH -> USDC -> USDT -> WBTC -> WETH",
+   "net_at_n_weth": 0.15482756302208436,
+   "lifetime_blocks": 1,
+   "vanished_at": 26564178,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "closing_swap_txs": 29,
+   "multi_pool_txs": [
+    "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+    "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+    "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526"
+   ]
+  }
+ ],
+ "loops": [
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29059,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 25324062365899961591,
+   "net_at_n_validation_wei": 343294935755143109,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 25703014798563022060,
+     "transaction_gas": 541668,
+     "gas_price_wei": 65829063020,
+     "net_wei": 343294935755143109
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 24467695120873617566,
+     "transaction_gas": 548587,
+     "gas_price_wei": 66730838546,
+     "net_wei": -892974915551778527
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -1235319677689404494,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x7d74507e37d1a48dc3ddfcebf39ad7bb42e32b2f6e204130367eda544ad59ba1",
+     "transaction_index": 0,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x652c73907a99e21e711b8ba0ac68e8a6b885ea75217d317c8b7586ab9fce0bf1",
+     "transaction_index": 3,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4ead29eadcf33cd453563ef39c83f336e1152d5a2e918242cefa6b2a11460d43",
+     "transaction_index": 5,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+     "transaction_index": 10,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x0b06ee6873133768e182a94f7539eb67554328ec5a300ee8c284a5d40a68995e",
+     "transaction_index": 11,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x28a5ed6bb579f050e4af9428e8b879873515ff4f348781c4d0f00f1074d7d054",
+     "transaction_index": 14,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+     "transaction_index": 20,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29175,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 23898536702221710671,
+   "net_at_n_validation_wei": 325666518577521054,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 24262452802892624605,
+     "transaction_gas": 581044,
+     "gas_price_wei": 65829063020,
+     "net_wei": 325666518577521054
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 23098594586629552273,
+     "transaction_gas": 553814,
+     "gas_price_wei": 66730838546,
+     "net_wei": -836898588210672842
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -1163858216263072332,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0xCBCdF9626bC03E24f779434178A73a0B4bad62eD"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29059,
+    29644,
+    29714
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 23884734595792495552,
+   "net_at_n_validation_wei": 315980973737933229,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 24236824785468789381,
+     "transaction_gas": 548530,
+     "gas_price_wei": 65829063020,
+     "net_wei": 315980973737933229
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 22991794626007541789,
+     "transaction_gas": 553352,
+     "gas_price_wei": 66730838546,
+     "net_wei": -929865612756059955
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -1245030159461247592,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x7d74507e37d1a48dc3ddfcebf39ad7bb42e32b2f6e204130367eda544ad59ba1",
+     "transaction_index": 0,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x652c73907a99e21e711b8ba0ac68e8a6b885ea75217d317c8b7586ab9fce0bf1",
+     "transaction_index": 3,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4ead29eadcf33cd453563ef39c83f336e1152d5a2e918242cefa6b2a11460d43",
+     "transaction_index": 5,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+     "transaction_index": 10,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x0b06ee6873133768e182a94f7539eb67554328ec5a300ee8c284a5d40a68995e",
+     "transaction_index": 11,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x28a5ed6bb579f050e4af9428e8b879873515ff4f348781c4d0f00f1074d7d054",
+     "transaction_index": 14,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+     "transaction_index": 20,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0xCBCdF9626bC03E24f779434178A73a0B4bad62eD"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29175,
+    29644,
+    29714
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 22576849075252214717,
+   "net_at_n_validation_wei": 299448712834866099,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 22914999747501547136,
+     "transaction_gas": 587916,
+     "gas_price_wei": 65829063020,
+     "net_wei": 299448712834866099
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 21739972237306331444,
+     "transaction_gas": 559659,
+     "gas_price_wei": 66730838546,
+     "net_wei": -874223352315699087
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -1175027510195215692,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+    "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29059,
+    29438
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 21876482390143040538,
+   "net_at_n_validation_wei": 231904263689991516,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 22137635625626889394,
+     "transaction_gas": 444317,
+     "gas_price_wei": 65829063020,
+     "net_wei": 231904263689991516
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 21472384717354789634,
+     "transaction_gas": 451091,
+     "gas_price_wei": 66730838546,
+     "net_wei": -434199353478804590
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -665250908272099760,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x7d74507e37d1a48dc3ddfcebf39ad7bb42e32b2f6e204130367eda544ad59ba1",
+     "transaction_index": 0,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x652c73907a99e21e711b8ba0ac68e8a6b885ea75217d317c8b7586ab9fce0bf1",
+     "transaction_index": 3,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1dbe120139cac4b5872db5b8515f4d26a966f15e7c0666999266f0831ee85a38",
+     "transaction_index": 4,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4ead29eadcf33cd453563ef39c83f336e1152d5a2e918242cefa6b2a11460d43",
+     "transaction_index": 5,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+     "transaction_index": 10,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x0b06ee6873133768e182a94f7539eb67554328ec5a300ee8c284a5d40a68995e",
+     "transaction_index": 11,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x28a5ed6bb579f050e4af9428e8b879873515ff4f348781c4d0f00f1074d7d054",
+     "transaction_index": 14,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x3342ed64391737c49978674f6a1194026966dec94602263ff62e470ef4a5cb8d",
+     "transaction_index": 18,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+     "transaction_index": 20,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x60e655a33b3d94a4ad3d9f2027de12e2a7098f862b08fed65307df4de6ad16d4",
+     "transaction_index": 81,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    },
+    {
+     "transaction_hash": "0x59cd1b0b5348caacb588902949e0d5e3ec9bf27f507de56ae14d17d660ec2dd7",
+     "transaction_index": 103,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+    "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
+    "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29073,
+    29173,
+    29438
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 21403314969714613991,
+   "net_at_n_validation_wei": 217196990183999164,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 21656093950871246575,
+     "transaction_gas": 540521,
+     "gas_price_wei": 65829063020,
+     "net_wei": 217196990183999164
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 21007829104729437011,
+     "transaction_gas": 517218,
+     "gas_price_wei": 66730838546,
+     "net_wei": -430000255836262008
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -648264846141809564,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x1dbe120139cac4b5872db5b8515f4d26a966f15e7c0666999266f0831ee85a38",
+     "transaction_index": 4,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x3342ed64391737c49978674f6a1194026966dec94602263ff62e470ef4a5cb8d",
+     "transaction_index": 18,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x60e655a33b3d94a4ad3d9f2027de12e2a7098f862b08fed65307df4de6ad16d4",
+     "transaction_index": 81,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    },
+    {
+     "transaction_hash": "0x59cd1b0b5348caacb588902949e0d5e3ec9bf27f507de56ae14d17d660ec2dd7",
+     "transaction_index": 103,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
+    "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29175,
+    29438
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 20497614768830728438,
+   "net_at_n_validation_wei": 216848764806582164,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 20746299324291601862,
+     "transaction_gas": 483613,
+     "gas_price_wei": 65829063020,
+     "net_wei": 216848764806582164
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 20125114316450944464,
+     "transaction_gas": 456430,
+     "gas_price_wei": 66730838546,
+     "net_wei": -402958409017334754
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -621185007840657398,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x1dbe120139cac4b5872db5b8515f4d26a966f15e7c0666999266f0831ee85a38",
+     "transaction_index": 4,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x3342ed64391737c49978674f6a1194026966dec94602263ff62e470ef4a5cb8d",
+     "transaction_index": 18,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x60e655a33b3d94a4ad3d9f2027de12e2a7098f862b08fed65307df4de6ad16d4",
+     "transaction_index": 81,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    },
+    {
+     "transaction_hash": "0x59cd1b0b5348caacb588902949e0d5e3ec9bf27f507de56ae14d17d660ec2dd7",
+     "transaction_index": 103,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
+    "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
+    "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29171,
+    29173,
+    29438
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 21174934842213607600,
+   "net_at_n_validation_wei": 212364138127915578,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 21423581195057500338,
+     "transaction_gas": 551158,
+     "gas_price_wei": 65829063020,
+     "net_wei": 212364138127915578
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 20782268277430512058,
+     "transaction_gas": 522987,
+     "gas_price_wei": 66730838546,
+     "net_wei": -427565925841752444
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -641312917626988280,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x1dbe120139cac4b5872db5b8515f4d26a966f15e7c0666999266f0831ee85a38",
+     "transaction_index": 4,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x3342ed64391737c49978674f6a1194026966dec94602263ff62e470ef4a5cb8d",
+     "transaction_index": 18,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x60e655a33b3d94a4ad3d9f2027de12e2a7098f862b08fed65307df4de6ad16d4",
+     "transaction_index": 81,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    },
+    {
+     "transaction_hash": "0x59cd1b0b5348caacb588902949e0d5e3ec9bf27f507de56ae14d17d660ec2dd7",
+     "transaction_index": 103,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+    "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
+    "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29073,
+    29066,
+    29438
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 21193373848558161886,
+   "net_at_n_validation_wei": 203864351600820978,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 21440899984497628064,
+     "transaction_gas": 663260,
+     "gas_price_wei": 65829063020,
+     "net_wei": 203864351600820978
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 20805109742887586177,
+     "transaction_gas": 611343,
+     "gas_price_wei": 66730838546,
+     "net_wei": -429059536699802987
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -635790241610041887,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x1dbe120139cac4b5872db5b8515f4d26a966f15e7c0666999266f0831ee85a38",
+     "transaction_index": 4,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x3342ed64391737c49978674f6a1194026966dec94602263ff62e470ef4a5cb8d",
+     "transaction_index": 18,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7e16d55e377e531003dcfade79ab8942415072dc4fde8fb80d4b718329c601dc",
+     "transaction_index": 27,
+     "loop_pools_swapped": [
+      "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x60e655a33b3d94a4ad3d9f2027de12e2a7098f862b08fed65307df4de6ad16d4",
+     "transaction_index": 81,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    },
+    {
+     "transaction_hash": "0x59cd1b0b5348caacb588902949e0d5e3ec9bf27f507de56ae14d17d660ec2dd7",
+     "transaction_index": 103,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> DAI -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
+    "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
+    "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29171,
+    29066,
+    29438
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 20967049333007890608,
+   "net_at_n_validation_wei": 199301847561636056,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 21210515964778707684,
+     "transaction_gas": 670901,
+     "gas_price_wei": 65829063020,
+     "net_wei": 199301847561636056
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 20581551373207938435,
+     "transaction_gas": 620010,
+     "gas_price_wei": 66730838546,
+     "net_wei": -426871747006857633
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -628964591570769249,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x1dbe120139cac4b5872db5b8515f4d26a966f15e7c0666999266f0831ee85a38",
+     "transaction_index": 4,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x3342ed64391737c49978674f6a1194026966dec94602263ff62e470ef4a5cb8d",
+     "transaction_index": 18,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7e16d55e377e531003dcfade79ab8942415072dc4fde8fb80d4b718329c601dc",
+     "transaction_index": 27,
+     "loop_pools_swapped": [
+      "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x60e655a33b3d94a4ad3d9f2027de12e2a7098f862b08fed65307df4de6ad16d4",
+     "transaction_index": 81,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    },
+    {
+     "transaction_hash": "0x59cd1b0b5348caacb588902949e0d5e3ec9bf27f507de56ae14d17d660ec2dd7",
+     "transaction_index": 103,
+     "loop_pools_swapped": [
+      "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> WBTC -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x99ac8cA7087fA4A2A1FB6357269965A2014ABc35",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29639,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 19197350456461925348,
+   "net_at_n_validation_wei": 173947087528720511,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 19401946502467749539,
+     "transaction_gas": 465584,
+     "gas_price_wei": 65829063020,
+     "net_wei": 173947087528720511
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 18993247703018927158,
+     "transaction_gas": 439372,
+     "gas_price_wei": 66730838546,
+     "net_wei": -233422415436631302
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -408698799448822381,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x640f1dfba611d1119c554fe0696485b82ffbaa8da470a14ce2a761e84b9099ff",
+     "transaction_index": 45,
+     "loop_pools_swapped": [
+      "0x99ac8cA7087fA4A2A1FB6357269965A2014ABc35"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xa3bbb2e3628b57db8f47ce7adebd9aec1afddede4bacf44c23a95703401627e5",
+     "transaction_index": 96,
+     "loop_pools_swapped": [
+      "0x99ac8cA7087fA4A2A1FB6357269965A2014ABc35"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> PAXG -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C",
+    "0x5aE13BAAEF0620FdaE1D355495Dc51a17adb4082",
+    "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    17811,
+    29164,
+    29059,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v2",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 19101166870184297794,
+   "net_at_n_validation_wei": 169851893539143367,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 19310143543209684941,
+     "transaction_gas": 594339,
+     "gas_price_wei": 65829063020,
+     "net_wei": 169851893539143367
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 18476091513525320814,
+     "transaction_gas": 540356,
+     "gas_price_wei": 66730838546,
+     "net_wei": -661133765652339356
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -834052029684364127,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x7d74507e37d1a48dc3ddfcebf39ad7bb42e32b2f6e204130367eda544ad59ba1",
+     "transaction_index": 0,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x652c73907a99e21e711b8ba0ac68e8a6b885ea75217d317c8b7586ab9fce0bf1",
+     "transaction_index": 3,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4ead29eadcf33cd453563ef39c83f336e1152d5a2e918242cefa6b2a11460d43",
+     "transaction_index": 5,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+     "transaction_index": 10,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x0b06ee6873133768e182a94f7539eb67554328ec5a300ee8c284a5d40a68995e",
+     "transaction_index": 11,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x28a5ed6bb579f050e4af9428e8b879873515ff4f348781c4d0f00f1074d7d054",
+     "transaction_index": 14,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+     "transaction_index": 20,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf7aa113febf82cf5612d1a09131583fb3fc00c7eda5eb7dda52e813a10444a0c",
+     "transaction_index": 38,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C",
+      "0x5aE13BAAEF0620FdaE1D355495Dc51a17adb4082"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xfa117209b15f826828d0ca98a8de1980f9eed397295a8c6328e36adde1a654ac",
+     "transaction_index": 54,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+     "transaction_index": 56,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> XAUt -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0xC5C7c21F4e60770CA5991a8832127A40f5236f73",
+    "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    29709,
+    29169,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 15021573148174048335,
+   "net_at_n_validation_wei": 168191084649394248,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 15228040212371106483,
+     "transaction_gas": 581445,
+     "gas_price_wei": 65829063020,
+     "net_wei": 168191084649394248
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 14362955475389020276,
+     "transaction_gas": 490577,
+     "gas_price_wei": 66730838546,
+     "net_wei": -691354287366409101
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -865084736982086207,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xfa117209b15f826828d0ca98a8de1980f9eed397295a8c6328e36adde1a654ac",
+     "transaction_index": 54,
+     "loop_pools_swapped": [
+      "0xC5C7c21F4e60770CA5991a8832127A40f5236f73"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x37b41983ae3ed26f8add16a3c65dcb4e536a502261a0a817888e29c7b1b7eb1d",
+     "transaction_index": 55,
+     "loop_pools_swapped": [
+      "0xC5C7c21F4e60770CA5991a8832127A40f5236f73"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+     "transaction_index": 56,
+     "loop_pools_swapped": [
+      "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA",
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0x11b815efB8f581194ae79006d24E0d814B7697F6",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    29138,
+    29644,
+    29150
+   ],
+   "dirs": [
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 26382639972243129764,
+   "net_at_n_validation_wei": 164641855122942741,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 26574034034457707285,
+     "transaction_gas": 406389,
+     "gas_price_wei": 65829063020,
+     "net_wei": 164641855122942741
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 25601627057034717071,
+     "transaction_gas": 359745,
+     "gas_price_wei": 66730838546,
+     "net_wei": -805019000721143463
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -972406977422990214,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xda25ef4d986f92c29c017e659f8d95e8bcbd507f90a785d376395408388091f2",
+     "transaction_index": 21,
+     "loop_pools_swapped": [
+      "0x11b815efB8f581194ae79006d24E0d814B7697F6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xbff2338e0fa828a034f053189b32996f3c9769d6153777e9c326a53bf3b86eaf",
+     "transaction_index": 28,
+     "loop_pools_swapped": [
+      "0x11b815efB8f581194ae79006d24E0d814B7697F6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+     "transaction_index": 56,
+     "loop_pools_swapped": [
+      "0x11b815efB8f581194ae79006d24E0d814B7697F6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcb5ae792501da5c5a3fa36f317cc8539c04e355c18c08d0750492d67599097f4",
+     "transaction_index": 61,
+     "loop_pools_swapped": [
+      "0x11b815efB8f581194ae79006d24E0d814B7697F6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xda2e765291cedbb911d6282ce56baee3ea33460e8a1cd688194fbd3df7ba5a1e",
+     "transaction_index": 75,
+     "loop_pools_swapped": [
+      "0x11b815efB8f581194ae79006d24E0d814B7697F6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xd232246ebb54d19b02626bf3debe6a97b0cf4f0a4a4d3599b11d1c61390fef2a",
+     "transaction_index": 76,
+     "loop_pools_swapped": [
+      "0x11b815efB8f581194ae79006d24E0d814B7697F6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": false
+  },
+  {
+   "path": "WETH -> PAXG -> XAUt -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C",
+    "0xc756BBA710d45647715079cE50aa16aab36deD42",
+    "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    17811,
+    29119,
+    29169,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v2",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 15865540718473898754,
+   "net_at_n_validation_wei": 161830864654576069,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 16069659185776577523,
+     "transaction_gas": 642385,
+     "gas_price_wei": 65829063020,
+     "net_wei": 161830864654576069
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 15340608628347902013,
+     "transaction_gas": 587536,
+     "gas_price_wei": 66730838546,
+     "net_wei": -564138860081959397
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -729050557428675510,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf7aa113febf82cf5612d1a09131583fb3fc00c7eda5eb7dda52e813a10444a0c",
+     "transaction_index": 38,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xfa117209b15f826828d0ca98a8de1980f9eed397295a8c6328e36adde1a654ac",
+     "transaction_index": 54,
+     "loop_pools_swapped": [
+      "0xc756BBA710d45647715079cE50aa16aab36deD42",
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0x37b41983ae3ed26f8add16a3c65dcb4e536a502261a0a817888e29c7b1b7eb1d",
+     "transaction_index": 55,
+     "loop_pools_swapped": [
+      "0xc756BBA710d45647715079cE50aa16aab36deD42"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+     "transaction_index": 56,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C",
+      "0xc756BBA710d45647715079cE50aa16aab36deD42",
+      "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA"
+     ],
+     "swap_logs": 3,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA",
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0xf5f536705ec13f56832130a1555a8f8046cdede395d546e78dd9f009f3c3ebfd",
+     "transaction_index": 59,
+     "loop_pools_swapped": [
+      "0xc756BBA710d45647715079cE50aa16aab36deD42"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> PAXG -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C",
+    "0x5aE13BAAEF0620FdaE1D355495Dc51a17adb4082",
+    "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    17811,
+    29164,
+    29175,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v2",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 17922942607064901627,
+   "net_at_n_validation_wei": 157058735796298412,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 18121699907053399779,
+     "transaction_gas": 633437,
+     "gas_price_wei": 65829063020,
+     "net_wei": 157058735796298412
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 17340507640909524826,
+     "transaction_gas": 578507,
+     "gas_price_wei": 66730838546,
+     "net_wei": -621039223370107623
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -781192266143874953,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xf7aa113febf82cf5612d1a09131583fb3fc00c7eda5eb7dda52e813a10444a0c",
+     "transaction_index": 38,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C",
+      "0x5aE13BAAEF0620FdaE1D355495Dc51a17adb4082"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xfa117209b15f826828d0ca98a8de1980f9eed397295a8c6328e36adde1a654ac",
+     "transaction_index": 54,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+     "transaction_index": 56,
+     "loop_pools_swapped": [
+      "0x9C4Fe5FFD9A9fC5678cFBd93Aa2D4FD684b67C4C"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> USDT -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+    "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29059,
+    1975
+   ],
+   "dirs": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v2"
+   ],
+   "flags": [
+    "v3_approx"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 16180514848717560361,
+   "net_at_n_validation_wei": 156748853359854160,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 16365476853564652161,
+     "transaction_gas": 428582,
+     "gas_price_wei": 65829063020,
+     "net_wei": 156748853359854160
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 15928395222448520317,
+     "transaction_gas": 402928,
+     "gas_price_wei": 66730838546,
+     "net_wei": -279007349582702732
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -437081631116131844,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x7d74507e37d1a48dc3ddfcebf39ad7bb42e32b2f6e204130367eda544ad59ba1",
+     "transaction_index": 0,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x652c73907a99e21e711b8ba0ac68e8a6b885ea75217d317c8b7586ab9fce0bf1",
+     "transaction_index": 3,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4ead29eadcf33cd453563ef39c83f336e1152d5a2e918242cefa6b2a11460d43",
+     "transaction_index": 5,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+     "transaction_index": 10,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x0b06ee6873133768e182a94f7539eb67554328ec5a300ee8c284a5d40a68995e",
+     "transaction_index": 11,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x28a5ed6bb579f050e4af9428e8b879873515ff4f348781c4d0f00f1074d7d054",
+     "transaction_index": 14,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+     "transaction_index": 20,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> cirBTC -> USDC -> WBTC -> WETH",
+   "pools": [
+    "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+    "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+    "0x99ac8cA7087fA4A2A1FB6357269965A2014ABc35",
+    "0xCBCdF9626bC03E24f779434178A73a0B4bad62eD"
+   ],
+   "pool_indices": [
+    29127,
+    29047,
+    29639,
+    29714
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 17954065038402498021,
+   "net_at_n_validation_wei": 156268558534799338,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 18141415710649072639,
+     "transaction_gas": 472164,
+     "gas_price_wei": 65829063020,
+     "net_wei": 156268558534799338
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 17697503220558717587,
+     "transaction_gas": 444613,
+     "gas_price_wei": 66730838546,
+     "net_wei": -286231216162233132
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -443912490090355052,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x640f1dfba611d1119c554fe0696485b82ffbaa8da470a14ce2a761e84b9099ff",
+     "transaction_index": 45,
+     "loop_pools_swapped": [
+      "0x99ac8cA7087fA4A2A1FB6357269965A2014ABc35"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xa3bbb2e3628b57db8f47ce7adebd9aec1afddede4bacf44c23a95703401627e5",
+     "transaction_index": 96,
+     "loop_pools_swapped": [
+      "0x99ac8cA7087fA4A2A1FB6357269965A2014ABc35"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x09c5F9b273dE8D41E5dCE0867cA67E78c92a3A32",
+      "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x84d60c138597c3E2d79061D3956D74eE9E4be6aC",
+     "to": "0xA3FEAe84e3f3f755FEF5ab85276F0445B93Aa865"
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> XAUt -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0xC5C7c21F4e60770CA5991a8832127A40f5236f73",
+    "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0xCBCdF9626bC03E24f779434178A73a0B4bad62eD"
+   ],
+   "pool_indices": [
+    29709,
+    29169,
+    29644,
+    29714
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 14381930249276186738,
+   "net_at_n_validation_wei": 156179301944616606,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 14576774317214663364,
+     "transaction_gas": 587351,
+     "gas_price_wei": 65829063020,
+     "net_wei": 156179301944616606
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 13708334875105039041,
+     "transaction_gas": 496444,
+     "gas_price_wei": 66730838546,
+     "net_wei": -706723498582278121
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -868439442109624323,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xfa117209b15f826828d0ca98a8de1980f9eed397295a8c6328e36adde1a654ac",
+     "transaction_index": 54,
+     "loop_pools_swapped": [
+      "0xC5C7c21F4e60770CA5991a8832127A40f5236f73"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x37b41983ae3ed26f8add16a3c65dcb4e536a502261a0a817888e29c7b1b7eb1d",
+     "transaction_index": 55,
+     "loop_pools_swapped": [
+      "0xC5C7c21F4e60770CA5991a8832127A40f5236f73"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5db21917bbb0e26f5f8be01b617e06067d665cb7ece90fd665699db4b262978f",
+     "transaction_index": 56,
+     "loop_pools_swapped": [
+      "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x6546055f46e866a4B9a4A13e81273e3152BAE5dA",
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  },
+  {
+   "path": "WETH -> USDC -> USDT -> WBTC -> WETH",
+   "pools": [
+    "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+    "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+    "0x9Db9e0e53058C89e5B94e29621a205198648425B",
+    "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+   ],
+   "pool_indices": [
+    29181,
+    29059,
+    29644,
+    29150
+   ],
+   "dirs": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "models": [
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual",
+    "v3_virtual"
+   ],
+   "flags": [
+    "v3_approx",
+    "exceeds_range"
+   ],
+   "in_sets": [
+    "depth_1",
+    "depth_0.1"
+   ],
+   "amount_in_wei": 29558619639560804274,
+   "net_at_n_validation_wei": 154827563022084359,
+   "infura_matches_validation_at_n": true,
+   "trace": [
+    {
+     "block": 26564177,
+     "ok": true,
+     "final_balance_wei": 29742539830352073473,
+     "transaction_gas": 441942,
+     "gas_price_wei": 65829063020,
+     "net_wei": 154827563022084359
+    },
+    {
+     "block": 26564178,
+     "ok": true,
+     "final_balance_wei": 28773813797521135650,
+     "transaction_gas": 550097,
+     "gas_price_wei": 66730838546,
+     "net_wei": -821514276131307586
+    }
+   ],
+   "vanished_at_block": 26564178,
+   "lifetime_blocks": 1,
+   "censored": false,
+   "closed_by": "output fell (state of the loop's pools changed)",
+   "gross_change_wei": -968726032830937823,
+   "closing_block_swaps": [
+    {
+     "transaction_hash": "0x7d74507e37d1a48dc3ddfcebf39ad7bb42e32b2f6e204130367eda544ad59ba1",
+     "transaction_index": 0,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x652c73907a99e21e711b8ba0ac68e8a6b885ea75217d317c8b7586ab9fce0bf1",
+     "transaction_index": 3,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4ead29eadcf33cd453563ef39c83f336e1152d5a2e918242cefa6b2a11460d43",
+     "transaction_index": 5,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x4fd94153812956d352e884eed9b433a2d445f2412ff7628bb3f91601c905188d",
+     "transaction_index": 6,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x148f331d6655621de8747725b82a2606ba60724d90956aecbcd461a594459932",
+     "transaction_index": 7,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7feba53fedba08c0dc1b670abb488e91abf9ee1666a5a93228e29c5bab2f024e",
+     "transaction_index": 10,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0x0b06ee6873133768e182a94f7539eb67554328ec5a300ee8c284a5d40a68995e",
+     "transaction_index": 11,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7b41a93775de808df24c36a7e265c120581f8c4964ac465f69531ef74c264c83",
+     "transaction_index": 13,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x28a5ed6bb579f050e4af9428e8b879873515ff4f348781c4d0f00f1074d7d054",
+     "transaction_index": 14,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xcbc5e6da4c1b12625d0f115e7d85eb193dfbceef00d2eff756cb89fc7ab4ce23",
+     "transaction_index": 17,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x03356ef40395415467daef3079cbb7ed34dd09c296fffe63941d8c7282367d2e",
+     "transaction_index": 20,
+     "loop_pools_swapped": [
+      "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0x8bf788ec7cee4f2aab3ebeb9dac6a566b27d9f7c76fed15346fda266339c862e",
+     "transaction_index": 22,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1d3b0a65c597abe015a55c206704b84b23ab8d76e1cc3de417c46a6ecf1e7eb4",
+     "transaction_index": 23,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7f5ca3a9ecdb6d131fa176228851133c41b55868c85dd555217593ae06512d95",
+     "transaction_index": 30,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x5d3fe059bd0028c36d5bd14594f6d66c269de06ee98246cd7a686fce3ed37e94",
+     "transaction_index": 33,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xfdaf7dbb168c451c9862d4ad047e0ccc56f72e892d6306af8e69a4f1655bcc73",
+     "transaction_index": 35,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xab89118f432fd422f66594af6e15484011d4eb2a1617ab5ba8a2ca62ac7536d3",
+     "transaction_index": 39,
+     "loop_pools_swapped": [
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x389e23da2dd312b6bb2241fd9e94a4c7b4c1258f4583f308179a6e60825370af",
+     "transaction_index": 43,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2e75ef0493dcaf2fe9ae788a491c522991c6d6d4c80262d639031c2947100753",
+     "transaction_index": 50,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x37b41983ae3ed26f8add16a3c65dcb4e536a502261a0a817888e29c7b1b7eb1d",
+     "transaction_index": 55,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x1c36dadfe7adee3a983dbbfa2a38bd9fe9170bd336194e079ae45b5665dc815c",
+     "transaction_index": 57,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xc8e57340de9915ebca97d33fa625ef83ece13f5e6d450433c213c23127b237a1",
+     "transaction_index": 62,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x7cebc9a04e39ac0358f813fe661239138d01a1d9aeb13951215c5ead31da8c74",
+     "transaction_index": 71,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xdfbb4af80c62efdc91377c05817eaaf9fe9b252cfedd4f2c93f39356274e78d3",
+     "transaction_index": 72,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x2ccbc1866b8a4c9587bdbff4e0da5198f7ac285395fa5c8f9a3ed17d26797cb5",
+     "transaction_index": 78,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xd5457dfaa1a1dbc277cb47e70a41a4a66df53b1660eafeacbea8a3c75536e603",
+     "transaction_index": 82,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0x743d161b1441aed40209f7837abb2f0a1c605ac0017154945c590947718f7526",
+     "transaction_index": 83,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+      "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0"
+     ],
+     "swap_logs": 2,
+     "touches_several_loop_pools": true,
+     "from": "0x832bc12fD9889cd08f30e091f94aF4688061865A",
+     "to": "0xaD213Ae0b710c7bC6c915984d91baD008b2d3221"
+    },
+    {
+     "transaction_hash": "0xc08fea34551da8b7768a1612bc3d79cbf0c35fb43ee3252ce0bb760ba87f8db4",
+     "transaction_index": 98,
+     "loop_pools_swapped": [
+      "0x9Db9e0e53058C89e5B94e29621a205198648425B"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    },
+    {
+     "transaction_hash": "0xe60504aaf17077b391d47228f8156b4a15dee3c190aa6e28cde54bce51c39fda",
+     "transaction_index": 102,
+     "loop_pools_swapped": [
+      "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+     ],
+     "swap_logs": 1,
+     "touches_several_loop_pools": false
+    }
+   ],
+   "closing_tx_touches_several_loop_pools": true
+  }
+ ]
+}

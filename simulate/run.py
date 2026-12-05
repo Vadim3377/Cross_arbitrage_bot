@@ -41,15 +41,26 @@ CALLDATA_FLOOR_PER_TOKEN = 10
 NONZERO_TOKENS = 4
 
 
-class CountingRpc:
-    """Sends raw JSON-RPC requests through a web3 provider and counts them."""
+class RequestBudgetExceeded(RuntimeError):
+    pass
 
-    def __init__(self, w3) -> None:
+
+class CountingRpc:
+    """Sends raw JSON-RPC requests through a web3 provider and counts them,
+    in total and per method. With max_requests set, a request that would go
+    past it raises RequestBudgetExceeded instead of being sent."""
+
+    def __init__(self, w3, max_requests: int | None = None) -> None:
         self.w3 = w3
         self.requests = 0
+        self.by_method: dict[str, int] = {}
+        self.max_requests = max_requests
 
     def request(self, method: str, params: list) -> dict:
+        if self.max_requests is not None and self.requests >= self.max_requests:
+            raise RequestBudgetExceeded(f"request budget of {self.max_requests} reached before {method}")
         self.requests += 1
+        self.by_method[method] = self.by_method.get(method, 0) + 1
         return self.w3.provider.make_request(method, params)
 
 
