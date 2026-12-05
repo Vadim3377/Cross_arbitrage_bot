@@ -95,7 +95,8 @@ def fetch_v2_pools(client: MulticallClient, refs: list[PairRef]) -> tuple[list[P
     """getReserves for every pair; drop pairs that fail or are empty.
 
     A V2 pair's reserves are the tokens it holds (as of its last sync), so
-    they double as the balances used for valuation. Returns the pools and
+    they double as the balances used for valuation. blockTimestampLast is
+    kept as the pool's last_update_ts (staleness filter). Returns the pools and
     counts of drops by reason.
     """
     calls: list[Call] = []
@@ -109,7 +110,7 @@ def fetch_v2_pools(client: MulticallClient, refs: list[PairRef]) -> tuple[list[P
         if not result.success or len(result.data) == 0:
             dropped["getReserves failed"] += 1
             continue
-        reserve0, reserve1 = abi.decode_reserves(result.data)
+        reserve0, reserve1, timestamp = abi.decode_reserves_and_timestamp(result.data)
         if reserve0 == 0 or reserve1 == 0:
             dropped["empty reserves"] += 1
             continue
@@ -124,6 +125,7 @@ def fetch_v2_pools(client: MulticallClient, refs: list[PairRef]) -> tuple[list[P
             balance0=reserve0,
             balance1=reserve1,
             fee_bps=ref.fee_bps,
+            last_update_ts=timestamp,
         ))
     logger.info("V2 pools with state: %d, dropped %s", len(pools), dropped)
     return pools, dropped

@@ -1,7 +1,8 @@
 """Gas: price from the pinned block, gas per hop from real swap receipts.
 
-ESTIMATE, to be replaced by simulated execution of the actual cycle
-(Phase 5). How it is measured (python -m sizing.run --measure-gas, needs
+A receipt ESTIMATE. The funnel now charges the gas measured by simulated
+execution (validate/run.py, data/gas_simulated_<block>.json, same format
+plus overhead_gas); this estimate is kept for comparison. How it is measured (python -m sizing.run --measure-gas, needs
 RPC_URL and LOGS_RPC_URL; the result is committed as data/gas_<block>.json
 so everything after it reproduces without RPC):
 
@@ -162,8 +163,10 @@ def measure(w3: Web3, logs_w3: Web3, snapshot: dict) -> dict:
 
 
 def cycle_gas(gas: dict, models: list[str]) -> int:
-    """Gas units for a cycle whose hops have these models."""
-    total = gas["intrinsic_gas"]
+    """Gas units for a cycle whose hops have these models: intrinsic gas,
+    a fixed overhead if the gas file has one (simulated gas: calldata and the
+    executor's own work, simulate/gas.py), and the gas of each hop."""
+    total = gas["intrinsic_gas"] + gas.get("overhead_gas", 0)
     for model in models:
         total += gas["per_hop"][model]["gas_per_hop"]
     return int(total)

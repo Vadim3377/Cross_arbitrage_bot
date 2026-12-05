@@ -168,6 +168,7 @@ def fetch_v3_pools(client: MulticallClient, refs: list[PairRef]) -> tuple[list[P
             continue
 
         sqrt_price_x96, tick = abi.decode_slot0(pool_results[0].data)
+        observation_index = abi.decode_slot0_observation_index(pool_results[0].data)
         fee_pips = abi.decode_uint(pool_results[1].data)
         tick_spacing = abi.decode_int(pool_results[2].data)
         balance0 = abi.decode_uint(pool_results[3].data)
@@ -196,6 +197,7 @@ def fetch_v3_pools(client: MulticallClient, refs: list[PairRef]) -> tuple[list[P
             liquidity=liquidity,
             tick=tick,
             tick_spacing=tick_spacing,
+            observation_index=observation_index,
         ))
     logger.info("V3 pools with state: %d, dropped %s", len(pools), dropped)
     return pools, dropped

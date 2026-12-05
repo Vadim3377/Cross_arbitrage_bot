@@ -1,9 +1,15 @@
-"""Findings: python -m sizing.run [--measure-gas]
+"""Findings: python -m sizing.run [--measure-gas] [--gas-file F] [--max-stale-days 30|off]
 
-  --measure-gas   sample gas over RPC (sizing/gas.py) and write
-                  data/gas_<block>.json first; needs RPC_URL and LOGS_RPC_URL.
-                  Without it the committed gas file is used, so the rest
-                  reproduces from the repository alone.
+  --measure-gas     sample gas over RPC (sizing/gas.py) and write
+                    data/gas_<block>.json first; needs RPC_URL and LOGS_RPC_URL.
+                    Without it the committed gas file is used, so the rest
+                    reproduces from the repository alone.
+  --gas-file        gas to charge: data/gas_<block>.json (the receipt
+                    estimate, default) or data/gas_simulated_<block>.json
+                    (measured by simulated execution, python -m validate).
+  --max-stale-days  staleness filter (fetcher/staleness.py), default 30.
+                    With the filter on, each depth section also reports
+                    the funnel without it and which survivors it removed.
 
 Writes data/findings_<block>.json and sizing/fee_sensitivity_depth_<D>.svg.
 
@@ -24,6 +30,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from bench import charts
+from fetcher.staleness import DEFAULT_MAX_STALE_DAYS, parse_max_stale_days
 from sizing import funnel, gas, sensitivity
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,14 +46,27 @@ ASSUMPTIONS = [
     "its neighbours.",
     "Gas price = baseFeePerGas of the snapshot block + a priority fee equal to the median paid by the "
     "sampled swaps (a real searcher bids through a block builder).",
-    "Gas per hop = median gasUsed of 20 sampled single-swap transactions per pool type minus 21,000; "
-    "cycle gas = 21,000 + sum over hops. An ESTIMATE, to be replaced by simulated execution (Phase 5).",
+    "Gas = 21,000 + overhead + sum of a per-hop-type cost, from the --gas-file: either medians measured "
+    "by simulated execution (overhead = calldata and executor work; make findings uses this), or the "
+    "receipt estimate (median gasUsed of 20 sampled single-swap transactions minus 21,000, no overhead).",
     "The input x* is assumed to be held in WETH (no flash-loan fee).",
-    "Tokens are assumed to transfer like plain ERC-20s (no transfer tax, pause or blocklist); not "
-    "verified until simulation (Phase 5).",
+    "The funnel assumes tokens transfer like plain ERC-20s (no transfer tax, pause or blocklist); "
+    "simulated execution (python -m validate) checks this for the loops it executes.",
     "No competition: the cycle is assumed to execute against the snapshot state in the same block.",
     "Fee sensitivity: depth filters use the stored depths (computed at real fees); gas is unchanged.",
+    "Staleness: pools whose state last changed more than --max-stale-days before the snapshot block are "
+    "excluded. A recent timestamp does not prove a pool is tradable (sync, donations and one-token flash "
+    "swaps refresh it), so this is a first filter; simulated execution is the check.",
 ]
+
+
+def gas_summary(gas_info: dict) -> dict:
+    """The gas fields the findings depend on (samples stay in the gas file)."""
+    summary = {}
+    for key in ("base_fee_per_gas", "priority_fee_per_gas", "intrinsic_gas", "overhead_gas", "per_hop", "status"):
+        if key in gas_info:
+            summary[key] = gas_info[key]
+    return summary
 
 
 def gas_path(block: int) -> Path:
@@ -111,23 +131,57 @@ def token_pools(snapshot: dict, records: list[dict], token: str) -> list[dict]:
     return rows
 
 
-def depth_section(snapshot: dict, gas_info: dict, label: str, min_depth_wei: int) -> dict:
-    cycles = funnel.solver_cycles(SNAPSHOT_PATH, label)
+def stale_flag(max_stale_days: int | None) -> str:
+    """The solver's --max-stale-days value."""
+    if max_stale_days is None:
+        return "off"
+    return str(max_stale_days)
+
+
+def cycle_key(record: dict) -> tuple:
+    return tuple(record["pools"]), tuple(record["dirs"])
+
+
+def without_filter(snapshot: dict, gas_info: dict, label: str, after_gas: list[dict]) -> dict:
+    """The same funnel with the staleness filter off, and the after-gas
+    survivors the filter removed (with the tokens they pass through)."""
+    cycles = funnel.solver_cycles(SNAPSHOT_PATH, label, "off")
+    result = funnel.run_funnel(snapshot, cycles, gas_info, 100, exact=True)
+    _, unfiltered_after_gas, _ = funnel.stages(result["records"])
+    kept = set()
+    for record in after_gas:
+        kept.add(cycle_key(record))
+    removed = []
+    for record in unfiltered_after_gas:
+        if cycle_key(record) not in kept:
+            removed.append(record)
+    counts = {}
+    for stage, stage_counts in result["counts"].items():
+        counts[stage] = stage_counts["cycles"]
+    return {"counts": counts, "after_gas_removed_by_filter": len(removed),
+            "removed_intermediate_tokens": funnel.intermediate_tokens(snapshot, removed)}
+
+
+def depth_section(snapshot: dict, gas_info: dict, label: str, min_depth_wei: int,
+                  max_stale_days: int | None) -> dict:
+    cycles = funnel.solver_cycles(SNAPSHOT_PATH, label, stale_flag(max_stale_days))
     result = funnel.run_funnel(snapshot, cycles, gas_info, 100, exact=True)
     _, after_gas, _ = funnel.stages(result["records"])
-    section = {"min_depth_weth": label, "max_hops": funnel.MAX_HOPS,
+    section = {"min_depth_weth": label, "max_hops": funnel.MAX_HOPS, "max_stale_days": stale_flag(max_stale_days),
                "counts": result["counts"], "intermediate_tokens": result["intermediate_tokens"],
                "top": result["top"]}
+    if max_stale_days is not None:
+        section["without_stale_filter"] = without_filter(snapshot, gas_info, label, after_gas)
     leaders = result["intermediate_tokens"]["profitable_after_gas"]
     if leaders:
         token = leaders[0]["token"]
         section["leading_token_after_gas"] = {"token": token, "symbol": leaders[0]["symbol"],
                                               "pools": token_pools(snapshot, after_gas, token)}
-    section["fee_sensitivity"] = sensitivity.run_all(snapshot, gas_info, min_depth_wei, cycles)
+    section["fee_sensitivity"] = sensitivity.run_all(snapshot, gas_info, min_depth_wei, max_stale_days, cycles)
     return section
 
 
-def draw_sensitivity(label: str, levels: list[dict]) -> None:
+def draw_sensitivity(label: str, levels: list[dict], note: str) -> None:
     categories = []
     stages = {"negative cycles": [], "profitable after gas": [], "after gas, model valid": []}
     keys = {"negative cycles": "negative_cycles", "profitable after gas": "profitable_after_gas",
@@ -142,12 +196,23 @@ def draw_sensitivity(label: str, levels: list[dict]) -> None:
     charts.render_categories(CHART_DIR / f"fee_sensitivity_depth_{label}.svg",
                              f"Loops vs pool fees, depth ≥ {label} WETH, k ≤ {funnel.MAX_HOPS}",
                              "every pool's fee, as % of its real fee", categories, "cycles", series,
-                             "snapshot 26558577; gas from the pinned block (estimate)")
+                             note)
+
+
+def chart_note(snapshot: dict, gas_info: dict, max_stale_days: int | None) -> str:
+    kind = "receipt estimate"
+    if "overhead_gas" in gas_info:
+        kind = "simulated execution"
+    return (f"snapshot {snapshot['block']}; stale filter {stale_flag(max_stale_days)} days; "
+            f"gas: {kind}, base fee of the pinned block")
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Trade sizing, gas and the findings funnel.")
     parser.add_argument("--measure-gas", action="store_true", help="sample gas over RPC first")
+    parser.add_argument("--gas-file", type=Path, help="gas file to charge (default data/gas_<block>.json)")
+    parser.add_argument("--max-stale-days", default=str(DEFAULT_MAX_STALE_DAYS),
+                        help="staleness filter in whole days, or off")
     return parser.parse_args(argv)
 
 
@@ -155,24 +220,26 @@ def main(argv: list[str] | None = None) -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    max_stale_days = parse_max_stale_days(args.max_stale_days)
     path = gas_path(snapshot["block"])
     if args.measure_gas:
         path.write_text(json.dumps(measure_gas(snapshot), indent=1) + "\n", encoding="utf-8")
+    if args.gas_file is not None:
+        path = args.gas_file
     gas_info = json.loads(path.read_text(encoding="utf-8"))
     findings = {
         "block": snapshot["block"],
         "snapshot": SNAPSHOT_PATH.name,
         "start": funnel.START,
         "assumptions": ASSUMPTIONS,
-        "gas": {key: gas_info[key] for key in ("base_fee_per_gas", "priority_fee_per_gas",
-                                                "intrinsic_gas", "per_hop", "status")},
+        "gas": gas_summary(gas_info),
         "gas_file": path.name,
         "depth_filters": [],
     }
     for label, min_depth_wei in DEPTH_FILTERS:
-        section = depth_section(snapshot, gas_info, label, min_depth_wei)
+        section = depth_section(snapshot, gas_info, label, min_depth_wei, max_stale_days)
         findings["depth_filters"].append(section)
-        draw_sensitivity(label, section["fee_sensitivity"])
+        draw_sensitivity(label, section["fee_sensitivity"], chart_note(snapshot, gas_info, max_stale_days))
         print(f"depth >= {label}: {json.dumps(section['counts'])}", flush=True)
     out = ROOT / "data" / f"findings_{snapshot['block']}.json"
     out.write_text(json.dumps(findings, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -58,6 +58,10 @@ class Pool:
     depth_wei: list[int] | None = None
     depth_truncated: list[bool] | None = None
     depth_in_range_only: bool = False
+    # Unix time of the pool's last state change (fetcher/staleness.py):
+    # V2 blockTimestampLast, V3 the latest oracle observation's blockTimestamp.
+    last_update_ts: int | None = None
+    observation_index: int | None = None
 
 
 def sorted_pair(token_a: str, token_b: str) -> tuple[str, str]:

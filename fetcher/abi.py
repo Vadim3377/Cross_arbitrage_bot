@@ -28,6 +28,9 @@ V3_POOL_FEE = "fee()"
 V3_POOL_TICK_SPACING = "tickSpacing()"
 V3_POOL_TICK_BITMAP = "tickBitmap(int16)"
 V3_POOL_TICKS = "ticks(int24)"
+V3_POOL_OBSERVATIONS = "observations(uint256)"
+# blockTimestamp, tickCumulative, secondsPerLiquidityCumulativeX128, initialized.
+V3_OBSERVATION_TYPES = ["uint32", "int56", "uint160", "bool"]
 V3_SLOT0_TYPES = ["uint160", "int24", "uint16", "uint16", "uint16", "uint8", "bool"]
 # liquidityGross, liquidityNet, then oracle/fee-growth fields we do not use.
 V3_TICKS_TYPES = ["uint128", "int128", "uint256", "uint256", "int56", "uint160", "uint32", "bool"]
@@ -90,6 +93,16 @@ def decode_reserves(data: bytes) -> tuple[int, int]:
     return reserve0, reserve1
 
 
+def decode_reserves_and_timestamp(data: bytes) -> tuple[int, int, int]:
+    """Decode getReserves() in full: (reserve0, reserve1, blockTimestampLast).
+
+    blockTimestampLast is the time of the last block in which the pair's
+    reserves changed (swap, mint, burn, sync), mod 2**32.
+    """
+    reserve0, reserve1, timestamp = decode(["uint112", "uint112", "uint32"], data)
+    return reserve0, reserve1, timestamp
+
+
 def decode_int(data: bytes) -> int:
     """Decode a single signed int return value (feeAmountTickSpacing)."""
     return decode(["int256"], data)[0]
@@ -133,3 +146,13 @@ def decode_slot0(data: bytes) -> tuple[int, int]:
     sqrt_price_x96 = values[0]
     tick = values[1]
     return sqrt_price_x96, tick
+
+
+def decode_slot0_observation_index(data: bytes) -> int:
+    """slot0()'s observationIndex: the slot of the pool's latest oracle observation."""
+    return decode(V3_SLOT0_TYPES, data)[2]
+
+
+def decode_observation_timestamp(data: bytes) -> int:
+    """observations(i): keep blockTimestamp."""
+    return decode(V3_OBSERVATION_TYPES, data)[0]

@@ -33,9 +33,12 @@ TIMEOUT_S = 3600.0
 
 def run_filtered(solver: Path, command: str, snapshot: Path, start: str, k: int,
                  min_weth: str, min_depth: str) -> dict:
-    """One invocation with exactly TABLE_RUNS timed runs (no extra budget)."""
+    """One invocation with exactly TABLE_RUNS timed runs (no extra budget).
+
+    The staleness filter is off: the published table was measured on every
+    pool that passes the value and depth filters (README, Path finding)."""
     result = solvers.run_solver(solver, command, snapshot, start, k, TABLE_RUNS, 0.0, TIMEOUT_S,
-                                ["--min-weth", min_weth, "--min-depth", min_depth])
+                                ["--min-weth", min_weth, "--min-depth", min_depth, "--max-stale-days", "off"])
     if result["status"] != "ok":
         raise RuntimeError(f"{command} k={k} {min_weth}/{min_depth}: {result}")
     return result

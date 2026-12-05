@@ -12,7 +12,8 @@ Two differences from the main funnel, both forced by the scaled fees:
   - gross profit is the exact rational model for every cycle (no on-chain
     integer check): getAmountOut hard-codes the real 0.3% fee.
 ASSUMPTIONS: depth filters use the depths stored in the snapshot, which
-were computed with the real fees; gas is the same at every level.
+were computed with the real fees; gas is the same at every level; the
+staleness filter is the same as in the main funnel.
 """
 
 from oracle.brute import find_cycles
@@ -33,9 +34,11 @@ def scaled_snapshot(snapshot: dict, fee_percent: int) -> dict:
     return scaled
 
 
-def negative_oracle_cycles(snapshot: dict, fee_percent: int, min_depth_wei: int) -> list[dict]:
+def negative_oracle_cycles(snapshot: dict, fee_percent: int, min_depth_wei: int,
+                           max_stale_days: int | None) -> list[dict]:
     """Negative cycles (sum_w < 0) at this fee level, as solver-style records."""
-    found = find_cycles(scaled_snapshot(snapshot, fee_percent), funnel.START, funnel.MAX_HOPS, 0, min_depth_wei)
+    found = find_cycles(scaled_snapshot(snapshot, fee_percent), funnel.START, funnel.MAX_HOPS, 0, min_depth_wei,
+                        max_stale_days)
     records = []
     for cycle in found:
         if cycle.sum_w >= 0.0:
@@ -55,8 +58,8 @@ def cycle_keys(cycles: list[dict]) -> set:
 
 
 def run_level(snapshot: dict, gas_info: dict, fee_percent: int, min_depth_wei: int,
-              solver_cycles: list[dict]) -> dict:
-    cycles = negative_oracle_cycles(snapshot, fee_percent, min_depth_wei)
+              max_stale_days: int | None, solver_cycles: list[dict]) -> dict:
+    cycles = negative_oracle_cycles(snapshot, fee_percent, min_depth_wei, max_stale_days)
     if fee_percent == 100 and cycle_keys(cycles) != cycle_keys(solver_cycles):
         raise RuntimeError("oracle and solver disagree on the negative cycles at real fees")
     result = funnel.run_funnel(snapshot, cycles, gas_info, fee_percent, exact=False)
@@ -67,8 +70,9 @@ def run_level(snapshot: dict, gas_info: dict, fee_percent: int, min_depth_wei: i
             "intermediate_tokens_after_gas": result["intermediate_tokens"]["profitable_after_gas"]}
 
 
-def run_all(snapshot: dict, gas_info: dict, min_depth_wei: int, solver_cycles: list[dict]) -> list[dict]:
+def run_all(snapshot: dict, gas_info: dict, min_depth_wei: int, max_stale_days: int | None,
+            solver_cycles: list[dict]) -> list[dict]:
     levels = []
     for fee_percent in FEE_PERCENTS:
-        levels.append(run_level(snapshot, gas_info, fee_percent, min_depth_wei, solver_cycles))
+        levels.append(run_level(snapshot, gas_info, fee_percent, min_depth_wei, max_stale_days, solver_cycles))
     return levels

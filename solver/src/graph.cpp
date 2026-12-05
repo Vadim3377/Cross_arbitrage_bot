@@ -10,6 +10,13 @@ double edge_weight(double reserve_in, double reserve_out, int fee_bps) {
     return -std::log(gamma * reserve_out / reserve_in);
 }
 
+bool is_stale(const Pool& pool, const Snapshot& snapshot, const StaleFilter& filter) {
+    if (!filter.enabled || !snapshot.has_block_timestamp || !pool.has_last_update) {
+        return false;
+    }
+    return snapshot.block_timestamp - pool.last_update_ts > filter.max_age_seconds;
+}
+
 namespace {
 
 int lookup_token(const Graph& graph, const std::string& address) {
@@ -31,12 +38,19 @@ struct EdgeSpec {
 
 // The kept edges, in snapshot pool order (direction 0 before 1), which is
 // also the order the oracle adds them in.
-std::vector<EdgeSpec> kept_edges(const Graph& graph, const Snapshot& snapshot,
-                                 const WethAmount& min_weth, const WethAmount& min_depth) {
+std::vector<EdgeSpec> kept_edges(Graph& graph, const Snapshot& snapshot, const WethAmount& min_weth,
+                                 const WethAmount& min_depth, const StaleFilter& stale) {
     std::vector<EdgeSpec> edges;
     for (int p = 0; p < static_cast<int>(snapshot.pools.size()); ++p) {
         const Pool& pool = snapshot.pools[p];
         if (!weth_at_least(pool.value_weth, min_weth)) {
+            continue;
+        }
+        if (!pool.has_last_update) {
+            graph.unknown_age += 1;
+        }
+        if (is_stale(pool, snapshot, stale)) {
+            graph.stale_excluded += 1;
             continue;
         }
         int token0 = lookup_token(graph, pool.token0);
@@ -67,7 +81,8 @@ int count_distinct_pools(const std::vector<EdgeSpec>& edges, int num_snapshot_po
 
 }  // namespace
 
-Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth) {
+Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth,
+                  const StaleFilter& stale) {
     Graph graph;
     graph.num_tokens = static_cast<int>(snapshot.tokens.size());
     for (int i = 0; i < graph.num_tokens; ++i) {
@@ -75,7 +90,7 @@ Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const We
     }
 
     // Pass 1: which edges are kept, and how many leave each token.
-    std::vector<EdgeSpec> edges = kept_edges(graph, snapshot, min_weth, min_depth);
+    std::vector<EdgeSpec> edges = kept_edges(graph, snapshot, min_weth, min_depth, stale);
     graph.num_pools = count_distinct_pools(edges, static_cast<int>(snapshot.pools.size()));
     std::vector<int> out_degree(graph.num_tokens, 0);
     for (const EdgeSpec& edge : edges) {

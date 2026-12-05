@@ -2,7 +2,8 @@
 
 For one depth filter:
   1. negative cycles: the C++ solver (plain DFS, negative cycles only)
-     on the snapshot with --min-weth 0 --min-depth D, k = MAX_HOPS, start WETH;
+     on the snapshot with --min-weth 0 --min-depth D, k = MAX_HOPS, start WETH,
+     and the staleness filter (--max-stale-days);
   2. each cycle is sized (sizing/compose.py): x* = floor of the optimum
      input, gross profit at x*:
        V2-style only: exact on-chain integer profit (sizing/exact_v2.py);
@@ -46,13 +47,14 @@ def weth(wei: int) -> str:
     return f"{sign}{wei // WEI_PER_WETH}.{wei % WEI_PER_WETH:018d}"
 
 
-def solver_cycles(snapshot_path: Path, min_depth: str) -> list[dict]:
-    """Negative cycles from the C++ solver, as its JSON records."""
+def solver_cycles(snapshot_path: Path, min_depth: str, max_stale_days: str) -> list[dict]:
+    """Negative cycles from the C++ solver, as its JSON records.
+    max_stale_days: whole days, or "off" (fetcher/staleness.py)."""
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "cycles.json"
         subprocess.run([str(find_solver()), "dfs", "--snapshot", str(snapshot_path), "--start", START,
                         "--k", str(MAX_HOPS), "--min-weth", "0", "--min-depth", min_depth,
-                        "--runs", "1", "--out", str(out)],
+                        "--max-stale-days", max_stale_days, "--runs", "1", "--out", str(out)],
                        check=True, capture_output=True, text=True)
         return json.loads(out.read_text(encoding="utf-8"))
 

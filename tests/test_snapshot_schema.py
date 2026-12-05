@@ -25,7 +25,7 @@ from fetcher.config import (
 
 BASE_POOL_KEYS = {
     "address", "dex", "model", "token0", "token1", "reserve0", "reserve1", "fee_bps",
-    "value_weth", "depth_1pct_weth",
+    "value_weth", "depth_1pct_weth", "last_update_ts",
 }
 V3_EXTRA_KEYS = {"sqrt_price_x96", "liquidity", "tick", "tick_spacing"}
 # A V3 pool has either tick data (and per-direction truncation flags) or the
@@ -79,9 +79,10 @@ if len(SNAPSHOTS) == 0:
 @pytest.mark.parametrize("path", SNAPSHOTS, ids=lambda path: path.name)
 def test_top_level(path: Path):
     snapshot = load(path)
-    assert set(snapshot.keys()) == {"chain_id", "block", "fetched_at_utc", "tokens", "pools"}
+    assert set(snapshot.keys()) == {"chain_id", "block", "block_timestamp", "fetched_at_utc", "tokens", "pools"}
     assert snapshot["chain_id"] == CHAIN_ID
     assert isinstance(snapshot["block"], int)
+    assert isinstance(snapshot["block_timestamp"], int)
     assert path.name == f"snapshot_{snapshot['block']}.json"
 
 
@@ -125,6 +126,9 @@ def test_pools(path: Path):
             check_v3_pool(pool)
         else:
             pytest.fail(f"unknown model {pool['model']!r}")
+        # Staleness filter input: a Unix time no later than the snapshot block.
+        assert isinstance(pool["last_update_ts"], int)
+        assert 0 < pool["last_update_ts"] <= snapshot["block_timestamp"]
         pool_addresses.add(pool["address"])
     assert len(pool_addresses) == len(snapshot["pools"]), "duplicate pool address"
 

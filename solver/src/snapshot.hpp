@@ -34,11 +34,19 @@ struct Pool {
     // Input, valued in WETH, that moves the price 1%:
     // depth[0] for token0 -> token1, depth[1] for token1 -> token0.
     WethAmount depth[2];
+    // Unix time of the pool's last state change (fetcher/staleness.py);
+    // has_last_update is false in snapshots written before it existed.
+    bool has_last_update = false;
+    std::int64_t last_update_ts = 0;
 };
 
 struct Snapshot {
     std::uint64_t chain_id;
     std::uint64_t block;
+    // Unix time of the snapshot block; absent in older snapshots, which
+    // switches the staleness filter off.
+    bool has_block_timestamp = false;
+    std::int64_t block_timestamp = 0;
     std::vector<Token> tokens;
     std::vector<Pool> pools;
 };

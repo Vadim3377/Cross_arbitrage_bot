@@ -1,7 +1,7 @@
 """Brute-force cycle enumeration: the reference answer for the C++ solver.
 
 Usage:
-    python -m oracle.brute --snapshot F [--start 0xC02a...] --k 3 --min-weth 1 --out cycles.json
+    python -m oracle.brute --snapshot F [--start 0xC02a...] --k 3 --min-weth 1 [--max-stale-days 30|off] --out cycles.json
 
 It lists every simple cycle through the start token S with 2..k hops:
   - no token repeats, except returning to S at the end;
@@ -28,6 +28,11 @@ TIMING_RUNS = 5
 # Mainnet WETH. The default start is the address, not the symbol "WETH",
 # because spam tokens reuse that symbol.
 WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+# Staleness filter, as in the C++ solver: pools whose state last changed
+# more than this many days before the snapshot block are left out. None
+# turns it off; snapshots without block_timestamp are never filtered.
+DEFAULT_MAX_STALE_DAYS = 30
+SECONDS_PER_DAY = 86400
 
 
 @dataclass
@@ -85,10 +90,20 @@ def load_snapshot(path: Path) -> dict:
         return json.load(file)
 
 
-def build_adjacency(snapshot: dict, min_wei: int, min_depth_wei: int) -> list[list[Edge]]:
+def is_stale(snapshot: dict, pool: dict, max_stale_days: int | None) -> bool:
+    """Older than max_stale_days at the snapshot block. Never true when the
+    filter is off, the snapshot has no block_timestamp, or the pool has no
+    last_update_ts."""
+    if max_stale_days is None or "block_timestamp" not in snapshot or "last_update_ts" not in pool:
+        return False
+    return snapshot["block_timestamp"] - pool["last_update_ts"] > max_stale_days * SECONDS_PER_DAY
+
+
+def build_adjacency(snapshot: dict, min_wei: int, min_depth_wei: int,
+                    max_stale_days: int | None = DEFAULT_MAX_STALE_DAYS) -> list[list[Edge]]:
     """Adjacency lists over token indices (position in snapshot["tokens"]).
 
-    Pools worth less than min_wei are skipped. A kept pool adds up to two
+    Pools worth less than min_wei, and stale pools (is_stale), are skipped. A kept pool adds up to two
     edges: direction 0 swaps token0 -> token1, direction 1 the reverse.
     Each direction is added only if its depth_1pct_weth reaches
     min_depth_wei, because depth can differ a lot between the two sides.
@@ -103,6 +118,8 @@ def build_adjacency(snapshot: dict, min_wei: int, min_depth_wei: int) -> list[li
 
     for pool_index, pool in enumerate(snapshot["pools"]):
         if weth_to_wei(pool["value_weth"]) < min_wei:
+            continue
+        if is_stale(snapshot, pool, max_stale_days):
             continue
         token0 = token_index[pool["token0"]]
         token1 = token_index[pool["token1"]]
@@ -198,9 +215,9 @@ def find_start(snapshot: dict, start: str) -> int:
 
 
 def find_cycles(snapshot: dict, start_token: str, max_hops: int, min_wei: int,
-                min_depth_wei: int) -> list[Cycle]:
+                min_depth_wei: int, max_stale_days: int | None = DEFAULT_MAX_STALE_DAYS) -> list[Cycle]:
     """Load-free entry point used by the tests. start_token: address or symbol."""
-    adjacency = build_adjacency(snapshot, min_wei, min_depth_wei)
+    adjacency = build_adjacency(snapshot, min_wei, min_depth_wei, max_stale_days)
     start = find_start(snapshot, start_token)
     return canonical_order(enumerate_cycles(adjacency, start, max_hops))
 
@@ -253,8 +270,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--k", type=int, default=3, help="maximum hops per cycle (>= 2)")
     parser.add_argument("--min-weth", default="1", help="minimum pool value in WETH")
     parser.add_argument("--min-depth", default="1", help="minimum 1%% depth in WETH, per edge direction")
+    parser.add_argument("--max-stale-days", default=str(DEFAULT_MAX_STALE_DAYS),
+                        help="drop pools older than this many days at the snapshot block, or off")
     parser.add_argument("--out", type=Path, help="write cycles as JSON here")
     args = parser.parse_args(argv)
+    if args.max_stale_days == "off":
+        args.max_stale_days = None
+    else:
+        args.max_stale_days = int(args.max_stale_days)
     if args.k < 2:
         parser.error("--k must be at least 2")
     return args
@@ -265,7 +288,7 @@ def main(argv: list[str] | None = None) -> None:
     snapshot = load_snapshot(args.snapshot)
     min_wei = weth_to_wei(args.min_weth)
     min_depth_wei = weth_to_wei(args.min_depth)
-    adjacency = build_adjacency(snapshot, min_wei, min_depth_wei)
+    adjacency = build_adjacency(snapshot, min_wei, min_depth_wei, args.max_stale_days)
     start = find_start(snapshot, args.start)
 
     # Timed: enumeration + canonical sort, the same span the C++ solver times.

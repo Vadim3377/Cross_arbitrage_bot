@@ -13,6 +13,7 @@
 // next to each other in memory, which is why CSR beats a vector of vectors.
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -28,15 +29,30 @@ struct Graph {
     std::vector<double> weights;
     std::vector<int> pool_ids;                    // index into snapshot.pools
     std::vector<int> dirs;                        // 0: token0->token1, 1: token1->token0
+    int stale_excluded = 0;                       // pools >= min_weth dropped as stale
+    int unknown_age = 0;                          // pools >= min_weth with no last_update_ts
 };
+
+// Staleness filter: drop pools whose state is older than max_age_seconds at
+// the snapshot block. Off when disabled or when the snapshot has no block
+// timestamp. A pool without last_update_ts is kept and counted.
+struct StaleFilter {
+    bool enabled = false;
+    std::int64_t max_age_seconds = 0;
+};
+
+// True if the filter is on and this pool's last update is too old.
+bool is_stale(const Pool& pool, const Snapshot& snapshot, const StaleFilter& filter);
 
 // w = -ln(gamma * R_out / R_in), gamma = 1 - fee_bps / 10000. A cycle whose
 // weights sum below zero multiplies money by more than one (at marginal size).
 double edge_weight(double reserve_in, double reserve_out, int fee_bps);
 
 // Build the graph from pools worth at least min_weth, keeping each swap
-// direction only if its 1% depth is at least min_depth.
-Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth);
+// direction only if its 1% depth is at least min_depth,
+// and, if the filter is on, not stale.
+Graph build_graph(const Snapshot& snapshot, const WethAmount& min_weth, const WethAmount& min_depth,
+                  const StaleFilter& stale);
 
 int num_edges(const Graph& graph);
 

@@ -5,9 +5,12 @@
 //
 //   solver {dfs, pruned, auto, bf, dp} --snapshot F [--start 0xC02a...] [--k 3]
 //          [--min-weth 1] [--min-depth 1] [--out F | --count-only]
-//          [--runs 5] [--budget-ms 0]
+//          [--runs 5] [--budget-ms 0] [--max-stale-days 30|off]
 //       Build the graph from pools worth at least --min-weth, keeping only
-//       swap directions whose 1% depth is at least --min-depth, and look for
+//       swap directions whose 1% depth is at least --min-depth, and dropping
+//       pools whose state last changed more than --max-stale-days before the
+//       snapshot block (default 30; "off" keeps them; snapshots without
+//       timestamps are not filtered). Look for
 //       cycles through --start (address, or a unique symbol; default
 //       mainnet WETH):
 //         dfs     every simple cycle with 2..k hops (dfs.hpp)
@@ -30,6 +33,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cmath>
 #include <exception>
 #include <iomanip>
@@ -62,6 +66,9 @@ const char* const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
 // pools), at k = 4 the pruned DFS was faster under every filter. The pool
 // count did not move the crossover in that range, so the rule uses k only.
 const int PRUNED_FROM_K = 4;
+// Staleness filter default, in days (fetcher/staleness.py DEFAULT_MAX_STALE_DAYS).
+const char* const DEFAULT_MAX_STALE_DAYS = "30";
+const std::int64_t SECONDS_PER_DAY = 86400;
 
 struct SolverOptions {
     std::string command;
@@ -75,6 +82,7 @@ struct SolverOptions {
     bool all = false;
     int runs = DEFAULT_RUNS;
     double budget_ms = 0.0;
+    std::string max_stale_days = DEFAULT_MAX_STALE_DAYS;
 };
 
 void print_usage() {
@@ -82,7 +90,7 @@ void print_usage() {
               << "  solver <snapshot.json>\n"
               << "  solver {dfs,pruned,auto,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
                  " [--min-depth 1] [--out F | --count-only] [--all]"
-                 " [--runs 5] [--budget-ms 0]\n";
+                 " [--runs 5] [--budget-ms 0] [--max-stale-days 30|off]\n";
 }
 
 bool is_solver_command(const std::string& command) {
@@ -142,6 +150,8 @@ SolverOptions parse_solver_options(int argc, char** argv) {
             options.runs = std::stoi(value);
         } else if (flag == "--budget-ms") {
             options.budget_ms = std::stod(value);
+        } else if (flag == "--max-stale-days") {
+            options.max_stale_days = value;
         } else {
             throw std::runtime_error("unknown option: " + flag);
         }
@@ -165,6 +175,39 @@ SolverOptions parse_solver_options(int argc, char** argv) {
         throw std::runtime_error("--all only applies to dfs (other solvers report negative cycles only)");
     }
     return options;
+}
+
+// "off", or a whole number of days >= 0.
+StaleFilter parse_stale_filter(const std::string& text) {
+    StaleFilter filter;
+    if (text == "off") {
+        return filter;
+    }
+    if (text.empty()) {
+        throw std::runtime_error("--max-stale-days is empty");
+    }
+    for (char c : text) {
+        if (c < '0' || c > '9') {
+            throw std::runtime_error("--max-stale-days must be a whole number of days or off: " + text);
+        }
+    }
+    filter.enabled = true;
+    filter.max_age_seconds = std::stoll(text) * SECONDS_PER_DAY;
+    return filter;
+}
+
+// One line saying what the staleness filter did.
+void print_stale_line(const SolverOptions& options, const Snapshot& snapshot, const StaleFilter& filter,
+                      const Graph& graph) {
+    std::cout << "stale filter: ";
+    if (!filter.enabled) {
+        std::cout << "off";
+    } else if (!snapshot.has_block_timestamp) {
+        std::cout << "off (snapshot has no block_timestamp)";
+    } else {
+        std::cout << "max " << options.max_stale_days << " days, excluded " << graph.stale_excluded << " pools";
+    }
+    std::cout << "; pools of unknown age: " << graph.unknown_age << "\n";
 }
 
 double median(std::vector<double> values) {
@@ -233,7 +276,8 @@ void print_run_times(const std::vector<double>& enumeration_ms) {
 
 int run_solver(const SolverOptions& options) {
     Snapshot snapshot = load_snapshot(options.snapshot);
-    Graph graph = build_graph(snapshot, parse_weth(options.min_weth), parse_weth(options.min_depth));
+    StaleFilter stale = parse_stale_filter(options.max_stale_days);
+    Graph graph = build_graph(snapshot, parse_weth(options.min_weth), parse_weth(options.min_depth), stale);
     int start = find_start_token(snapshot, options.start);
 
     // "auto" resolves to the plain or the pruned DFS before anything runs.
@@ -281,6 +325,7 @@ int run_solver(const SolverOptions& options) {
     }
     std::cout << "k: " << options.k << "\n";
     std::cout << "pools: " << graph.num_pools << "\n";
+    print_stale_line(options, snapshot, stale, graph);
     std::cout << "edges: " << num_edges(graph) << "\n";
     std::cout << "cycles: " << store.num_found << "\n";
     std::cout << "negative cycles: " << store.num_negative << "\n";

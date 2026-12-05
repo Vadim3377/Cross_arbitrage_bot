@@ -81,6 +81,7 @@ from fetcher.models import PairRef, Pool, Token
 from fetcher.pool_index import CreatedPool, decode_v2_log, decode_v3_log, update_pool_index
 from fetcher.multicall import MulticallClient
 from fetcher.redact import install_log_redaction, mask_url, redact, register_url
+from fetcher.staleness import fetch_v3_last_update
 from fetcher.tokens import cached_metadata, fetch_metadata, verify_whitelist
 from fetcher.v2 import fetch_v2_pools, find_v2_pairs, v2_refs_from_index, verify_v2_factories
 from fetcher.v3 import fetch_tick_data, fetch_v3_pools, find_v3_pools, v3_refs_from_index, verify_v3_factory
@@ -426,6 +427,8 @@ def pool_to_json(pool: Pool) -> dict:
         "value_weth": format_weth(pool.value_weth_wei),
         "depth_1pct_weth": [format_weth(pool.depth_wei[0]), format_weth(pool.depth_wei[1])],
     }
+    if pool.last_update_ts is not None:
+        entry["last_update_ts"] = pool.last_update_ts
     if pool.model == MODEL_V3_VIRTUAL:
         entry["sqrt_price_x96"] = str(pool.sqrt_price_x96)
         entry["liquidity"] = str(pool.liquidity)
@@ -460,7 +463,7 @@ def meta_path_for(snapshot_path: Path) -> Path:
     return snapshot_path.with_name(snapshot_path.stem + ".meta.json")
 
 
-def write_snapshot(path: Path, block: int, tokens: list[Token], pools: list[Pool]) -> Path:
+def write_snapshot(path: Path, block: int, block_timestamp: int, tokens: list[Token], pools: list[Pool]) -> Path:
     """Write the snapshot the solver reads, in a stable order for diffs.
 
     One pool per line (no indentation inside pools): readable in a diff,
@@ -472,6 +475,7 @@ def write_snapshot(path: Path, block: int, tokens: list[Token], pools: list[Pool
     header = {
         "chain_id": CHAIN_ID,
         "block": block,
+        "block_timestamp": block_timestamp,
         "fetched_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     with open(path, "w", encoding="utf-8", newline="\n") as file:
@@ -689,6 +693,12 @@ def run(args: argparse.Namespace) -> None:
     meta["tick_data"]["words_each_side"] = TICK_WORDS_EACH_SIDE
     timer.stop()
 
+    timer.start("last_update")
+    block_timestamp = direct.call(lambda: w3.eth.get_block(block)["timestamp"])
+    meta["last_update"] = fetch_v3_last_update(client, snapshot_pools)
+    meta["last_update"]["block_timestamp"] = block_timestamp
+    timer.stop()
+
     timer.start("depth")
     for pool in snapshot_pools:
         compute_depth(pool, prices)
@@ -702,7 +712,7 @@ def run(args: argparse.Namespace) -> None:
     snapshot_path = args.out
     if snapshot_path is None:
         snapshot_path = default_snapshot_path(block)
-    write_snapshot(snapshot_path, block, snapshot_tokens, snapshot_pools)
+    write_snapshot(snapshot_path, block, block_timestamp, snapshot_tokens, snapshot_pools)
     timer.stop()
 
     at_min = pools_at_least(snapshot_pools, args.min_weth)

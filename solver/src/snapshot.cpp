@@ -94,6 +94,10 @@ Snapshot load_snapshot(const std::string& path) {
     Snapshot snapshot;
     snapshot.chain_id = root.at("chain_id").get<std::uint64_t>();
     snapshot.block = root.at("block").get<std::uint64_t>();
+    if (root.contains("block_timestamp")) {
+        snapshot.has_block_timestamp = true;
+        snapshot.block_timestamp = root.at("block_timestamp").get<std::int64_t>();
+    }
 
     for (const json& item : root.at("tokens")) {
         Token token;
@@ -117,6 +121,10 @@ Snapshot load_snapshot(const std::string& path) {
         const json& depth = item.at("depth_1pct_weth");
         pool.depth[0] = parse_weth(depth.at(0).get<std::string>());
         pool.depth[1] = parse_weth(depth.at(1).get<std::string>());
+        if (item.contains("last_update_ts")) {
+            pool.has_last_update = true;
+            pool.last_update_ts = item.at("last_update_ts").get<std::int64_t>();
+        }
         snapshot.pools.push_back(pool);
     }
     return snapshot;

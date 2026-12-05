@@ -208,7 +208,7 @@ def find_record(records: list[dict], key: tuple) -> dict | None:
 
 def test_injected_loop_is_absent_before_injection(injected):
     snapshot, deepest, second, _ = injected
-    cycles = funnel.solver_cycles(SNAPSHOT, "1")
+    cycles = funnel.solver_cycles(SNAPSHOT, "1", "30")
     assert find_record(cycles, loop_key(deepest, second, snapshot)) is None
 
 
@@ -216,7 +216,7 @@ def test_bot_finds_the_injected_loop_with_hand_calculated_size_and_profit(inject
     snapshot, deepest, second, moved = injected
     path = tmp_path / "injected.json"
     path.write_text(json.dumps(moved), encoding="utf-8")
-    cycles = funnel.solver_cycles(path, "1")
+    cycles = funnel.solver_cycles(path, "1", "30")
     through = []
     for cycle in cycles:
         if deepest in cycle["pools"]:
