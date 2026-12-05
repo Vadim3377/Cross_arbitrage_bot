@@ -5,6 +5,10 @@
   python -m bench.run --refresh-only   state refresh only (solver results kept)
   python -m bench.run --charts-only    redraw charts from bench/results.json
   python -m bench.run --path-finding-only   README Path finding table and crossover only
+  python -m bench.run --quick          a few minutes: real pools up to 5,000, one random
+                                       seed, k = 4, no synthetic graphs, no Path finding;
+                                       writes bench/quick/ (not committed), never
+                                       bench/results.json. Combines with the flags above.
 
 What is measured (README, Optimisations & benchmarks):
 
@@ -15,14 +19,14 @@ What is measured (README, Optimisations & benchmarks):
   recorded at the start and end of the run (bench/machine.py); timings on
   battery or with energy saver on are not comparable with plugged-in ones.
 
-  Graphs. For each pool count N in REAL_COUNTS, from the committed snapshot:
+  Graphs. For each pool count N in plan.real_counts, from the committed snapshot:
     - the N deepest pools (bench/subsets.py, "prefix"), and
-    - RANDOM_SEEDS random N-subsets of the 2N deepest ("random"), the
+    - one random N-subset per seed in plan.random_seeds, drawn from the 2N deepest ("random"), the
       robustness check; skipped at N = all, where only one subset exists.
-  Then synthetic graphs of SYNTHETIC_COUNTS pools, one per seed in
-  SYNTHETIC_SEEDS (bench/synthetic.py).
+  Then synthetic graphs of plan.synthetic_counts pools, one per seed in
+  plan.synthetic_seeds (bench/synthetic.py).
 
-  Solvers. Each of SOLVERS at each k in KS, enumeration only (--count-only),
+  Solvers. Each of SOLVERS at each k in plan.ks, enumeration only (--count-only),
   at least MIN_RUNS timed runs after an untimed warm-up, more while the
   timed total stays under RUN_BUDGET_MS (solver --budget-ms). bf does not
   use k, so it is run once per graph and reported under every k.
@@ -34,6 +38,9 @@ What is measured (README, Optimisations & benchmarks):
 
   State refresh. bench/refresh.py, REFRESH_RUNS runs per real N; needs
   RPC_URL. Results go to bench/results.json, charts to bench/*.svg.
+
+  The pool counts, seeds and k values come from a Plan: FULL_PLAN for the
+  published numbers, QUICK_PLAN for --quick.
 """
 
 import argparse
@@ -41,6 +48,7 @@ import json
 import statistics
 import sys
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -49,15 +57,9 @@ from bench import charts, machine, pathfinding, refresh, solvers, subsets, synth
 ROOT = Path(__file__).resolve().parent.parent
 BENCH_DIR = ROOT / "bench"
 WORK_DIR = BENCH_DIR / "work"
-RESULTS_PATH = BENCH_DIR / "results.json"
 SNAPSHOT_PATH = ROOT / "data" / "snapshot_26558577.json"
 START = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"  # mainnet WETH
 
-REAL_COUNTS = [25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]  # then all pools
-SYNTHETIC_COUNTS = [50000, 100000]
-RANDOM_SEEDS = [1, 2, 3, 4, 5]
-SYNTHETIC_SEEDS = [1, 2, 3, 4, 5]
-KS = [3, 4, 5]
 SOLVERS = ["dfs", "pruned", "auto", "bf", "dp"]
 K_FREE_SOLVERS = ["bf"]
 MIN_RUNS = 5
@@ -67,13 +69,58 @@ SOLVER_TIMEOUT_S = 3600.0
 REFRESH_RUNS = 3
 
 
+@dataclass(frozen=True)
+class Plan:
+    """What one benchmark run measures, and where it writes."""
+    name: str
+    real_counts: list[int]
+    include_all_pools: bool        # also N = every pool of the snapshot
+    random_seeds: list[int]
+    synthetic_counts: list[int]
+    synthetic_seeds: list[int]
+    ks: list[int]
+    path_finding: bool             # rerun the README Path finding table
+    out_dir: Path                  # results.json and charts go here
+
+    @property
+    def results_path(self) -> Path:
+        return self.out_dir / "results.json"
+
+
+FULL_PLAN = Plan(
+    name="full",
+    real_counts=[25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000],
+    include_all_pools=True,
+    random_seeds=[1, 2, 3, 4, 5],
+    synthetic_counts=[50000, 100000],
+    synthetic_seeds=[1, 2, 3, 4, 5],
+    ks=[3, 4, 5],
+    path_finding=True,
+    out_dir=BENCH_DIR,
+)
+
+# The main trend in a few minutes: the same subsets and solvers as the full
+# run, cut to the sizes and the one k that run in seconds.
+QUICK_PLAN = Plan(
+    name="quick",
+    real_counts=[25, 50, 100, 200, 500, 1000, 2000, 5000],
+    include_all_pools=False,
+    random_seeds=[1],
+    synthetic_counts=[],
+    synthetic_seeds=[],
+    ks=[4],
+    path_finding=False,
+    out_dir=BENCH_DIR / "quick",
+)
+
+
 def log(message: str) -> None:
     print(time.strftime("%H:%M:%S"), message, flush=True)
 
 
 # --- Graphs -------------------------------------------------------------------
 
-def real_graphs(snapshot: dict, ranked: list[dict], n: int) -> list[dict]:
+def real_graphs(plan: Plan, snapshot: dict, ranked: list[dict], n: int) -> list[dict]:
     """The prefix subset of size n and, unless n is every pool, its random
     subsets. Each entry: {kind, seed, path} with the file written."""
     graphs = []
@@ -83,7 +130,7 @@ def real_graphs(snapshot: dict, ranked: list[dict], n: int) -> list[dict]:
     graphs.append({"kind": "prefix", "seed": None, "path": path})
     if n >= len(ranked):
         return graphs
-    for seed in RANDOM_SEEDS:
+    for seed in plan.random_seeds:
         pools = subsets.random_subset(ranked, n, seed)
         path = WORK_DIR / f"random_{n}_{seed}.json"
         subsets.write_subset(path, snapshot, subsets.tokens_used(snapshot, pools, START), pools)
@@ -91,10 +138,10 @@ def real_graphs(snapshot: dict, ranked: list[dict], n: int) -> list[dict]:
     return graphs
 
 
-def synthetic_graphs(snapshot: dict, n: int, descriptions: list[dict]) -> list[dict]:
+def synthetic_graphs(plan: Plan, snapshot: dict, n: int, descriptions: list[dict]) -> list[dict]:
     """One synthetic graph per seed; appends each one's distribution summary."""
     graphs = []
-    for seed in SYNTHETIC_SEEDS:
+    for seed in plan.synthetic_seeds:
         generated = synthetic.generate(snapshot, n, seed, START)
         description = synthetic.describe(generated, START)
         description["seed"] = seed
@@ -107,17 +154,18 @@ def synthetic_graphs(snapshot: dict, n: int, descriptions: list[dict]) -> list[d
 
 # --- Solver runs --------------------------------------------------------------
 
-def measure_graph(solver: Path, graph: dict, n: int, stopped: dict, records: list[dict]) -> None:
+def measure_graph(plan: Plan, solver: Path, graph: dict, n: int, stopped: dict,
+                  records: list[dict]) -> None:
     """Every (solver, k) not yet stopped, on one graph."""
     k_free_results: dict[str, dict] = {}
-    for k in KS:
+    for k in plan.ks:
         for name in SOLVERS:
             if (name, k) in stopped:
                 continue
             record = {"n": n, "kind": graph["kind"], "seed": graph["seed"], "k": k, "solver": name}
             if name in K_FREE_SOLVERS and name in k_free_results:
                 record.update(k_free_results[name])
-                record["measured_at_k"] = KS[0]
+                record["measured_at_k"] = plan.ks[0]
                 records.append(record)
                 continue
             result = solvers.run_solver(solver, name, graph["path"], START, k,
@@ -148,10 +196,10 @@ def primary_records(records: list[dict], n: int, k: int, name: str) -> list[dict
     return chosen
 
 
-def update_stopped(records: list[dict], n: int, stopped: dict) -> None:
+def update_stopped(plan: Plan, records: list[dict], n: int, stopped: dict) -> None:
     """Stop (solver, k) once its headline median at n is over the last budget
     or it did not finish."""
-    for k in KS:
+    for k in plan.ks:
         for name in SOLVERS:
             if (name, k) in stopped:
                 continue
@@ -173,11 +221,18 @@ def headline_median(chosen: list[dict]) -> float | None:
     return statistics.median(medians)
 
 
-def run_solver_benchmarks(results: dict) -> None:
+def real_counts(plan: Plan, ranked: list[dict]) -> list[int]:
+    counts = list(plan.real_counts)
+    if plan.include_all_pools:
+        counts.append(len(ranked))
+    return counts
+
+
+def run_solver_benchmarks(plan: Plan, results: dict) -> None:
     solver = solvers.find_solver()
     snapshot = subsets.load_snapshot(SNAPSHOT_PATH)
     ranked = subsets.pools_by_depth(snapshot)
-    counts = REAL_COUNTS + [len(ranked)]
+    counts = real_counts(plan, ranked)
     records: list[dict] = []
     descriptions: list[dict] = []
     stopped: dict = {}
@@ -187,16 +242,16 @@ def run_solver_benchmarks(results: dict) -> None:
         "real": synthetic.describe(snapshot, START),
         "graphs": descriptions,
     }
-    for n in counts + SYNTHETIC_COUNTS:
+    for n in counts + plan.synthetic_counts:
         log(f"N = {n}")
-        if n in SYNTHETIC_COUNTS:
-            graphs = synthetic_graphs(snapshot, n, descriptions)
+        if n in plan.synthetic_counts:
+            graphs = synthetic_graphs(plan, snapshot, n, descriptions)
         else:
-            graphs = real_graphs(snapshot, ranked, n)
+            graphs = real_graphs(plan, snapshot, ranked, n)
         for graph in graphs:
-            measure_graph(solver, graph, n, stopped, records)
-        update_stopped(records, n, stopped)
-        write_results(results)
+            measure_graph(plan, solver, graph, n, stopped, records)
+        update_stopped(plan, records, n, stopped)
+        write_results(plan, results)
     results["stopped_after"] = stopped_table(stopped)
 
 
@@ -256,14 +311,14 @@ def summary_point(records: list[dict], n: int, k: int, name: str) -> dict | None
     return point
 
 
-def summarise(records: list[dict]) -> dict:
+def summarise(plan: Plan, records: list[dict]) -> dict:
     counts = []
     for record in records:
         if record["n"] not in counts:
             counts.append(record["n"])
     counts.sort()
     summary = {}
-    for k in KS:
+    for k in plan.ks:
         summary[str(k)] = {}
         for name in SOLVERS:
             points = []
@@ -301,7 +356,7 @@ def degradation(summary: dict) -> dict:
 
 # --- State refresh ------------------------------------------------------------
 
-def run_refresh_benchmarks(results: dict) -> None:
+def run_refresh_benchmarks(plan: Plan, results: dict) -> None:
     url = refresh.rpc_url_from_env()
     if not url:
         log("RPC_URL not set: state refresh skipped")
@@ -311,7 +366,7 @@ def run_refresh_benchmarks(results: dict) -> None:
     ranked = subsets.pools_by_depth(snapshot)
     section = {"endpoint": refresh.endpoint_label(url), "runs": [], "summary": []}
     results["state_refresh"] = section
-    for n in REAL_COUNTS + [len(ranked)]:
+    for n in real_counts(plan, ranked):
         pools = subsets.prefix_subset(ranked, n)
         seconds = []
         for run in range(REFRESH_RUNS):
@@ -324,7 +379,7 @@ def run_refresh_benchmarks(results: dict) -> None:
                 f"{measured['rpc_requests']} requests, {measured['pools_failed']} failed")
         section["summary"].append({"n": n, "median_s": statistics.median(seconds),
                                    "min_s": min(seconds), "max_s": max(seconds)})
-        write_results(results)
+        write_results(plan, results)
 
 
 # --- Charts -------------------------------------------------------------------
@@ -346,19 +401,21 @@ def chart_series(by_solver: dict) -> list[dict]:
     return series
 
 
-def draw_charts(results: dict) -> None:
+def draw_charts(plan: Plan, results: dict) -> None:
     budget_lines = [(BUDGETS_MS[0], "100 ms"), (BUDGETS_MS[1], "12 s (one block)")]
-    note = ("median enumeration time; bars: range over 5 random subsets / seeds; "
+    note = (f"median enumeration time; bars: range over {len(plan.random_seeds)} random subsets / seeds; "
             "hollow: synthetic")
+    if "summary" not in results:
+        return
     for k, by_solver in results["summary"].items():
-        charts.render(BENCH_DIR / f"runtime_k{k}.svg", f"Solver runtime vs pools, k = {k}",
+        charts.render(plan.out_dir / f"runtime_k{k}.svg", f"Solver runtime vs pools, k = {k}",
                       "pools (N)", "enumeration time", " ms", chart_series(by_solver),
                       budget_lines, note)
     if "state_refresh" in results:
         points = []
         for row in results["state_refresh"]["summary"]:
             points.append({"x": row["n"], "y": row["median_s"], "low": row["min_s"], "high": row["max_s"]})
-        charts.render(BENCH_DIR / "state_refresh.svg", "State refresh vs pools",
+        charts.render(plan.out_dir / "state_refresh.svg", "State refresh vs pools",
                       "pools (N)", "time", " s", [{"label": "refresh", "points": points}],
                       [(BUDGETS_MS[1] / 1000, "12 s (one block)")],
                       f"median of {REFRESH_RUNS}; bars: min-max; {results['state_refresh']['endpoint']}")
@@ -366,15 +423,19 @@ def draw_charts(results: dict) -> None:
 
 # --- Results file -------------------------------------------------------------
 
-def settings() -> dict:
+def settings(plan: Plan) -> dict:
+    counts: list = list(plan.real_counts)
+    if plan.include_all_pools:
+        counts.append("all")
     return {
+        "plan": plan.name,
         "snapshot": str(SNAPSHOT_PATH.relative_to(ROOT)).replace("\\", "/"),
         "start": START,
-        "real_counts": REAL_COUNTS + ["all"],
-        "synthetic_counts": SYNTHETIC_COUNTS,
-        "random_seeds": RANDOM_SEEDS,
-        "synthetic_seeds": SYNTHETIC_SEEDS,
-        "ks": KS,
+        "real_counts": counts,
+        "synthetic_counts": plan.synthetic_counts,
+        "random_seeds": plan.random_seeds,
+        "synthetic_seeds": plan.synthetic_seeds,
+        "ks": plan.ks,
         "solvers": SOLVERS,
         "k_free_solvers": K_FREE_SOLVERS,
         "ordering": "depth = min of the two 1% depths, deepest first; tie-break value_weth, then address",
@@ -393,16 +454,17 @@ def settings() -> dict:
     }
 
 
-def write_results(results: dict) -> None:
+def write_results(plan: Plan, results: dict) -> None:
     if "solver_runs" in results:
-        results["summary"] = summarise(results["solver_runs"])
+        results["summary"] = summarise(plan, results["solver_runs"])
         results["degradation"] = degradation(results["summary"])
-    RESULTS_PATH.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
+    plan.out_dir.mkdir(parents=True, exist_ok=True)
+    plan.results_path.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
 
 
-def load_results() -> dict:
-    if RESULTS_PATH.is_file():
-        return json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+def load_results(plan: Plan) -> dict:
+    if plan.results_path.is_file():
+        return json.loads(plan.results_path.read_text(encoding="utf-8"))
     return {}
 
 
@@ -414,6 +476,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     group.add_argument("--charts-only", action="store_true", help="redraw charts from results.json")
     group.add_argument("--path-finding-only", action="store_true",
                        help="README Path finding table and crossover only")
+    parser.add_argument("--quick", action="store_true",
+                        help="a few minutes: real pools up to 5,000, one seed, k = 4; writes bench/quick/")
     return parser.parse_args(argv)
 
 
@@ -428,10 +492,16 @@ def record_power(results: dict, when: str) -> None:
         log(f"warning: {state}: timings are not comparable with plugged-in runs")
 
 
-def run_path_finding(results: dict) -> None:
+def run_path_finding(plan: Plan, results: dict) -> None:
     solver = solvers.find_solver()
     results["path_finding"] = pathfinding.run_all(solver, SNAPSHOT_PATH, START, log)
-    write_results(results)
+    write_results(plan, results)
+
+
+def choose_plan(args: argparse.Namespace) -> Plan:
+    if args.quick:
+        return QUICK_PLAN
+    return FULL_PLAN
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -439,24 +509,28 @@ def main(argv: list[str] | None = None) -> None:
     # defaults to a code page that cannot print them.
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
-    results = load_results()
+    plan = choose_plan(args)
+    started = time.perf_counter()
+    results = load_results(plan)
     measuring = not args.charts_only
     if measuring:
         results["generated_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         results["machine"] = machine.describe()
-        results["settings"] = settings()
+        results["settings"] = settings(plan)
         record_power(results, "start")
-    if measuring and not args.refresh_only:
-        run_path_finding(results)
+    if measuring and not args.refresh_only and plan.path_finding:
+        run_path_finding(plan, results)
     if measuring and not args.refresh_only and not args.path_finding_only:
-        run_solver_benchmarks(results)
+        run_solver_benchmarks(plan, results)
     if measuring and not args.skip_refresh and not args.path_finding_only:
-        run_refresh_benchmarks(results)
+        run_refresh_benchmarks(plan, results)
     if measuring:
         record_power(results, "end")
-    write_results(results)
-    draw_charts(results)
-    log(f"wrote {RESULTS_PATH.relative_to(ROOT)} and charts in bench/")
+        results["wall_seconds"] = time.perf_counter() - started
+    write_results(plan, results)
+    draw_charts(plan, results)
+    log(f"wrote {plan.results_path.relative_to(ROOT)} and charts in "
+        f"{plan.out_dir.relative_to(ROOT)} ({time.perf_counter() - started:.0f} s)")
 
 
 if __name__ == "__main__":

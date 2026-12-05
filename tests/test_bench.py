@@ -161,3 +161,17 @@ def test_runs_out_of_range_is_refused():
                                capture_output=True, text=True, timeout=60)
     assert completed.returncode != 0
     assert "--runs" in completed.stderr
+
+
+def test_quick_plan_is_small_and_writes_elsewhere():
+    quick = run.choose_plan(run.parse_args(["--quick"]))
+    full = run.choose_plan(run.parse_args([]))
+    assert quick is run.QUICK_PLAN
+    assert full is run.FULL_PLAN
+    assert quick.results_path != full.results_path
+    assert max(quick.real_counts) == 5000
+    assert not quick.include_all_pools
+    assert quick.random_seeds == [1]
+    assert quick.ks == [4]
+    assert quick.synthetic_counts == []
+    assert not quick.path_finding
