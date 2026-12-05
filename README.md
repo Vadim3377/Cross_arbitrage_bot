@@ -195,6 +195,21 @@ TODO
 except state refresh, which needs `RPC_URL`. It also reruns the Path finding table. Raw results:
 [bench/results.json](bench/results.json); `python -m bench.report` prints these tables from it.
 
+**All numbers in this section and in the Path finding table come from the full run**
+(`python -m bench.run`, about 35 minutes here, most of it in the k = 5 and Bellman-Ford runs on
+the largest graphs).
+
+**`python -m bench.run --quick`** (or `make bench-quick`) reproduces the main trend fast: real
+pools up to 5,000, one random seed, k = 4, all five solvers, no synthetic graphs, no Path finding
+table. It does state refresh only if `RPC_URL` is set, and writes to `bench/quick/` (not
+committed), never to `bench/results.json`. Measured here:
+- **Time:** 36 s wall, of which state refresh took about 25 s.
+- **Negative cycles:** identical to the full run at every N.
+- **Timings, from 500 pools up:** the plain DFS, pruned DFS, auto and Bellman-Ford medians were
+  within 13% of the full run's.
+- **Timings, below 500 pools and for Hop DP:** medians are a few microseconds (Hop DP's at most
+  0.17 ms), and differences go up to 50%.
+
 **Machine and conditions.**
 - **Hardware and build:** 13th Gen Intel Core i5-13420H (12 logical CPUs, hybrid
   performance/efficiency cores), Windows 11 (10.0.26300), GCC 16.1.0 (MSYS2 UCRT64),
@@ -204,8 +219,12 @@ except state refresh, which needs `RPC_URL`. It also reruns the Path finding tab
   `power_at_end` in results.json), and they were the same at both.
 - **Battery:** it fell from 64% to 51% during the run, plugged in throughout, so the charger did
   not fully cover the load.
-- **Earlier numbers:** an earlier run on battery with the default power mode was slower: most
-  timings by about 1.9×, Bellman-Ford's by 1.2–3.7×. Its numbers are replaced here.
+- **Earlier numbers:** an earlier scaling run on battery with the default power mode was slower:
+  most timings by about 1.9×, Bellman-Ford's by 1.2–3.7×. Its numbers are replaced here.
+- **The old Path finding table:** its conditions were not recorded. Its 1,311 ms for the plain DFS
+  at k = 5 with no filter (244 ms now) is consistent with battery or energy-saver mode, but that is
+  not proven: it is also 2.8× slower than the on-battery scaling run, which took 475 ms on the
+  same graph.
 
 **Graphs.**
 - **Real, N = 25 to 30,975 (all) pools:** the N deepest pools of snapshot 26558577. A pool's depth
@@ -297,7 +316,10 @@ random subsets, is in results.json and the charts. In the charts, the bars show 
   rule (Path finding).
 - **Bellman-Ford is the one that degrades.** Its walk-length check needs about V rounds before
   it can prove a negative cycle, so on these graphs it costs O(V·E). It passes 100 ms at 5,000
-  pools and one block at 100,000, and it returns 0 to 3 cycles whatever the size.
+  pools and one block at 100,000, and it returns 0 to 3 cycles whatever the size. Its timings
+  also vary more with machine state than the DFS timings do. Between the on-battery run and this
+  one, the DFS and Hop DP medians of 1 ms or more changed by 1.7–2.7× (most by about 1.9×), but
+  Bellman-Ford's changed by anything from 1.2× to 3.7×.
 - **Hop DP's median stays under 3.2 ms at every size and k.** It is a detector, not a lister
   (Path finding).
 - **Random subsets agree with the prefixes in shape.** On the deeper half the random subsets
