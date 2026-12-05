@@ -13,7 +13,7 @@ PYTHON := $(VENV_BIN)/python
 # Windows picks a Visual Studio generator. Override: make build CMAKE_GENERATOR=...
 CMAKE_GENERATOR ?= Ninja
 
-.PHONY: setup fetch build test
+.PHONY: setup fetch build test bench
 
 setup:
 	$(PYTHON_BOOT) -m venv .venv
@@ -28,3 +28,7 @@ build:
 
 test:
 	$(PYTHON) -m pytest tests
+
+# Solver and state-refresh benchmarks (state refresh needs RPC_URL in .env).
+bench:
+	$(PYTHON) -m bench.run

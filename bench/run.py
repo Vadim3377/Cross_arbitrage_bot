@@ -1,0 +1,427 @@
+"""Reproduce every benchmark: python -m bench.run
+
+  python -m bench.run                  solvers, synthetic graphs, state refresh, charts
+  python -m bench.run --skip-refresh   no RPC needed (refresh results kept if present)
+  python -m bench.run --refresh-only   state refresh only (solver results kept)
+  python -m bench.run --charts-only    redraw charts from bench/results.json
+
+What is measured (README, Optimisations & benchmarks):
+
+  Graphs. For each pool count N in REAL_COUNTS, from the committed snapshot:
+    - the N deepest pools (bench/subsets.py, "prefix"), and
+    - RANDOM_SEEDS random N-subsets of the 2N deepest ("random"), the
+      robustness check; skipped at N = all, where only one subset exists.
+  Then synthetic graphs of SYNTHETIC_COUNTS pools, one per seed in
+  SYNTHETIC_SEEDS (bench/synthetic.py).
+
+  Solvers. Each of SOLVERS at each k in KS, enumeration only (--count-only),
+  at least MIN_RUNS timed runs after an untimed warm-up, more while the
+  timed total stays under RUN_BUDGET_MS (solver --budget-ms). bf does not
+  use k, so it is run once per graph and reported under every k.
+
+  Stopping. A (solver, k) pair is not run at larger N once its median at
+  some N exceeded the last budget (12 s, one block): the point of the
+  benchmark is where each solver crosses the budgets, and past 12 s each
+  further run takes minutes.
+
+  State refresh. bench/refresh.py, REFRESH_RUNS runs per real N; needs
+  RPC_URL. Results go to bench/results.json, charts to bench/*.svg.
+"""
+
+import argparse
+import json
+import statistics
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from bench import charts, machine, refresh, solvers, subsets, synthetic
+
+ROOT = Path(__file__).resolve().parent.parent
+BENCH_DIR = ROOT / "bench"
+WORK_DIR = BENCH_DIR / "work"
+RESULTS_PATH = BENCH_DIR / "results.json"
+SNAPSHOT_PATH = ROOT / "data" / "snapshot_26558577.json"
+START = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"  # mainnet WETH
+
+REAL_COUNTS = [25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]  # then all pools
+SYNTHETIC_COUNTS = [50000, 100000]
+RANDOM_SEEDS = [1, 2, 3, 4, 5]
+SYNTHETIC_SEEDS = [1, 2, 3, 4, 5]
+KS = [3, 4, 5]
+SOLVERS = ["dfs", "pruned", "auto", "bf", "dp"]
+K_FREE_SOLVERS = ["bf"]
+MIN_RUNS = 5
+RUN_BUDGET_MS = 1000.0
+BUDGETS_MS = [100.0, 12000.0]
+SOLVER_TIMEOUT_S = 3600.0
+REFRESH_RUNS = 3
+
+
+def log(message: str) -> None:
+    print(time.strftime("%H:%M:%S"), message, flush=True)
+
+
+# --- Graphs -------------------------------------------------------------------
+
+def real_graphs(snapshot: dict, ranked: list[dict], n: int) -> list[dict]:
+    """The prefix subset of size n and, unless n is every pool, its random
+    subsets. Each entry: {kind, seed, path} with the file written."""
+    graphs = []
+    pools = subsets.prefix_subset(ranked, n)
+    path = WORK_DIR / f"prefix_{n}.json"
+    subsets.write_subset(path, snapshot, subsets.tokens_used(snapshot, pools, START), pools)
+    graphs.append({"kind": "prefix", "seed": None, "path": path})
+    if n >= len(ranked):
+        return graphs
+    for seed in RANDOM_SEEDS:
+        pools = subsets.random_subset(ranked, n, seed)
+        path = WORK_DIR / f"random_{n}_{seed}.json"
+        subsets.write_subset(path, snapshot, subsets.tokens_used(snapshot, pools, START), pools)
+        graphs.append({"kind": "random", "seed": seed, "path": path})
+    return graphs
+
+
+def synthetic_graphs(snapshot: dict, n: int, descriptions: list[dict]) -> list[dict]:
+    """One synthetic graph per seed; appends each one's distribution summary."""
+    graphs = []
+    for seed in SYNTHETIC_SEEDS:
+        generated = synthetic.generate(snapshot, n, seed, START)
+        description = synthetic.describe(generated, START)
+        description["seed"] = seed
+        descriptions.append(description)
+        path = WORK_DIR / f"synthetic_{n}_{seed}.json"
+        subsets.write_subset(path, generated, generated["tokens"], generated["pools"])
+        graphs.append({"kind": "synthetic", "seed": seed, "path": path})
+    return graphs
+
+
+# --- Solver runs --------------------------------------------------------------
+
+def measure_graph(solver: Path, graph: dict, n: int, stopped: dict, records: list[dict]) -> None:
+    """Every (solver, k) not yet stopped, on one graph."""
+    k_free_results: dict[str, dict] = {}
+    for k in KS:
+        for name in SOLVERS:
+            if (name, k) in stopped:
+                continue
+            record = {"n": n, "kind": graph["kind"], "seed": graph["seed"], "k": k, "solver": name}
+            if name in K_FREE_SOLVERS and name in k_free_results:
+                record.update(k_free_results[name])
+                record["measured_at_k"] = KS[0]
+                records.append(record)
+                continue
+            result = solvers.run_solver(solver, name, graph["path"], START, k,
+                                        MIN_RUNS, RUN_BUDGET_MS, SOLVER_TIMEOUT_S)
+            if name in K_FREE_SOLVERS:
+                k_free_results[name] = result
+            record.update(result)
+            records.append(record)
+            log(f"  N={n} {graph['kind']} seed={graph['seed']} k={k} {name}: {describe_result(result)}")
+
+
+def describe_result(result: dict) -> str:
+    if result["status"] != "ok":
+        return result["status"]
+    return (f"median {result['median_ms']:.3f} ms, p99 {result['p99_ms']:.3f} ms, "
+            f"{result['runs']} runs, {result['negative_cycles']} negative")
+
+
+def primary_records(records: list[dict], n: int, k: int, name: str) -> list[dict]:
+    """The records that define the headline value at n: the prefix run for
+    real N, every seed for synthetic N."""
+    chosen = []
+    for record in records:
+        if record["n"] != n or record["k"] != k or record["solver"] != name:
+            continue
+        if record["kind"] in ("prefix", "synthetic"):
+            chosen.append(record)
+    return chosen
+
+
+def update_stopped(records: list[dict], n: int, stopped: dict) -> None:
+    """Stop (solver, k) once its headline median at n is over the last budget
+    or it did not finish."""
+    for k in KS:
+        for name in SOLVERS:
+            if (name, k) in stopped:
+                continue
+            chosen = primary_records(records, n, k, name)
+            if not chosen:
+                continue
+            value = headline_median(chosen)
+            if value is None or value > BUDGETS_MS[-1]:
+                stopped[(name, k)] = n
+
+
+def headline_median(chosen: list[dict]) -> float | None:
+    """Median over the chosen records' medians; None if any did not finish."""
+    medians = []
+    for record in chosen:
+        if record["status"] != "ok":
+            return None
+        medians.append(record["median_ms"])
+    return statistics.median(medians)
+
+
+def run_solver_benchmarks(results: dict) -> None:
+    solver = solvers.find_solver()
+    snapshot = subsets.load_snapshot(SNAPSHOT_PATH)
+    ranked = subsets.pools_by_depth(snapshot)
+    counts = REAL_COUNTS + [len(ranked)]
+    records: list[dict] = []
+    descriptions: list[dict] = []
+    stopped: dict = {}
+    results["solver_runs"] = records
+    results["synthetic"] = {
+        "method": "token cloning, bench/synthetic.py",
+        "real": synthetic.describe(snapshot, START),
+        "graphs": descriptions,
+    }
+    for n in counts + SYNTHETIC_COUNTS:
+        log(f"N = {n}")
+        if n in SYNTHETIC_COUNTS:
+            graphs = synthetic_graphs(snapshot, n, descriptions)
+        else:
+            graphs = real_graphs(snapshot, ranked, n)
+        for graph in graphs:
+            measure_graph(solver, graph, n, stopped, records)
+        update_stopped(records, n, stopped)
+        write_results(results)
+    results["stopped_after"] = stopped_table(stopped)
+
+
+def stopped_table(stopped: dict) -> list[dict]:
+    table = []
+    for (name, k), n in sorted(stopped.items()):
+        table.append({"solver": name, "k": k, "last_n_run": n})
+    return table
+
+
+# --- Summary ------------------------------------------------------------------
+
+def robustness_records(records: list[dict], n: int, k: int, name: str) -> list[dict]:
+    """Records whose spread is reported: random subsets (real N) or seeds
+    (synthetic N)."""
+    chosen = []
+    for record in records:
+        if record["n"] == n and record["k"] == k and record["solver"] == name:
+            if record["kind"] in ("random", "synthetic") and record["status"] == "ok":
+                chosen.append(record)
+    return chosen
+
+
+def median_field(chosen: list[dict], field: str):
+    values = []
+    for record in chosen:
+        if record.get(field) is not None:
+            values.append(record[field])
+    if not values:
+        return None
+    return statistics.median(values)
+
+
+def summary_point(records: list[dict], n: int, k: int, name: str) -> dict | None:
+    chosen = primary_records(records, n, k, name)
+    if not chosen:
+        return None
+    point = {"n": n, "synthetic": chosen[0]["kind"] == "synthetic"}
+    if headline_median(chosen) is None:
+        point["status"] = "did not finish"
+        return point
+    point["status"] = "ok"
+    point["median_ms"] = headline_median(chosen)
+    point["p99_ms"] = median_field(chosen, "p99_ms")
+    point["negative_cycles"] = median_field(chosen, "negative_cycles")
+    point["nodes_visited"] = median_field(chosen, "nodes_visited")
+    point["pools"] = median_field(chosen, "pools")
+    spread = robustness_records(records, n, k, name)
+    if spread:
+        medians = []
+        for record in spread:
+            medians.append(record["median_ms"])
+        point["spread_count"] = len(medians)
+        point["spread_median_ms"] = statistics.median(medians)
+        point["spread_min_ms"] = min(medians)
+        point["spread_max_ms"] = max(medians)
+    return point
+
+
+def summarise(records: list[dict]) -> dict:
+    counts = []
+    for record in records:
+        if record["n"] not in counts:
+            counts.append(record["n"])
+    counts.sort()
+    summary = {}
+    for k in KS:
+        summary[str(k)] = {}
+        for name in SOLVERS:
+            points = []
+            for n in counts:
+                point = summary_point(records, n, k, name)
+                if point is not None:
+                    points.append(point)
+            summary[str(k)][name] = points
+    return summary
+
+
+def crossing(points: list[dict], budget_ms: float) -> dict:
+    """First N whose headline median is over budget, and the N before it."""
+    last_under = None
+    for point in points:
+        if point["status"] != "ok" or point["median_ms"] > budget_ms:
+            result = {"first_n_over": point["n"], "last_n_under": last_under}
+            if point["status"] == "ok":
+                result["median_ms_at_first_over"] = point["median_ms"]
+            return result
+        last_under = point["n"]
+    return {"first_n_over": None, "last_n_under": last_under}
+
+
+def degradation(summary: dict) -> dict:
+    table = {}
+    for k, by_solver in summary.items():
+        table[k] = {}
+        for name, points in by_solver.items():
+            table[k][name] = {}
+            for budget in BUDGETS_MS:
+                table[k][name][f"{budget:g} ms"] = crossing(points, budget)
+    return table
+
+
+# --- State refresh ------------------------------------------------------------
+
+def run_refresh_benchmarks(results: dict) -> None:
+    url = refresh.rpc_url_from_env()
+    if not url:
+        log("RPC_URL not set: state refresh skipped")
+        return
+    w3 = refresh.connect(url)
+    snapshot = subsets.load_snapshot(SNAPSHOT_PATH)
+    ranked = subsets.pools_by_depth(snapshot)
+    section = {"endpoint": refresh.endpoint_label(url), "runs": [], "summary": []}
+    results["state_refresh"] = section
+    for n in REAL_COUNTS + [len(ranked)]:
+        pools = subsets.prefix_subset(ranked, n)
+        seconds = []
+        for run in range(REFRESH_RUNS):
+            measured = refresh.refresh_once(w3, pools)
+            measured["n"] = n
+            measured["run"] = run + 1
+            section["runs"].append(measured)
+            seconds.append(measured["seconds"])
+            log(f"refresh N={n} run {run + 1}: {measured['seconds']:.3f} s, "
+                f"{measured['rpc_requests']} requests, {measured['pools_failed']} failed")
+        section["summary"].append({"n": n, "median_s": statistics.median(seconds),
+                                   "min_s": min(seconds), "max_s": max(seconds)})
+        write_results(results)
+
+
+# --- Charts -------------------------------------------------------------------
+
+def chart_series(by_solver: dict) -> list[dict]:
+    series = []
+    for name in SOLVERS:
+        points = []
+        for point in by_solver[name]:
+            if point["status"] != "ok":
+                continue
+            chart_point = {"x": point["n"], "y": point["median_ms"], "synthetic": point["synthetic"]}
+            if "spread_min_ms" in point:
+                chart_point["low"] = point["spread_min_ms"]
+                chart_point["high"] = point["spread_max_ms"]
+            points.append(chart_point)
+        if points:
+            series.append({"label": name, "points": points, "dashed": name == "auto"})
+    return series
+
+
+def draw_charts(results: dict) -> None:
+    budget_lines = [(BUDGETS_MS[0], "100 ms"), (BUDGETS_MS[1], "12 s (one block)")]
+    note = ("median enumeration time; bars: range over 5 random subsets / seeds; "
+            "hollow: synthetic")
+    for k, by_solver in results["summary"].items():
+        charts.render(BENCH_DIR / f"runtime_k{k}.svg", f"Solver runtime vs pools, k = {k}",
+                      "pools (N)", "enumeration time", " ms", chart_series(by_solver),
+                      budget_lines, note)
+    if "state_refresh" in results:
+        points = []
+        for row in results["state_refresh"]["summary"]:
+            points.append({"x": row["n"], "y": row["median_s"], "low": row["min_s"], "high": row["max_s"]})
+        charts.render(BENCH_DIR / "state_refresh.svg", "State refresh vs pools",
+                      "pools (N)", "time", " s", [{"label": "refresh", "points": points}],
+                      [(BUDGETS_MS[1] / 1000, "12 s (one block)")],
+                      f"median of {REFRESH_RUNS}; bars: min-max; {results['state_refresh']['endpoint']}")
+
+
+# --- Results file -------------------------------------------------------------
+
+def settings() -> dict:
+    return {
+        "snapshot": str(SNAPSHOT_PATH.relative_to(ROOT)).replace("\\", "/"),
+        "start": START,
+        "real_counts": REAL_COUNTS + ["all"],
+        "synthetic_counts": SYNTHETIC_COUNTS,
+        "random_seeds": RANDOM_SEEDS,
+        "synthetic_seeds": SYNTHETIC_SEEDS,
+        "ks": KS,
+        "solvers": SOLVERS,
+        "k_free_solvers": K_FREE_SOLVERS,
+        "ordering": "depth = min of the two 1% depths, deepest first; tie-break value_weth, then address",
+        "random_subsets": "N pools drawn without replacement from the 2N deepest",
+        "solver_filter": "--min-weth 0 --min-depth 0 (the subset is the graph)",
+        "timing": ("--count-only; untimed warm-up, then at least min_runs timed runs, more while "
+                   "the timed total is under run_budget_ms (solver caps at 1000 runs)"),
+        "min_runs": MIN_RUNS,
+        "run_budget_ms": RUN_BUDGET_MS,
+        "median": "statistics.median of the timed runs",
+        "p99": "nearest rank; with fewer than 100 runs this is the slowest run",
+        "budgets_ms": BUDGETS_MS,
+        "stop_rule": "a (solver, k) is not run at larger N after its median exceeded 12 s",
+        "solver_timeout_s": SOLVER_TIMEOUT_S,
+        "refresh_runs": REFRESH_RUNS,
+    }
+
+
+def write_results(results: dict) -> None:
+    if "solver_runs" in results:
+        results["summary"] = summarise(results["solver_runs"])
+        results["degradation"] = degradation(results["summary"])
+    RESULTS_PATH.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
+
+
+def load_results() -> dict:
+    if RESULTS_PATH.is_file():
+        return json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Reproduce the solver and state-refresh benchmarks.")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--skip-refresh", action="store_true", help="solvers only; keep old refresh results")
+    group.add_argument("--refresh-only", action="store_true", help="state refresh only; keep solver results")
+    group.add_argument("--charts-only", action="store_true", help="redraw charts from results.json")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    results = load_results()
+    if not args.charts_only:
+        results["generated_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        results["machine"] = machine.describe()
+        results["settings"] = settings()
+    if not args.charts_only and not args.refresh_only:
+        run_solver_benchmarks(results)
+    if not args.charts_only and not args.skip_refresh:
+        run_refresh_benchmarks(results)
+    write_results(results)
+    draw_charts(results)
+    log(f"wrote {RESULTS_PATH.relative_to(ROOT)} and charts in bench/")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
