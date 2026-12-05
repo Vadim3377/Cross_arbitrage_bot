@@ -1,0 +1,313 @@
+{
+ "base_fee_per_gas": 2067322944,
+ "priority_fee_per_gas": 235569208.0,
+ "intrinsic_gas": 21000,
+ "per_hop": {
+  "v2": {
+   "samples": 20,
+   "median_gas_used": 118724.0,
+   "gas_per_hop": 97724.0
+  },
+  "v3_virtual": {
+   "samples": 20,
+   "median_gas_used": 134975.5,
+   "gas_per_hop": 113975.5
+  }
+ },
+ "block": 26558577,
+ "sample_blocks": [
+  26558528,
+  26558577
+ ],
+ "samples": {
+  "v2": [
+   {
+    "tx": "0xc0ff1b21a7bb4191484bff4b95b08f9ef2025509e2784958e67e611a82eeecf1",
+    "block": 26558530,
+    "gas_used": 102895,
+    "effective_gas_price": 2216003121,
+    "priority_fee": 0
+   },
+   {
+    "tx": "0xfcd72bd6d95a91e18cabfabfde72f26160c1e92e9257cafc7698771f372b4344",
+    "block": 26558530,
+    "gas_used": 139545,
+    "effective_gas_price": 4216003121,
+    "priority_fee": 2000000000
+   },
+   {
+    "tx": "0xb975b3877335f1f7995f25b396aab61c84a6716581b46be2b0f1fbd5616139de",
+    "block": 26558531,
+    "gas_used": 108394,
+    "effective_gas_price": 4044554284,
+    "priority_fee": 2000000000
+   },
+   {
+    "tx": "0x49394f7400acd9fa9dd38566dac440048987f0d896bd1fe4146d1de5586101ec",
+    "block": 26558534,
+    "gas_used": 170372,
+    "effective_gas_price": 2038718070,
+    "priority_fee": 150000000
+   },
+   {
+    "tx": "0x8aec9d82a35e4636d452bf194bcd252b8fb7164eff84a1d6389d4c3aaa8979b2",
+    "block": 26558538,
+    "gas_used": 136076,
+    "effective_gas_price": 1911177921,
+    "priority_fee": 100000000
+   },
+   {
+    "tx": "0x26d4e416cbb57d41b50ea1f98c644b4d0dc659fd56e25446854c3c2f3b71a169",
+    "block": 26558538,
+    "gas_used": 107576,
+    "effective_gas_price": 1888818070,
+    "priority_fee": 77640149
+   },
+   {
+    "tx": "0x6c45fc353c2af91941b64df454177fb39efe3ed00eb2929fdb33e8e096c49228",
+    "block": 26558539,
+    "gas_used": 199752,
+    "effective_gas_price": 2024155532,
+    "priority_fee": 100000000
+   },
+   {
+    "tx": "0xf9f9982b54393ade15f9803346f18836b1ed13b2c6957bbadcbc7b6ca0e62ef6",
+    "block": 26558539,
+    "gas_used": 162424,
+    "effective_gas_price": 2224155532,
+    "priority_fee": 300000000
+   },
+   {
+    "tx": "0xaa033a64ff16bd90cf37639fb522415941094e571ce35fe62709875c342b1cc5",
+    "block": 26558544,
+    "gas_used": 128304,
+    "effective_gas_price": 2345325525,
+    "priority_fee": 300000000
+   },
+   {
+    "tx": "0x6a23f9c439951a6a65f0bc97ef68f6feb8bff913ee52c9916ce01a5ccee15dac",
+    "block": 26558545,
+    "gas_used": 95086,
+    "effective_gas_price": 2668371516,
+    "priority_fee": 608138270
+   },
+   {
+    "tx": "0x896cf12779d91be1e66e0bfb7eb1080338e7845760275416fe46f2eff3667be8",
+    "block": 26558545,
+    "gas_used": 128304,
+    "effective_gas_price": 2420233246,
+    "priority_fee": 360000000
+   },
+   {
+    "tx": "0x37dbe1902ba6e01ff1d4ab245be90ad8753826921fc0eb2df60d6cc2b29f3722",
+    "block": 26558550,
+    "gas_used": 129240,
+    "effective_gas_price": 4026788053,
+    "priority_fee": 2000000000
+   },
+   {
+    "tx": "0x759bba12a157f09fe52474026b08143dd814f28634449442502d9b784e814816",
+    "block": 26558551,
+    "gas_used": 103094,
+    "effective_gas_price": 1996096035,
+    "priority_fee": 0
+   },
+   {
+    "tx": "0x44972241597d4a51e1dc250d0bd27ef08ebec58921c1ac0851135ea10354f000",
+    "block": 26558552,
+    "gas_used": 85962,
+    "effective_gas_price": 13086799008,
+    "priority_fee": 11109588894
+   },
+   {
+    "tx": "0xcf40d598ce97f75c224bf3896dbcbdfed73332843030d5bc936bd7206fd9c5cd",
+    "block": 26558554,
+    "gas_used": 162436,
+    "effective_gas_price": 2365874135,
+    "priority_fee": 300000000
+   },
+   {
+    "tx": "0xe6f52162d532fa3f7a2558a2fb418386e69e0e2fd2ee3d0108f5aeb34b4302fc",
+    "block": 26558555,
+    "gas_used": 111472,
+    "effective_gas_price": 2567759360,
+    "priority_fee": 570305513
+   },
+   {
+    "tx": "0x99f4420f6e34cbd4cfffcc23a9794b4b546e30241a55232e81a3e6993fcf5ebe",
+    "block": 26558557,
+    "gas_used": 103821,
+    "effective_gas_price": 2129018233,
+    "priority_fee": 217506793
+   },
+   {
+    "tx": "0xfaf5edad258ef7e86b1e7d4688b3ee9b9c27acf3aea63c35e6a7ff040741911a",
+    "block": 26558558,
+    "gas_used": 104058,
+    "effective_gas_price": 2182074164,
+    "priority_fee": 248182940
+   },
+   {
+    "tx": "0x5af892192a84b4e72915be7fe992c796eaed6ee13611a00f14f2dbcaf61d351a",
+    "block": 26558559,
+    "gas_used": 120604,
+    "effective_gas_price": 1942313360,
+    "priority_fee": 194211
+   },
+   {
+    "tx": "0xbaf770f354d2a7a3c1bd59ef1651a606e9ebd8812efdfc4d7f14468b996b4076",
+    "block": 26558559,
+    "gas_used": 116844,
+    "effective_gas_price": 1942313360,
+    "priority_fee": 194211
+   }
+  ],
+  "v3_virtual": [
+   {
+    "tx": "0xcb7f69de90b506a06aeba6149eca1cd227a42359a011ab688854fd2c0e6abb0e",
+    "block": 26558528,
+    "gas_used": 137949,
+    "effective_gas_price": 2216389964,
+    "priority_fee": 221616
+   },
+   {
+    "tx": "0xbbcd170aba7e998d72b03715fe91eff10cf6f09c2414f97d13f4dacadb2ebcab",
+    "block": 26558528,
+    "gas_used": 134538,
+    "effective_gas_price": 2641635078,
+    "priority_fee": 425466730
+   },
+   {
+    "tx": "0x9838c2b29c82da0ddfc3c3fa0990471e8dc66836b1554fa0e277487cef514cf5",
+    "block": 26558528,
+    "gas_used": 133037,
+    "effective_gas_price": 2967336072,
+    "priority_fee": 751167724
+   },
+   {
+    "tx": "0xb6e0115e21c5b2e8079c4e683f4af731372ddc00cb91e456c9eac56d7c4a1aa7",
+    "block": 26558528,
+    "gas_used": 116935,
+    "effective_gas_price": 2216168349,
+    "priority_fee": 1
+   },
+   {
+    "tx": "0x4c60858e9e130757071684526b30dcc3378a6a4214f0388102638597370a9b0c",
+    "block": 26558528,
+    "gas_used": 112181,
+    "effective_gas_price": 2694090130,
+    "priority_fee": 477921782
+   },
+   {
+    "tx": "0x98400e295cc818a60273b1a1c97b12339d443eb5d44e509e85abf3ae1905d6ee",
+    "block": 26558528,
+    "gas_used": 130980,
+    "effective_gas_price": 2538778318,
+    "priority_fee": 322609970
+   },
+   {
+    "tx": "0xc9ceb85176fa2a0624fc2c13164568a533ec8c8ce1e1b163ca9d9c85528812b8",
+    "block": 26558528,
+    "gas_used": 131133,
+    "effective_gas_price": 2439123824,
+    "priority_fee": 222955476
+   },
+   {
+    "tx": "0xe2e713b368b4a48e9d689fd639dd47c34258087683245d2d9adb456f5a519611",
+    "block": 26558528,
+    "gas_used": 157254,
+    "effective_gas_price": 3421569033,
+    "priority_fee": 1205400685
+   },
+   {
+    "tx": "0x54161fbd636d8e05fa3842502e2a95e0ed72e77f9cfc35597ea6e7e5b720e943",
+    "block": 26558529,
+    "gas_used": 123624,
+    "effective_gas_price": 2510007015,
+    "priority_fee": 260079230
+   },
+   {
+    "tx": "0x0772eecc8378046463fb658bbcae6354a21e3b570fe6612eae782f7aeac301db",
+    "block": 26558529,
+    "gas_used": 122344,
+    "effective_gas_price": 2249927785,
+    "priority_fee": 0
+   },
+   {
+    "tx": "0xff7ba8bdec98787204a36e6c78256a153f734dce4eef48482a3b3d8fda91586e",
+    "block": 26558529,
+    "gas_used": 152282,
+    "effective_gas_price": 3447084914,
+    "priority_fee": 1197157129
+   },
+   {
+    "tx": "0xb3b61c1a668669912aa946687cf240dc7099c4de76c190c8f6d31c8d905d39ae",
+    "block": 26558529,
+    "gas_used": 116311,
+    "effective_gas_price": 3249927785,
+    "priority_fee": 1000000000
+   },
+   {
+    "tx": "0x1690a5317a34619c0163557052871ef7400c82c6d26f3f9d408b34d2751745b6",
+    "block": 26558529,
+    "gas_used": 126974,
+    "effective_gas_price": 2399927785,
+    "priority_fee": 150000000
+   },
+   {
+    "tx": "0x5db4c6480064066d81f9529dd981e134daddd556a0b6bde0770214f77f0c902f",
+    "block": 26558531,
+    "gas_used": 164469,
+    "effective_gas_price": 2044758739,
+    "priority_fee": 204455
+   },
+   {
+    "tx": "0x90b189a7ec2957e940585cd69ccfe0e63156c2c067d29cb9931ea785569f6938",
+    "block": 26558531,
+    "gas_used": 135413,
+    "effective_gas_price": 2044758739,
+    "priority_fee": 204455
+   },
+   {
+    "tx": "0xec2612ab14d734e6c13d7d32bd57ad7486ead41d3679c80b9814811a919e4f4f",
+    "block": 26558531,
+    "gas_used": 143770,
+    "effective_gas_price": 2044758739,
+    "priority_fee": 204455
+   },
+   {
+    "tx": "0x3430c1666786873dec4dba374859af7c9b92ec7a4df3bb1973436385e21767e0",
+    "block": 26558531,
+    "gas_used": 164513,
+    "effective_gas_price": 2044758739,
+    "priority_fee": 204455
+   },
+   {
+    "tx": "0x6201781789fff58910f617375937b7d99569e7b586d90848cf3f098fa3177d0b",
+    "block": 26558531,
+    "gas_used": 167746,
+    "effective_gas_price": 2044758739,
+    "priority_fee": 204455
+   },
+   {
+    "tx": "0xec77df56d24af143c415754c43aa809c4660767aa71c4d54e23c96f672a36888",
+    "block": 26558531,
+    "gas_used": 135808,
+    "effective_gas_price": 2044758739,
+    "priority_fee": 204455
+   },
+   {
+    "tx": "0xe00f0fec7bdd24a2931dc232dd4638ca622faaf872763e4dd0113a8a0b780589",
+    "block": 26558531,
+    "gas_used": 142944,
+    "effective_gas_price": 2812534731,
+    "priority_fee": 767980447
+   }
+  ]
+ },
+ "status": "ESTIMATE: replace with simulated execution (Phase 5)",
+ "endpoints": {
+  "state": "https://ethereum-rpc.publicnode.com/***",
+  "logs": "https://mainnet.infura.io/***"
+ }
+}

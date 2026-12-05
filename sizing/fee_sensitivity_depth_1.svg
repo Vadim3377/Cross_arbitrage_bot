@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="760" height="470" fill="#ffffff"/>
+<text x="70" y="22" font-size="15" font-weight="600" fill="#1f1f1f">Loops vs pool fees, depth ≥ 1 WETH, k ≤ 5</text>
+<text x="70" y="36" fill="#5c5c5c">snapshot 26558577; gas from the pinned block (estimate)</text>
+<line x1="70" y1="392.0" x2="640" y2="392.0" stroke="#e4e4e4"/>
+<text x="64" y="396.0" text-anchor="end" fill="#5c5c5c">1</text>
+<line x1="70" y1="322.4" x2="640" y2="322.4" stroke="#e4e4e4"/>
+<text x="64" y="326.4" text-anchor="end" fill="#5c5c5c">10</text>
+<line x1="70" y1="252.8" x2="640" y2="252.8" stroke="#e4e4e4"/>
+<text x="64" y="256.8" text-anchor="end" fill="#5c5c5c">100</text>
+<line x1="70" y1="183.2" x2="640" y2="183.2" stroke="#e4e4e4"/>
+<text x="64" y="187.2" text-anchor="end" fill="#5c5c5c">1k</text>
+<line x1="70" y1="113.6" x2="640" y2="113.6" stroke="#e4e4e4"/>
+<text x="64" y="117.6" text-anchor="end" fill="#5c5c5c">10k</text>
+<line x1="70" y1="44.0" x2="640" y2="44.0" stroke="#e4e4e4"/>
+<text x="64" y="48.0" text-anchor="end" fill="#5c5c5c">100k</text>
+<line x1="70" y1="418" x2="640" y2="418" stroke="#5c5c5c"/>
+<text x="64" y="422" text-anchor="end" fill="#5c5c5c">0</text>
+<text x="127.0" y="436" text-anchor="middle" fill="#5c5c5c">100%</text>
+<text x="241.0" y="436" text-anchor="middle" fill="#5c5c5c">75%</text>
+<text x="355.0" y="436" text-anchor="middle" fill="#5c5c5c">50%</text>
+<text x="469.0" y="436" text-anchor="middle" fill="#5c5c5c">25%</text>
+<text x="583.0" y="436" text-anchor="middle" fill="#5c5c5c">0%</text>
+<text x="355.0" y="460" text-anchor="middle" fill="#1f1f1f">every pool's fee, as % of its real fee</text>
+<text transform="translate(16,218.0) rotate(-90)" text-anchor="middle" fill="#1f1f1f">cycles</text>
+<polyline points="127.0,293.5 241.0,232.3 355.0,185.4 469.0,140.1 583.0,110.5" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="127.0" cy="293.5" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="241.0" cy="232.3" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="355.0" cy="185.4" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="469.0" cy="140.1" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="583.0" cy="110.5" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<polyline points="127.0,418.0 241.0,418.0 355.0,358.8 469.0,252.5 583.0,163.1" fill="none" stroke="#f47230" stroke-width="2"/>
+<rect x="123.0" y="414.0" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="237.0" y="414.0" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="351.0" y="354.8" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="465.0" y="248.5" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="579.0" y="159.1" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<polyline points="127.0,418.0 241.0,418.0 355.0,392.0 469.0,256.7 583.0,172.1" fill="none" stroke="#00b894" stroke-width="2"/>
+<polygon points="127.0,413.0 132.0,418.0 127.0,423.0 122.0,418.0" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="241.0,413.0 246.0,418.0 241.0,423.0 236.0,418.0" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="355.0,387.0 360.0,392.0 355.0,397.0 350.0,392.0" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="469.0,251.7 474.0,256.7 469.0,261.7 464.0,256.7" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="583.0,167.1 588.0,172.1 583.0,177.1 578.0,172.1" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<text x="595.0" y="114.5" fill="#1f1f1f">negative cycles</text>
+<text x="595.0" y="167.1" fill="#1f1f1f">profitable after gas</text>
+<text x="595.0" y="180.1" fill="#1f1f1f">after gas, model valid</text>
+</svg>

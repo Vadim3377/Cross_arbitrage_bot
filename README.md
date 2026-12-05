@@ -11,7 +11,80 @@ block, builds this graph, and searches it for short, profitable negative cycles.
 
 ## Findings
 
-TODO
+Snapshot block 26,558,577: 30,975 pools. Cycles start at WETH and have k ≤ 5 hops. Gas price is
+2.30 gwei (the measured base fee plus the assumed tip). Sizing and gas: see Trade sizing. Data:
+`data/findings_26558577.json`. Reproduce with `python -m sizing.run` (`make findings`).
+
+**Funnel.**
+
+| Depth filter (WETH) | Negative cycles | Profitable at x* | Profitable after gas | After gas, model valid |
+|---|---|---|---|---|
+| ≥ 1 | 26 | 26 | **0** | 0 |
+| ≥ 0.1 | 2,090 | 2,090 | 576 | 153 (30 of them V2-exact) |
+
+- **Depth ≥ 1:** all 26 cycles have V3 hops, and one of them exceeds its tick range at x*.
+  - The best is WETH → DAI → USDC → WETH, through Uniswap V3 pools with fees of 5, 1 and 1 bps.
+  - It has x* = 0.1152 WETH and a gross profit of 0.0000455 WETH, against 0.000836 WETH of gas,
+    so its net is −0.00079 WETH. Gas is 18 times its gross profit.
+  - At real fees and depth ≥ 1, the snapshot holds no loop that pays for its gas.
+- **Depth ≥ 0.1:** every one of the 576 after-gas survivors passes through a single token, symbol
+  "USD" (`0xd233D1f6…29dc`, 9 decimals). Its two main pools disagree on its price by a factor of 4.2:
+  - Uniswap V2 DAI/USD `0x1d1126cc…1f16` (572 of the cycles): 1 USD = 1.066 DAI. This pool is only
+    0.113 WETH deep in the direction the loops trade.
+  - Uniswap V2 WETH/USD `0x582E3DA3…B2ac` (437 of the cycles, 1,938 WETH on its WETH side):
+    1 USD = 0.002854 WETH. That is 4.43 DAI at the deepest WETH/DAI pool (1,551.6 DAI per WETH).
+- **The top cycle:**
+  - 4 hops: WETH → USDC (V3, 30 bps) → DAI (V3, 1 bp) → USD (V2) → WETH (V2);
+  - all hops are within their ranges;
+  - x* = 22.18 WETH, gross profit 22.837 WETH, net profit 22.836 WETH.
+  
+  The top 10 by net profit, with or without the model-valid filter, all end DAI → USD → WETH.
+- **Interpretation:** a profit that doubles the stake through a 0.1-WETH-deep pool is implausible.
+  An untradeable or restricted token (transfer tax, pause or blocklist) is the likely explanation,
+  but it is **unverified**. Phase 5 simulates the transfers. Until then, these survivors are
+  candidates and not opportunities.
+
+**Fee sensitivity.** Every pool's fee was scaled to 100, 75, 50, 25 and 0% of its real value, and the
+funnel was rerun at each level. Only the model profit was computed here. The negative cycles come
+from the Python oracle, because the solver reads fees as integer bps; at 100% the oracle's cycles
+are checked to be identical to the solver's.
+
+| Fee level | Depth ≥ 1: negative / after gas / model valid | Depth ≥ 0.1: negative / after gas / model valid |
+|---|---|---|
+| 100% | 26 / 0 / 0 | 2,090 / 576 / 153 |
+| 75% | 197 / 0 / 0 | 4,043 / 614 / 184 |
+| 50% | 929 / 3 / 1 | 10,711 / 757 / 318 |
+| 25% | 4,159 / 101 / 88 | 27,792 / 1,061 / 599 |
+| 0% | 11,068 / 1,946 / 1,443 | 59,652 / 3,908 / 2,762 |
+
+![Fee sensitivity, depth ≥ 1](sizing/fee_sensitivity_depth_1.svg)
+![Fee sensitivity, depth ≥ 0.1](sizing/fee_sensitivity_depth_0.1.svg)
+
+- **Depth ≥ 1:** fees are what keep the deep pools consistent. Halving every fee gives 3 loops that
+  pay for gas; removing fees gives 1,946.
+- **Depth ≥ 0.1:** the after-gas count changes much less, from 576 to 3,908, because the "USD" loops
+  dominate down to the 25% level.
+
+**Injected-mispricing test** (`tests/test_sizing.py`, automated). The test copies the snapshot and
+makes WBTC 2% cheaper in the deepest V2 WETH pair, Uniswap V2 WBTC/WETH `0xBb2b8038…D940`, which is
+8.86 WETH deep. It does this by multiplying the pool's WBTC reserve by 1.02, and then reruns the
+solver and the funnel.
+
+Before the injection, the loop WETH → WBTC (Uniswap V2) → WETH (SushiSwap `0xCEfF5175…3a58`) is
+absent. After it, there are 712 negative cycles at depth ≥ 1, up from 26, and 686 of them pass
+through the moved pool. The test checks the two-pool loop against a closed-form hand calculation.
+That calculation uses 80-digit decimals and does not use `sizing/compose.py`:
+
+| | Bot (V2-exact, integer) | Hand calculation |
+|---|---|---|
+| x* (WETH) | 2.748304074732513559 | 2.7483040747325135615 |
+| Gross profit (WETH) | 0.019063589009536834 | 0.0190638403850551085 |
+| Net profit after 216,448 gas (WETH) | 0.018565132609020738 | |
+
+The test asserts two things:
+- x* matches within 3 wei (the measured difference is under 1 wei);
+- the integer profit is below the real-valued profit by at most the rounding bound. That bound is
+  one WBTC satoshi valued at the exit pool's price, plus 2 wei. The measured gap is 2.5·10⁻⁷ WETH.
 
 ## How it works
 
@@ -179,7 +252,80 @@ k-only rule.
 
 ## Trade sizing
 
-TODO
+Code: `sizing/` (compose.py, exact_v2.py, v3range.py, gas.py, funnel.py). Every cycle the solver
+finds is sized separately. The DFS cycles have at most 5 hops and start at WETH, and the search runs
+at depth ≥ 1 and at depth ≥ 0.1 WETH.
+
+**Composition.** One constant-product hop with reserves R_in, R_out and fee f (in pips, 10⁶ =
+100%) maps the amount in x to
+
+    out(x) = A·x / (B + C·x),   A = (10⁶ − f)·R_out,   B = 10⁶·R_in,   C = 10⁶ − f
+
+This is a Möbius map, and putting one such map into another gives a map of the same form. If the
+first hop is (A, B, C) and the next is (a, b, c), the pair is
+
+    A' = a·A,   B' = b·B,   C' = b·C + c·A
+
+So a cycle of any length collapses to a single F(x) = A·x / (B + C·x), using exact integers. The
+profit is P(x) = F(x) − x. Setting P'(x) = A·B / (B + C·x)² − 1 = 0 gives
+
+    x* = (√(A·B) − B) / C,   P(x*) = (√A − √B)² / C
+
+The profit is positive only if A > B, that is F'(0) = A/B > 1: the marginal rate around the loop
+is above 1. This is the same condition as a negative cycle (Σ −log rate < 0), so every negative
+cycle has a positive model profit at x*. The "profitable at x*" stage below therefore always equals
+the negative-cycle count. Only integer rounding could make the two differ, and on this snapshot it
+did not. The full derivation is the docstring of `sizing/compose.py`. x* is taken as
+floor(x*), with an integer square root.
+
+**Exact check, V2-style cycles.** If every hop is Uniswap V2 or SushiSwap, the profit is
+recomputed with the on-chain integer `getAmountOut` (997/1000, rounding down at each hop) at
+floor(x*) and its 2 neighbours on each side. The best integer input and its profit in wei are
+reported, with method `v2_exact`.
+
+**V3 hops.** A V3 hop uses its virtual reserves in the same formula and is flagged `v3_approx`.
+This is exact only while the trade stays inside the current initialized-tick range. Using the stored
+tick data, each V3 hop is checked at the amount that reaches it when x* enters the cycle. The check
+computes the price after the trade and compares it with the nearest initialized tick in the
+direction of the trade. The hop is then marked with one of these statuses:
+- `within_range`;
+- `exceeds_range`: the trade crosses the tick, so the model profit does not hold;
+- `beyond_tick_data`: there is no initialized tick on that side within the fetched range, and the
+  trade leaves that range;
+- `no_tick_data`.
+
+**Gas** (`python -m sizing.run --measure-gas`, saved to `data/gas_26558577.json`). This is an
+**estimate**, to be replaced by simulated execution in Phase 5. The gas price has two parts:
+- the snapshot block's `baseFeePerGas`, read from its header: 2.067 gwei;
+- a priority fee of 0.236 gwei. This is an **assumption**: it equals the median tip paid by the
+  sampled swaps.
+
+The gas per hop comes from receipts of real transactions in the 50 blocks up to the snapshot block.
+A transaction was used only if it emitted exactly one `Swap` event, from a pool in the snapshot,
+and its other logs were only Transfer, Approval, Sync, Deposit or Withdrawal events. Twenty such
+transactions were taken per pool type, and their hashes are in the gas file.
+
+| Pool type | Median gasUsed | Per hop (− 21,000) |
+|---|---|---|
+| V2-style (Uniswap V2, SushiSwap) | 118,724 | 97,724 |
+| Uniswap V3 | 134,975.5 | 113,975.5 |
+
+The gas for a cycle is 21,000 + the sum of its hops. Examples:
+- a two-hop V2 loop: 216,448 gas, 0.000498 WETH;
+- a three-hop V3 loop: 362,926.5 gas, 0.000836 WETH.
+
+**Assumptions.** These are listed in `sizing/run.py` (ASSUMPTIONS) and written into the findings
+file:
+- V3 hops use virtual reserves (`v3_approx`), and each V3 hop's tick range is checked as described
+  above;
+- V2-style hops are exact integer maths, at a 0.3% fee;
+- the gas price is the base fee plus the median sampled tip;
+- the gas per hop is the median of 20 samples minus 21,000;
+- x* is held in WETH, so no flash-loan fee is paid;
+- tokens transfer like plain ERC-20s: no transfer tax, pause or blocklist. This is not verified
+  until Phase 5;
+- there is no competition, so the cycle executes against the snapshot state;
+- fee sensitivity keeps the stored depths and the same gas.
 
 ## Optimisations & benchmarks
 
@@ -360,6 +506,7 @@ block's `Sync` / `Swap` logs to only the pools that changed.
 - All pools are read at the same block.
 - A V3 pool is modelled as a constant-product pool with virtual reserves, valid only while a trade stays within its current price range.
 - Pools worth less than 1 WETH are excluded.
+- Trade sizing, gas and the findings rest on the further assumptions listed in Trade sizing.
 
 ## Language choice
 
@@ -404,7 +551,7 @@ pytest
 ```
 
 Linting (optional): `pip install -r requirements-dev.txt` adds pyflakes; run
-`python -m pyflakes fetcher oracle tests bench`.
+`python -m pyflakes fetcher oracle tests bench sizing`.
 
 **Fetch times (measured).** Full discovery reads every pool-creation event since each factory was
 deployed. `eth_getLogs` goes to `LOGS_RPC_URL` (Infura; this plan allows at most 10,000 blocks per
