@@ -177,20 +177,154 @@ TODO
 ## Optimisations & benchmarks
 
 - **Write only profitable cycles.** DFS outputs negative cycles by default (`--all` writes every
-  cycle, used by the tests). Output time at k = 4 with no filter: 913 ms → 166 ms
-  (19,189 cycles written instead of 98,520).
+  cycle, used by the tests).
 - **Flat cycle storage.** Found cycles live in three preallocated arrays (offsets, edge ids,
-  weights) instead of three vectors per cycle. Measured on the development snapshot at k = 4,
-  storing every cycle, same build flags; each figure is the median of 11 runs, each run itself
-  the median of 5:
+  weights) instead of three vectors per cycle, sized by an untimed counting pass.
+- **Pruned DFS and `solver auto`** (Path finding).
 
-  | Filter | Cycles | Enumeration, old → new | Enumeration + sort, old → new |
+### Performance as pools are added
+
+`python -m bench.run` (or `make bench`) reproduces everything below from the committed snapshot,
+except state refresh, which needs `RPC_URL`. Raw results: [bench/results.json](bench/results.json);
+`python -m bench.report` prints these tables from it.
+
+**Machine.** 13th Gen Intel Core i5-13420H (12 logical CPUs, hybrid performance/efficiency cores),
+Windows 11 (10.0.26300), GCC 16.1.0 (MSYS2 UCRT64), `-O2 -std=c++17`, static linking. The laptop
+was on battery, Windows "Balanced" power plan, when I checked straight after the run.
+
+**Graphs.**
+- **Real, N = 25 to 30,975 (all) pools:** the N deepest pools of snapshot 26558577. A pool's depth
+  is the smaller of its two 1% depths; ties are broken by value. Each graph keeps only the tokens
+  its pools use.
+- **Robustness:** for each N below all, 5 seeded random sets of N pools drawn from the 2N deepest.
+  Drawing from all 30,975 would give tiny graphs with almost no cycles.
+- **Synthetic, 50,000 and 100,000 pools** (5 seeds each): built by token cloning
+  ([bench/synthetic.py](bench/synthetic.py)). Starting from all real pools, the generator repeatedly
+  picks a random real token other than WETH and adds a copy of it, wired to the same neighbours
+  with the same reserves and fees. Every new pool is a real pool's parameters, and every new cycle
+  has a real cycle's weight. The distributions it is meant to match:
+
+  | | real | 50k (5 seeds) | 100k (5 seeds) |
   |---|---|---|---|
-  | 1 WETH value and depth | 3,374 | 3.68 → 0.09 ms | 4.58 → 0.60 ms |
-  | none | 98,520 | 71.3 → 5.5 ms | 98.5 → 27.2 ms |
+  | WETH degree | 30,223 | 48,214 – 48,611 | 96,226 – 96,909 |
+  | other tokens with 1 / 2 / 3 pools | 97.30 / 1.68 / 0.54% | 97.27–97.34 / 1.40–1.53 / 0.50–0.63% | 97.28–97.36 / 1.45–1.55 / 0.49–0.54% |
+  | other tokens with 4+ pools | 0.47% | 0.57 – 0.73% | 0.59 – 0.73% |
+  | largest degree, other tokens | 198 | 301 – 326 | 584 – 617 |
+  | edge weight p1 / p50 / p99 | −33.04 / 0.0029 / 33.05 | −33.24…−33.00 / 0.0027–0.0029 / 33.01–33.25 | −33.26…−33.10 / 0.0026–0.0029 / 33.10–33.27 |
 
-  The new figures leave out an untimed counting pass that sizes the arrays (0.07 ms and 5.2 ms).
-  Including it, new enumeration takes 0.16 ms and 10.6 ms.
+  It does not model tokens unlike today's. The second-tier hubs (tokens other than WETH with many
+  pools) grow with N, so the 4+ share and the largest degree rise.
+
+**Timing.**
+- **What is timed:** every solver at k = 3, 4 and 5, enumeration only (`--count-only`: cycles are
+  counted, not stored). One untimed warm-up, then at least 5 timed runs, more while the timed total
+  stays under 1 s (`--budget-ms 1000`, at most 1,000 runs).
+- **Statistics:** median and p99 (nearest rank; below 100 runs, p99 is the slowest run). For
+  synthetic N, the median over the 5 seeds of each seed's figure.
+- **Bellman-Ford:** it does not use k, so it is run once per graph and shown under every k.
+- **Stop rule:** a solver stops at the first N where its median passes 12 s. That is why
+  Bellman-Ford has no 100k figure.
+- **auto:** it ran the plain DFS at k = 3 and the pruned DFS at k ≥ 4, and its times match the
+  solver it picked to within noise (results.json), so the tables leave it out.
+
+![Solver runtime vs pools, k = 3](bench/runtime_k3.svg)
+![Solver runtime vs pools, k = 4](bench/runtime_k4.svg)
+![Solver runtime vs pools, k = 5](bench/runtime_k5.svg)
+
+Median (p99) enumeration time:
+
+| N | k | Plain DFS | Pruned DFS | Bellman-Ford | Hop DP | Negative cycles | Nodes, plain → pruned |
+|---|---|---|---|---|---|---|---|
+| 1,000 | 3 | 0.097 ms (0.196) | 0.022 ms (0.035) | 1.69 ms (5.04) | 0.009 ms (0.022) | 42 | 1,660 → 53 |
+| 10,000 | 3 | 0.327 ms (0.657) | 0.401 ms (0.719) | 611 ms (622) | 0.424 ms (0.612) | 527 | 11,712 → 372 |
+| 30,975 | 3 | 1.16 ms (2.24) | 1.55 ms (2.39) | 11.1 s (15.9) | 1.40 ms (2.68) | 3,117 | 34,918 → 1,708 |
+| 100,000 syn. | 3 | 8.10 ms (11.99) | 6.08 ms (8.84) | not run | 3.51 ms (4.87) | 12,769 | 117,383 → 7,043 |
+| 1,000 | 4 | 0.592 ms (1.13) | 0.048 ms (0.089) | 1.69 ms (5.04) | 0.024 ms (0.046) | 180 | 9,025 → 265 |
+| 10,000 | 4 | 3.77 ms (4.69) | 1.38 ms (1.82) | 611 ms (622) | 0.588 ms (0.901) | 8,007 | 49,459 → 14,525 |
+| 30,975 | 4 | 24.2 ms (120) | 12.0 ms (22.2) | 11.1 s (15.9) | 1.56 ms (2.42) | 89,538 | 193,402 → 73,959 |
+| 50,000 syn. | 4 | 91.6 ms (116) | 37.8 ms (49.2) | 16.1 s (37.6) | 2.45 ms (3.98) | 283,391 | 577,080 → 192,107 |
+| 100,000 syn. | 4 | 310 ms (337) | 127 ms (138) | not run | 4.51 ms (6.03) | 813,640 | 1,706,466 → 516,343 |
+| 1,000 | 5 | 4.21 ms (9.65) | 0.173 ms (0.307) | 1.69 ms (5.04) | 0.016 ms (0.027) | 794 | 53,970 → 1,159 |
+| 10,000 | 5 | 43.1 ms (52.2) | 9.78 ms (11.7) | 611 ms (622) | 0.692 ms (1.04) | 76,170 | 408,098 → 59,277 |
+| 20,000 | 5 | 61.9 ms (68.1) | 16.4 ms (24.6) | 2,818 ms (2,859) | 1.55 ms (2.08) | 120,282 | 552,398 → 95,445 |
+| 30,975 | 5 | 475 ms (498) | 181 ms (183) | 11.1 s (15.9) | 2.33 ms (4.01) | 1,390,587 | 2,555,192 → 731,108 |
+| 50,000 syn. | 5 | 4,029 ms (4,600) | 1,230 ms (1,379) | 16.1 s (37.6) | 3.01 ms (4.13) | 6,335,015 | 11,901,588 → 3,138,201 |
+| 100,000 syn. | 5 | 11.7 s (11.7) | 4,092 ms (4,148) | not run | 5.55 ms (7.89) | 22,553,555 | 44,743,593 → 11,255,225 |
+
+Every N (25, 50, 100, 200, 500, 1k, 2k, 5k, 10k, 20k, all, 50k, 100k), and the spread over the
+random subsets, is in results.json and the charts. In the charts, the bars show the range of the
+5 random-subset (or seed) medians.
+
+**Where each solver crosses the budgets** (first N whose median is over budget):
+
+| Solver | 100 ms | 12 s (one block) |
+|---|---|---|
+| Bellman-Ford | 5,000 (161 ms) | 50,000 (16.1 s) |
+| Plain DFS, k = 5 | 30,975 (475 ms) | not crossed at 100,000 (11.7 s) |
+| Pruned DFS / auto, k = 5 | 30,975 (181 ms / 185 ms) | not crossed at 100,000 (4.1 s) |
+| Plain DFS, k = 4 | 100,000 (310 ms) | not crossed |
+| Pruned DFS / auto, k = 4 | 100,000 (127 ms / 129 ms) | not crossed |
+| Plain, pruned, auto at k = 3; Hop DP at every k | not crossed at 100,000 | not crossed |
+
+**What the numbers say.**
+- **Search cost follows the negative cycles, not the pool count.** From 20,000 to 30,975 pools
+  (+55%), k = 5 time rises 7.7× for the plain DFS and 11× for the pruned DFS. The last 11,000 pools
+  are the shallowest, and they lift the negative cycles from 120,282 to 1,390,587. Ordering by depth
+  means the pools a depth filter would drop are exactly the expensive ones.
+- **Pruning pays most on deep, small graphs.** At k = 5 the pruned DFS was 72× faster at 200 pools
+  (0.693 → 0.010 ms) and 24× at 1,000. From 20,000 pools up it was 2.6–3.8× faster. At 100,000
+  synthetic pools it keeps a full k = 5 search well inside one block: 4.1 s against 11.7 s for the
+  plain DFS, whose range over the 5 seeds (7.95–17.5 s) passes 12 s on some.
+- **At k = 3 the faster DFS depends on the graph.** On the depth prefixes of 50 to 5,000 pools, the
+  pruned DFS was faster (0.022 vs 0.097 ms at 1,000). On random subsets of the same sizes the pruned DFS
+  was faster at 200 pools, the two ranges overlapped at 50–100 and 500–1,000, and the plain DFS
+  was faster from 2,000. From 10,000 pools the plain
+  DFS was faster on both, as `solver auto`'s rule expects. All of these differences are under
+  0.1 ms. One setup difference: the Path finding measurements behind the rule kept all 29,617
+  snapshot tokens in every graph, while these graphs keep only their own.
+- **Bellman-Ford is the one that degrades.** Its walk-length check needs about V rounds before
+  it can prove a negative cycle, so on these graphs it costs O(V·E). It passes 100 ms at 5,000
+  pools and one block at 50,000, and it returns 0 to 3 cycles whatever the size.
+- **Hop DP's median stays under 6 ms at every size and k.** It is a detector, not a lister
+  (Path finding).
+- **Random subsets agree with the prefixes in shape.** On the deeper half the random subsets
+  are faster, because they hold fewer of the deepest, best-connected pools: at k = 5 and 20,000
+  pools, plain DFS takes 46–60 ms against 61.9 ms for the prefix. Below 1,000 pools medians are a
+  few microseconds, and timer noise sets the spread.
+
+**Note on the Path finding table.** It gives 1,311 ms for the plain DFS at k = 5 with no filter.
+The same command (`solver dfs --count-only --k 5 --min-weth 0 --min-depth 0` on the committed
+snapshot) now takes 491–524 ms over 6 repeats. The node counts are identical. The earlier power
+state was not recorded, so the cause is unknown. On this hybrid laptop CPU, compare timings only
+within one run.
+
+### State refresh
+
+Time to re-read the state of the N deepest pools at a fresh block. For each run: one
+`eth_blockNumber`, then Multicall3 batches of 500 calls sent one after another (`getReserves` per
+V2 pool; `slot0` and `liquidity` per V3 pool), then decoding into reserves. Tick data is not
+re-read, because it feeds only the depth estimate. Endpoint: `https://ethereum-rpc.publicnode.com`
+(public, free). Median of 3 runs, no call failed.
+
+![State refresh vs pools](bench/state_refresh.svg)
+
+| N | Median | Min – max | Calls | RPC requests |
+|---|---|---|---|---|
+| 25 | 0.21 s | 0.19 – 0.61 s | 49 | 2 |
+| 100 | 0.21 s | 0.20 – 0.23 s | 180 | 2 |
+| 1,000 | 0.69 s | 0.69 – 0.79 s | 1,439 | 4 |
+| 2,000 | 1.35 s | 1.34 – 1.53 s | 2,611 | 7 |
+| 5,000 | 3.41 s | 2.94 – 3.41 s | 5,911 | 13 |
+| 10,000 | 6.86 s | 6.37 – 6.92 s | 11,190 | 24 |
+| 20,000 | 14.46 s | 13.85 – 15.22 s | 21,360 | 44 |
+| 30,975 | 23.75 s | 21.57 – 25.04 s | 32,892 | 67 |
+
+On this endpoint, refreshing the state takes far longer than the search. At 20,000 pools, a
+refresh takes 14.5 s, more than one block, while the pruned DFS at k = 5 takes 16 ms. Each
+request costs about 0.33–0.35 s at the larger N, so refresh time grows linearly with the number of
+requests. Past a few thousand
+pools, a bot needs parallel requests, a faster node, or event-driven updates (`Sync` / `Swap` logs)
+rather than re-reading everything.
 
 ## Assumptions
 
@@ -241,7 +375,7 @@ pytest
 ```
 
 Linting (optional): `pip install -r requirements-dev.txt` adds pyflakes; run
-`python -m pyflakes fetcher oracle tests`.
+`python -m pyflakes fetcher oracle tests bench`.
 
 **Fetch times (measured).** Full discovery reads every pool-creation event since each factory was
 deployed. `eth_getLogs` goes to `LOGS_RPC_URL` (Infura; this plan allows at most 10,000 blocks per
