@@ -11,59 +11,104 @@ block, builds this graph, and searches it for short, profitable negative cycles.
 
 ## Findings
 
-Snapshot block 26,558,577: 30,975 pools. Cycles start at WETH and have k ≤ 5 hops. Gas price is
-2.30 gwei (the measured base fee plus the assumed tip). Sizing and gas: see Trade sizing. Data:
-`data/findings_26558577.json`. Reproduce with `python -m sizing.run` (`make findings`).
+Snapshot block 26,558,577 (2026-12-04 18:26:59 UTC): 30,975 pools. Cycles start at WETH and have
+k ≤ 5 hops. Two filters apply by default:
+- the staleness filter drops pools whose state last changed more than 30 days before the block
+  (Staleness filter);
+- gas is charged at the cost **measured by simulated execution** at this block (Simulated
+  execution), at a gas price of 2.30 gwei (the header's base fee plus the assumed tip).
+
+Data: `data/findings_26558577.json`. Reproduce with `make findings`.
 
 **Funnel.**
 
 | Depth filter (WETH) | Negative cycles | Profitable at x* | Profitable after gas | After gas, model valid |
 |---|---|---|---|---|
 | ≥ 1 | 26 | 26 | **0** | 0 |
-| ≥ 0.1 | 2,090 | 2,090 | 576 | 153 (30 of them V2-exact) |
+| ≥ 0.1 | 1,065 | 1,065 | **0** | 0 |
+| ≥ 0.1, staleness filter off | 2,090 | 2,090 | 587 | 162 |
 
-- **Depth ≥ 1:** all 26 cycles have V3 hops, and one of them exceeds its tick range at x*.
+- **Depth ≥ 1:** all 26 cycles have V3 hops, and one exceeds its tick range at x*. All 26 were
+  executed in simulation (Simulated execution), and each loses 0.00065 to 0.0013 WETH after gas.
   - The best is WETH → DAI → USDC → WETH, through Uniswap V3 pools with fees of 5, 1 and 1 bps.
-  - It has x* = 0.1152 WETH and a gross profit of 0.0000455 WETH, against 0.000836 WETH of gas,
-    so its net is −0.00079 WETH. Gas is 18 times its gross profit.
-  - At real fees and depth ≥ 1, the snapshot holds no loop that pays for its gas.
-- **Depth ≥ 0.1:** every one of the 576 after-gas survivors passes through a single token, symbol
-  "USD" (`0xd233D1f6…29dc`, 9 decimals). Its two main pools disagree on its price by a factor of 4.2:
-  - Uniswap V2 DAI/USD `0x1d1126cc…1f16` (572 of the cycles): 1 USD = 1.066 DAI. This pool is only
-    0.113 WETH deep in the direction the loops trade.
-  - Uniswap V2 WETH/USD `0x582E3DA3…B2ac` (437 of the cycles, 1,938 WETH on its WETH side):
-    1 USD = 0.002854 WETH. That is 4.43 DAI at the deepest WETH/DAI pool (1,551.6 DAI per WETH).
-- **The top cycle:**
-  - 4 hops: WETH → USDC (V3, 30 bps) → DAI (V3, 1 bp) → USD (V2) → WETH (V2);
-  - all hops are within their ranges;
-  - x* = 22.18 WETH, gross profit 22.837 WETH, net profit 22.836 WETH.
-  
-  The top 10 by net profit, with or without the model-valid filter, all end DAI → USD → WETH.
-- **Interpretation:** a profit that doubles the stake through a 0.1-WETH-deep pool is implausible.
-  An untradeable or restricted token (transfer tax, pause or blocklist) is the likely explanation,
-  but it is **unverified**. Phase 5 simulates the transfers. Until then, these survivors are
-  candidates and not opportunities.
+  - It has x* = 0.1152 WETH and a simulated gross profit of 0.0000455 WETH, against 301,309 gas
+    (0.00069 WETH).
+  - At real fees, this snapshot holds no loop that pays for its gas. None of the 26 involves a
+    stale pool.
+- **Depth ≥ 0.1:** the staleness filter removes all 587 after-gas survivors, and every one of them
+  passes through one token (next paragraph).
 
-**Fee sensitivity.** Every pool's fee was scaled to 100, 75, 50, 25 and 0% of its real value, and the
-funnel was rerun at each level. Only the model profit was computed here. The negative cycles come
-from the Python oracle, because the solver reads fees as integer bps; at 100% the oracle's cycles
-are checked to be identical to the solver's.
+**On-chain state is not tradable liquidity.** With the staleness filter off, every loop that
+survives gas at depth ≥ 0.1 passes through the token
+[`USD`](https://etherscan.io/token/0xd233D1f6FD11640081aBB8db125f722b5dc729dc) (on-chain
+`name()` "Dollars", 9 decimals). Its two main pools price it 4.2× apart:
+- the Uniswap V2 WETH/USD pair
+  [`0x582E3DA3…B2ac`](https://etherscan.io/address/0x582E3DA39948C6339433008703211aD2c13EB2ac),
+  which holds 1,938.7 WETH: 1 USD = 0.002854 WETH, or 4.43 DAI at the deepest WETH/DAI pool;
+- the DAI/USD pair
+  [`0x1d1126cc…1f16`](https://etherscan.io/address/0x1d1126cc2C77384448913b41fbf308563AaE1f16):
+  1 USD = 1.066 DAI.
+
+So the model reports about 22.9 WETH of profit on a 22.2 WETH trade. Three measurements explain
+it:
+- **The DAI/USD pair is frozen.** Its `getReserves().blockTimestampLast`, read at the snapshot
+  block, is 2020-09-20 15:16:09 UTC: its reserves have not changed for 2,266 days.
+- **The WETH/USD pair's fresh timestamp is not trading.** Its `blockTimestampLast` is 2026-04-06
+  05:49:47 UTC (block 24,818,646). The logs of that block show what set it: transaction
+  [`0xe6dba06f…a9e7`](https://etherscan.io/tx/0xe6dba06f5ea8bbf30bb3f3ba1048f2687742f3bcfdcd9efb84f8af452f9ba9e7)
+  flash-swapped 1,295,536,723,033 wei of WETH out of the pair and repaid 1,299,435,028,118 wei in
+  the same call. The pair's USD reserve was 679,288,231,504,582 both before and after. A
+  one-token flash loan refreshes the timestamp without anyone trading USD.
+- **USD transfers revert in simulation.** All 10 of the most profitable USD loops were executed
+  with `eth_call`. Each reverts at the hop that should pay USD out of the DAI/USD pair, with
+  `UniswapV2: TRANSFER_FAILED`: the pair's USD transfer fails. This happens at block 26,558,577
+  and again at block 26,564,177.
+
+The pools' reserves are a record of past state, not liquidity. A price gap this large could not
+last in a competitive market unless trading were impossible, and simulation shows that it is.
+This repository now guards against it in two ways:
+- the staleness filter, which drops both pairs (242.5 and 2,266 days old), so they never reach
+  the funnel;
+- simulated execution, which shows the loops revert.
+
+The WETH/USD pair is also a counterexample to relying on the filter alone. Its timestamp was
+refreshed by flash loans, so at a block within 30 days of such a loan the filter would keep it.
+Simulation would still catch it.
+
+**A volatile block (fresh run, block 26,564,177, 2026-12-05 13:08:59 UTC).**
+`python -m validate --fresh` fetched a new snapshot (30,947 pools) and solved, sized and simulated
+it in one run, 18 hours after the main snapshot. The base fee was 65.6 gwei, against 2.07 gwei
+at the main snapshot, and the market was out of line:
+- there were 4,518 negative cycles at depth ≥ 1 (staleness filter on), against 26;
+- 672 of them were profitable after simulated gas in execution, 141 of those with a valid model;
+- the best was WETH → cirBTC → USDC → USDT → WBTC → WETH, five Uniswap V3 hops. Its input was
+  25.32 WETH, its simulated gross profit 0.378952 WETH (the model predicted 0.378954), and its
+  net profit +0.343 WETH after 541,668 gas.
+
+These counts are loops, not independent opportunities: the profitable loops share pools (the
+WBTC/USDT V3 pool is in 213 of them), and executing one changes the others. The state is the
+state at the end of that block, so a real trade would have to be first in the next block, against
+every other searcher. Competition is not modelled.
+
+**Fee sensitivity.** Every pool's fee was scaled to 100, 75, 50, 25 and 0% of its real value, and
+the funnel was rerun at each level, with the staleness filter on and simulated gas. Only the model
+profit was computed here. The negative cycles come from the Python oracle, because the solver reads
+fees as integer bps; at 100% the oracle's cycles are checked to be identical to the solver's.
 
 | Fee level | Depth ≥ 1: negative / after gas / model valid | Depth ≥ 0.1: negative / after gas / model valid |
 |---|---|---|
-| 100% | 26 / 0 / 0 | 2,090 / 576 / 153 |
-| 75% | 197 / 0 / 0 | 4,043 / 614 / 184 |
-| 50% | 929 / 3 / 1 | 10,711 / 757 / 318 |
-| 25% | 4,159 / 101 / 88 | 27,792 / 1,061 / 599 |
-| 0% | 11,068 / 1,946 / 1,443 | 59,652 / 3,908 / 2,762 |
+| 100% | 26 / 0 / 0 | 1,065 / 0 / 0 |
+| 75% | 197 / 0 / 0 | 3,012 / 0 / 0 |
+| 50% | 929 / 4 / 2 | 9,675 / 16 / 13 |
+| 25% | 4,159 / 123 / 106 | 26,755 / 252 / 226 |
+| 0% | 11,068 / 2,165 / 1,598 | 58,615 / 3,429 / 2,614 |
 
 ![Fee sensitivity, depth ≥ 1](sizing/fee_sensitivity_depth_1.svg)
 ![Fee sensitivity, depth ≥ 0.1](sizing/fee_sensitivity_depth_0.1.svg)
 
-- **Depth ≥ 1:** fees are what keep the deep pools consistent. Halving every fee gives 3 loops that
-  pay for gas; removing fees gives 1,946.
-- **Depth ≥ 0.1:** the after-gas count changes much less, from 576 to 3,908, because the "USD" loops
-  dominate down to the 25% level.
+Fees are what keep the pools consistent. At depth ≥ 1, halving every fee gives 4 loops that pay
+for gas, and removing fees gives 2,165. With stale pools removed, depth ≥ 0.1 behaves the same way:
+nothing survives gas at 75% of real fees or above.
 
 **Injected-mispricing test** (`tests/test_sizing.py`, automated). The test copies the snapshot and
 makes WBTC 2% cheaper in the deepest V2 WETH pair, Uniswap V2 WBTC/WETH `0xBb2b8038…D940`, which is
@@ -79,7 +124,7 @@ That calculation uses 80-digit decimals and does not use `sizing/compose.py`:
 |---|---|---|
 | x* (WETH) | 2.748304074732513559 | 2.7483040747325135615 |
 | Gross profit (WETH) | 0.019063589009536834 | 0.0190638403850551085 |
-| Net profit after 216,448 gas (WETH) | 0.018565132609020738 | |
+| Net profit after 216,448 gas, receipt estimate (WETH) | 0.018565132609020738 | |
 
 The test asserts two things:
 - x* matches within 3 wei (the measured difference is under 1 wei);
@@ -214,7 +259,9 @@ Measured on the committed snapshot: enumeration only (`--count-only`), median of
 time includes building the table, shown in brackets. Both find the same negative cycles in
 every row. Laptop plugged in, energy saver off, Windows power mode "Best performance"
 (conditions and machine under Optimisations & benchmarks; `python -m bench.run --path-finding-only`
-reproduces this table and the crossover runs below).
+reproduces this table and the crossover runs below). The table predates the staleness filter and
+counts every pool that passes the value and depth filters; the benchmark runs with
+`--max-stale-days off`, and the solver's default (30 days) gives fewer pools and cycles.
 
 | Filter | k | Negative cycles | Exhaustive DFS | Pruned DFS (table) | Speed-up | Nodes visited, exhaustive → pruned |
 |---|---|---|---|---|---|---|
@@ -294,8 +341,10 @@ direction of the trade. The hop is then marked with one of these statuses:
   trade leaves that range;
 - `no_tick_data`.
 
-**Gas** (`python -m sizing.run --measure-gas`, saved to `data/gas_26558577.json`). This is an
-**estimate**, to be replaced by simulated execution in Phase 5. The gas price has two parts:
+**Gas, receipt estimate** (`python -m sizing.run --measure-gas`, saved to
+`data/gas_26558577.json`). This was the Phase 4 estimate. Since Phase 5 the funnel charges the gas
+measured by simulated execution instead (Simulated execution, which compares the two), and the
+receipt estimate is kept for comparison. The gas price has two parts, used for both:
 - the snapshot block's `baseFeePerGas`, read from its header: 2.067 gwei;
 - a priority fee of 0.236 gwei. This is an **assumption**: it equals the median tip paid by the
   sampled swaps.
@@ -320,12 +369,127 @@ file:
   above;
 - V2-style hops are exact integer maths, at a 0.3% fee;
 - the gas price is the base fee plus the median sampled tip;
-- the gas per hop is the median of 20 samples minus 21,000;
+- gas is a cost per hop type plus a fixed overhead per loop: the medians measured by simulated
+  execution (the receipt estimate, median of 20 samples minus 21,000, is kept for comparison);
 - x* is held in WETH, so no flash-loan fee is paid;
-- tokens transfer like plain ERC-20s: no transfer tax, pause or blocklist. This is not verified
-  until Phase 5;
+- the funnel's profit assumes tokens transfer like plain ERC-20s. Simulated execution checks this
+  for the loops it runs: a transfer tax shows up as a smaller output, and a pause or blocklist as a
+  revert;
 - there is no competition, so the cycle executes against the snapshot state;
+- pools older than `--max-stale-days` (30) at the snapshot block are left out (Staleness filter);
 - fee sensitivity keeps the stored depths and the same gas.
+
+## Staleness filter
+
+Code: `fetcher/staleness.py`; the filter itself is in `solver/src/graph.cpp`, `oracle/brute.py` and
+`sizing/`. Every pool in a snapshot carries `last_update_ts`, and the header carries
+`block_timestamp`:
+- **V2 / SushiSwap:** `getReserves().blockTimestampLast`, the block time of the pair's last swap,
+  mint, burn or `sync()`. It comes from the call the fetcher already makes.
+- **Uniswap V3:** `observations(slot0.observationIndex).blockTimestamp`, one extra call per pool.
+  The pool writes an observation on the first tick-moving swap of a block, or when in-range
+  liquidity changes. A V3 pool whose swaps all stay inside one tick therefore looks older than
+  its last swap.
+
+The solver, the oracle, `sizing.run` and `validate` take `--max-stale-days` (default 30; `off`
+disables it). They drop pools older than that at the snapshot block and print how many they
+dropped. A snapshot without timestamps is not filtered. The committed snapshot was given its
+timestamps afterwards, read at its own block 26,558,577 (`python -m fetcher.staleness --endpoint
+logs`, 68 requests to Infura, 55 s). Every reserve and sqrtPrice read back matched the snapshot.
+At that block:
+- 14,536 of the 30,975 pools (47%) had not changed for more than 30 days (14,035 of 29,058 V2,
+  501 of 1,917 V3);
+- the median age was 28.4 days.
+
+**Limitation: a fresh timestamp does not prove a pool is tradable.** `sync()`, a donation, or a
+flash swap that borrows and repays one token updates `blockTimestampLast` without the other token
+moving. The WETH/USD pair in Findings is a real case. The filter removes pools nobody has touched;
+it is a first filter, not proof. Simulated execution is the check.
+
+The Path finding table and the benchmarks were measured on every pool that passes the value and
+depth filters. `bench.pathfinding` passes `--max-stale-days off`, and bench subsets carry no
+timestamps, so those numbers reproduce unchanged.
+
+## Simulated execution
+
+Code: `simulate/` (the executor and its driver) and `validate/` (the pipeline). A cycle is
+executed with one `eth_call` at the snapshot block. Nothing is deployed or sent.
+
+**Executor** (`simulate/CycleExecutor.sol`, compiled with solc 0.8.28 through py-solc-x; the
+bytecode is committed as `simulate/CycleExecutor.json` and checked against the source's hash). It
+runs the hops in order:
+- **V2 hop:** transfer the input to the pair, compute `getAmountOut` from what the pair actually
+  received, and call `pair.swap`.
+- **V3 hop:** call `pool.swap` exact-input with TickMath's extreme price limit, and pay in
+  `uniswapV3SwapCallback`, which only the active pool may call (guarded with transient storage).
+- **Outputs:** each hop's output is the executor's balance change, so a transfer fee shows up as
+  a smaller output.
+- **Return values:** the final WETH balance, each hop's output, and gas measured inside the
+  contract (`gasleft()` before and after each hop and around the whole loop).
+- **Failures:** a failing call reverts with `HopFailed(hop, reason)`, where `reason` is the
+  callee's revert data, kept verbatim.
+
+**State override.**
+- The executor's code is placed at a fixed empty address.
+- Its WETH balance is set by overriding WETH9's `balanceOf` mapping slot,
+  keccak(address, 3). Slot 3 was checked on a real holder: `balanceOf` equals the stored value, and
+  every run checks it again.
+- Both endpoints support `stateOverride`: RPC_URL (publicnode) at recent blocks, and LOGS_RPC_URL
+  (Infura) also at block 26,558,577. Publicnode refuses state that old (HTTP 403).
+
+**Transaction gas** = 21,000 + calldata gas (EIP-2028) + the executor's measured gas, or the
+EIP-7623 calldata floor if that is higher. Two parts are not included:
+- **Refunds:** gas refunds are not visible to `gasleft()`, so this is gas before refunds. Refunds
+  can lower it by at most a fifth.
+- **The executor's own entry and exit:** the function dispatch and the encoding of the return data
+  are not measured.
+
+Every hop also includes the executor's two `balanceOf` reads.
+
+**Runs** (`python -m validate`, `python -m validate --fresh`):
+
+| | Block 26,558,577 (committed snapshot) | Block 26,564,177 (fresh) |
+|---|---|---|
+| Endpoint | Infura (archive) | publicnode |
+| RPC requests for simulation | 51 | 8,224 |
+| Time | 14.4 s | 97 s fetch + 650 s simulation |
+| Negative cycles, depth ≥ 1 (all simulated at x*) | 26: 26 executed, 0 profitable | 4,518: 4,496 executed, 672 profitable |
+| After-gas survivors, depth ≥ 0.1 (simulated at x*) | none | 3,681: 2,463 executed, 704 profitable |
+| Model-valid loops among those | 25 + 0: all executed | 2,050 + 171: all executed |
+| V2-only loops: predicted = simulated, to the wei | 12 of 12 (control set) | 12 of 12 control, 16 of 16 in the funnel |
+| V3 model-valid loops, depth ≥ 1: \|predicted − simulated\| / predicted | median 2.1·10⁻⁷, max 7.2·10⁻⁴ | median 2.5·10⁻⁷, max 2.5·10⁻³ |
+| Stale USD loops (top 10, filter off) | 10 revert `UniswapV2: TRANSFER_FAILED` | 10 revert `UniswapV2: TRANSFER_FAILED` |
+
+**What the runs show.**
+- **The V2 sizing is exact.** Every V2-only loop matched to the wei. The control set is every
+  V2-only cycle with k ≤ 3 at depth ≥ 1, profitable or not, at 0.1 WETH.
+- **The V3 model is accurate where the funnel says it is valid.** The largest errors are in loops
+  that cross ticks.
+- **Every revert is in a loop the funnel had already flagged "model not valid"** (fresh run, 1,240
+  reverts). Most are `AS` (1,067) and `UniswapV2: INSUFFICIENT_OUTPUT_AMOUNT` (134): a tiny V3 pool
+  without tick data delivered nothing. For example, the virtual reserves of PROS/PAXG
+  `0xF65B8Fe0…04b5` claim 19.17 PAXG, but the pool holds 0.028 PAXG, so the next hop received 0.
+  The other 39 have empty revert data.
+- **The stale loops revert.** Their USD transfer fails (Findings).
+- **At the main snapshot nothing is profitable after gas.** At the fresh block, model-valid loops
+  executed at a profit (Findings, a volatile block).
+
+**Measured gas per hop** (medians over successful hops; these replace the receipt estimates in the
+funnel through `data/gas_simulated_26558577.json`):
+
+| | Receipt estimate (Phase 4) | Simulated, block 26,558,577 | Simulated, block 26,564,177 |
+|---|---|---|---|
+| V2-style hop | 97,724 | 91,566.5 (34 hops, 61,056–106,038) | 89,841 (5,970 hops, 51,198–106,425) |
+| V3 hop | 113,975.5 | 101,187 (103 hops, 61,630–145,276) | 107,427 (26,584 hops, 63,621–18,993,147) |
+| Overhead per loop (calldata and executor) | none | 6,811 | 9,935 |
+| Two-hop V2 loop (2 × WETH/WBTC) | 216,448 | 185,736 measured | |
+
+The receipt estimate was 6–13% above the simulated medians. The likely reason, not measured, is
+that the sampled receipts include a router's own work (permits, deadline checks, refunds), which
+the executor does not do. The fresh run's V3 maximum is a single tBTC → cbBTC swap
+that crossed many initialized ticks; the median is unaffected. The sizing still treats gas as a
+cost per hop type. The simulated loop's actual transaction gas is in `data/validation_*.json` for
+every loop.
 
 ## Optimisations & benchmarks
 
@@ -506,6 +670,7 @@ block's `Sync` / `Swap` logs to only the pools that changed.
 - All pools are read at the same block.
 - A V3 pool is modelled as a constant-product pool with virtual reserves, valid only while a trade stays within its current price range.
 - Pools worth less than 1 WETH are excluded.
+- Pools whose state is older than 30 days at the snapshot block are excluded by default (Staleness filter).
 - Trade sizing, gas and the findings rest on the further assumptions listed in Trade sizing.
 
 ## Language choice
@@ -550,8 +715,20 @@ cmake --build solver/build
 pytest
 ```
 
+Findings, simulation and validation:
+
+```bash
+make findings                      # python -m sizing.run --gas-file data/gas_simulated_26558577.json
+make validate                      # python -m validate: simulate at block 26558577 (needs LOGS_RPC_URL, an archive node)
+make validate-fresh                # python -m validate --fresh: new snapshot -> solve -> size -> simulate (RPC_URL)
+python -m fetcher.staleness --snapshot data/snapshot_<block>.json --endpoint logs   # add timestamps to an older snapshot
+python -m simulate.executor        # recompile simulate/CycleExecutor.sol (needs py-solc-x)
+```
+
 Linting (optional): `pip install -r requirements-dev.txt` adds pyflakes; run
-`python -m pyflakes fetcher oracle tests bench sizing`.
+`python -m pyflakes fetcher oracle tests bench sizing simulate validate`.
+Recompiling the executor (`python -m simulate.executor`) needs py-solc-x (also in
+`requirements-dev.txt`); simulating uses the committed bytecode.
 
 **Fetch times (measured).** Full discovery reads every pool-creation event since each factory was
 deployed. `eth_getLogs` goes to `LOGS_RPC_URL` (Infura; this plan allows at most 10,000 blocks per

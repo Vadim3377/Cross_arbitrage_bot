@@ -1,0 +1,2786 @@
+{
+ "block": 26558577,
+ "snapshot": "snapshot_26558577.json",
+ "endpoint": "https://mainnet.infura.io/***",
+ "rpc_requests": 51,
+ "seconds": 14.4,
+ "max_stale_days": "30",
+ "control_input_wei": 100000000000000000,
+ "gas_estimate": {
+  "per_hop": {
+   "v2": {
+    "samples": 20,
+    "median_gas_used": 118724.0,
+    "gas_per_hop": 97724.0
+   },
+   "v3_virtual": {
+    "samples": 20,
+    "median_gas_used": 134975.5,
+    "gas_per_hop": 113975.5
+   }
+  },
+  "intrinsic_gas": 21000
+ },
+ "gas_simulated": {
+  "block": 26558577,
+  "base_fee_per_gas": 2067322944,
+  "priority_fee_per_gas": 235569208.0,
+  "intrinsic_gas": 21000,
+  "overhead_gas": 6811.0,
+  "per_hop": {
+   "v3_virtual": {
+    "samples": 103,
+    "gas_per_hop": 101187,
+    "min": 61630,
+    "max": 145276
+   },
+   "v2": {
+    "samples": 34,
+    "gas_per_hop": 91566.5,
+    "min": 61056,
+    "max": 106038
+   }
+  },
+  "overhead_samples": 38,
+  "status": "SIMULATED: medians over eth_call executions of simulate/CycleExecutor.sol at block 26558577"
+ },
+ "funnel_estimated_gas": {
+  "depth_1": {
+   "negative_cycles": 26,
+   "profitable_at_x_star": 26,
+   "profitable_after_gas": 0,
+   "after_gas_model_valid": 0
+  },
+  "depth_0.1": {
+   "negative_cycles": 1065,
+   "profitable_at_x_star": 1065,
+   "profitable_after_gas": 0,
+   "after_gas_model_valid": 0
+  }
+ },
+ "funnel_simulated_gas": {
+  "depth_1": {
+   "negative_cycles": 26,
+   "profitable_at_x_star": 26,
+   "profitable_after_gas": 0,
+   "after_gas_model_valid": 0
+  },
+  "depth_0.1": {
+   "negative_cycles": 1065,
+   "profitable_at_x_star": 1065,
+   "profitable_after_gas": 0,
+   "after_gas_model_valid": 0
+  }
+ },
+ "summaries": {
+  "depth_1": {
+   "all": {
+    "simulated": 26,
+    "executed": 26,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_valid": {
+    "simulated": 25,
+    "executed": 25,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_not_valid": {
+    "simulated": 1,
+    "executed": 1,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   }
+  },
+  "depth_0.1": {
+   "all": {
+    "simulated": 0,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_valid": {
+    "simulated": 0,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_not_valid": {
+    "simulated": 0,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   }
+  },
+  "stale_removed": {
+   "all": {
+    "simulated": 10,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 10,
+    "revert_reasons": {
+     "UniswapV2: TRANSFER_FAILED": 10
+    },
+    "profitable_after_simulated_gas": 0
+   },
+   "model_valid": {
+    "simulated": 0,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_not_valid": {
+    "simulated": 10,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 10,
+    "revert_reasons": {
+     "UniswapV2: TRANSFER_FAILED": 10
+    },
+    "profitable_after_simulated_gas": 0
+   }
+  },
+  "v2_control": {
+   "all": {
+    "simulated": 12,
+    "executed": 12,
+    "exact_match": 12,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_valid": {
+    "simulated": 12,
+    "executed": 12,
+    "exact_match": 12,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   },
+   "model_not_valid": {
+    "simulated": 0,
+    "executed": 0,
+    "exact_match": 0,
+    "reverted": 0,
+    "revert_reasons": {},
+    "profitable_after_simulated_gas": 0
+   }
+  }
+ },
+ "sets": {
+  "depth_1": [
+   {
+    "path": "WETH -> cirBTC -> USDC -> WETH",
+    "pools": [
+     29140,
+     29058,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 122918182570258368,
+    "prediction": "model",
+    "predicted_out_wei": 122930555957065334,
+    "predicted_hop_out": [
+     383290,
+     190767238,
+     122930555957065334
+    ],
+    "simulation": {
+     "amount_in": 122918182570258368,
+     "calldata_gas": 4708,
+     "eip7623_floor_gas": 32770,
+     "ok": true,
+     "final_balance": 122930117305750754,
+     "hop_out": [
+      383290,
+      190766558,
+      122930117305750754
+     ],
+     "hop_gas": [
+      107083,
+      110027,
+      68049
+     ],
+     "execution_gas": 287262,
+     "transaction_gas": 312970
+    },
+    "simulated_out_wei": 122930117305750754,
+    "difference_wei": -438651314580,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -708801421319054
+   },
+   {
+    "path": "WETH -> WBTC -> UNI -> WETH",
+    "pools": [
+     29142,
+     29620,
+     29239
+    ],
+    "dirs": [
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 10096404182698603,
+    "prediction": "model",
+    "predicted_out_wei": 10096862316176027,
+    "predicted_hop_out": [
+     31439,
+     3813437354039642153,
+     10096862316176027
+    ],
+    "simulation": {
+     "amount_in": 10096404182698603,
+     "calldata_gas": 4660,
+     "eip7623_floor_gas": 32650,
+     "ok": true,
+     "final_balance": 10096557526259336,
+     "hop_out": [
+      31439,
+      3813322238704569412,
+      10096557526259336
+     ],
+     "hop_gas": [
+      98734,
+      104288,
+      68417
+     ],
+     "execution_gas": 273542,
+     "transaction_gas": 299202
+    },
+    "simulated_out_wei": 10096557526259336,
+    "difference_wei": -304789916691,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -688876594101971
+   },
+   {
+    "path": "WETH -> WBTC -> USDC -> WETH",
+    "pools": [
+     29142,
+     29657,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 75870101665893635,
+    "prediction": "model",
+    "predicted_out_wei": 75878255044194281,
+    "predicted_hop_out": [
+     236235,
+     117748683,
+     75878255044194281
+    ],
+    "simulation": {
+     "amount_in": 75870101665893635,
+     "calldata_gas": 4708,
+     "eip7623_floor_gas": 32770,
+     "ok": true,
+     "final_balance": 75877964557233636,
+     "hop_out": [
+      236235,
+      117748233,
+      75877964557233636
+     ],
+     "hop_gas": [
+      107420,
+      102012,
+      68049
+     ],
+     "execution_gas": 279584,
+     "transaction_gas": 305292
+    },
+    "simulated_out_wei": 75877964557233636,
+    "difference_wei": -290486960645,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -695191659528383
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29133
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 70077442744729927,
+    "prediction": "model",
+    "predicted_out_wei": 70103525196097838,
+    "predicted_hop_out": [
+     108827657005828794158,
+     108953244,
+     70103525196097838
+    ],
+    "simulation": {
+     "amount_in": 70077442744729927,
+     "calldata_gas": 4684,
+     "eip7623_floor_gas": 32710,
+     "ok": true,
+     "final_balance": 70103524421062091,
+     "hop_out": [
+      108827657005828794101,
+      108953244,
+      70103524421062091
+     ],
+     "hop_gas": [
+      104490,
+      101204,
+      76221
+     ],
+     "execution_gas": 284018,
+     "transaction_gas": 309702
+    },
+    "simulated_out_wei": 70103524421062091,
+    "difference_wei": -775035747,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -687128628926540
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29151
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 53469352292866645,
+    "prediction": "model",
+    "predicted_out_wei": 53478613307893755,
+    "predicted_hop_out": [
+     83040284258847980744,
+     83136114,
+     53478613307893755
+    ],
+    "simulation": {
+     "amount_in": 53469352292866645,
+     "calldata_gas": 4684,
+     "eip7623_floor_gas": 32710,
+     "ok": true,
+     "final_balance": 53478612486719747,
+     "hop_out": [
+      83040284258847979691,
+      83136114,
+      53478612486719747
+     ],
+     "hop_gas": [
+      104474,
+      101204,
+      68045
+     ],
+     "execution_gas": 275826,
+     "transaction_gas": 301510
+    },
+    "simulated_out_wei": 53478612486719747,
+    "difference_wei": -821174008,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -685084818896418
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 115166531570743719,
+    "prediction": "model",
+    "predicted_out_wei": 115211989938726795,
+    "predicted_hop_out": [
+     178823766553448532902,
+     178788988,
+     115211989938726795
+    ],
+    "simulation": {
+     "amount_in": 115166531570743719,
+     "calldata_gas": 4708,
+     "eip7623_floor_gas": 32770,
+     "ok": true,
+     "final_balance": 115211989303084692,
+     "hop_out": [
+      178823766553448532683,
+      178788988,
+      115211989303084692
+     ],
+     "hop_gas": [
+      104460,
+      100989,
+      68049
+     ],
+     "execution_gas": 275601,
+     "transaction_gas": 301309
+    },
+    "simulated_out_wei": 115211989303084692,
+    "difference_wei": -635642103,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -648424399085995
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> WETH",
+    "pools": [
+     29180,
+     29184,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 24740391228186260,
+    "prediction": "model",
+    "predicted_out_wei": 24742491047160254,
+    "predicted_hop_out": [
+     38426429320233015104,
+     38395159,
+     24742491047160254
+    ],
+    "simulation": {
+     "amount_in": 24740391228186260,
+     "calldata_gas": 4684,
+     "eip7623_floor_gas": 32710,
+     "ok": true,
+     "final_balance": 24742490590850218,
+     "hop_out": [
+      38426429320233013752,
+      38395159,
+      24742490590850218
+     ],
+     "hop_gas": [
+      103516,
+      101034,
+      68089
+     ],
+     "execution_gas": 274742,
+     "transaction_gas": 300426
+    },
+    "simulated_out_wei": 24742490590850218,
+    "difference_wei": -456310036,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -689749314992794
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> WETH",
+    "pools": [
+     29180,
+     29186,
+     29133
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 42415087877451607,
+    "prediction": "model",
+    "predicted_out_wei": 42424654049532197,
+    "predicted_hop_out": [
+     65874828541275895987,
+     65931495,
+     42424654049532197
+    ],
+    "simulation": {
+     "amount_in": 42415087877451607,
+     "calldata_gas": 4684,
+     "eip7623_floor_gas": 32710,
+     "ok": true,
+     "final_balance": 42424653377493811,
+     "hop_out": [
+      65874828541275895682,
+      65931495,
+      42424653377493811
+     ],
+     "hop_gas": [
+      104462,
+      101187,
+      76261
+     ],
+     "execution_gas": 284013,
+     "transaction_gas": 309697
+    },
+    "simulated_out_wei": 42424653377493811,
+    "difference_wei": -672038386,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -703633290755740
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> WETH",
+    "pools": [
+     29180,
+     29186,
+     29151
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 8186441895521916,
+    "prediction": "model",
+    "predicted_out_wei": 8186659440448211,
+    "predicted_hop_out": [
+     12715734458683598224,
+     12726676,
+     8186659440448211
+    ],
+    "simulation": {
+     "amount_in": 8186441895521916,
+     "calldata_gas": 4684,
+     "eip7623_floor_gas": 32710,
+     "ok": true,
+     "final_balance": 8186658936804856,
+     "hop_out": [
+      12715734458683598158,
+      12726676,
+      8186658936804856
+     ],
+     "hop_gas": [
+      104456,
+      101187,
+      68045
+     ],
+     "execution_gas": 275791,
+     "transaction_gas": 301475
+    },
+    "simulated_out_wei": 8186658936804856,
+    "difference_wei": -503643355,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -694047370241260
+   },
+   {
+    "path": "WETH -> cirBTC -> WBTC -> UNI -> WETH",
+    "pools": [
+     29140,
+     29134,
+     29620,
+     29239
+    ],
+    "dirs": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 14536560145309508,
+    "prediction": "model",
+    "predicted_out_wei": 14537326445845276,
+    "predicted_hop_out": [
+     45329,
+     45266,
+     5490549138139910549,
+     14537326445845276
+    ],
+    "simulation": {
+     "amount_in": 14536560145309508,
+     "calldata_gas": 6032,
+     "eip7623_floor_gas": 36080,
+     "ok": true,
+     "final_balance": 14536774011157811,
+     "hop_out": [
+      45329,
+      45265,
+      5490340489459726434,
+      14536774011157811
+     ],
+     "hop_gas": [
+      106059,
+      94818,
+      104315,
+      68418
+     ],
+     "execution_gas": 375915,
+     "transaction_gas": 402947
+    },
+    "simulated_out_wei": 14536774011157811,
+    "difference_wei": -552434687465,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -927729618123641
+   },
+   {
+    "path": "WETH -> cirBTC -> WBTC -> USDC -> WETH",
+    "pools": [
+     29140,
+     29134,
+     29657,
+     29117
+    ],
+    "dirs": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 209297257433630023,
+    "prediction": "model",
+    "predicted_out_wei": 209321285788264235,
+    "predicted_hop_out": [
+     652630,
+     651719,
+     324838074,
+     209321285788264235
+    ],
+    "simulation": {
+     "amount_in": 209297257433630023,
+     "calldata_gas": 6080,
+     "eip7623_floor_gas": 36200,
+     "ok": true,
+     "final_balance": 209320215487177843,
+     "hop_out": [
+      652630,
+      651717,
+      324836414,
+      209320215487177843
+     ],
+     "hop_gas": [
+      115745,
+      94818,
+      99487,
+      70862
+     ],
+     "execution_gas": 383217,
+     "transaction_gas": 410297
+    },
+    "simulated_out_wei": 209320215487177843,
+    "difference_wei": -1070301086392,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -921911687741324
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> USDC -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29071,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 114200134816936232,
+    "prediction": "model",
+    "predicted_out_wei": 114244842245504570,
+    "predicted_hop_out": [
+     177323746196999206444,
+     177528371,
+     177288099,
+     114244842245504570
+    ],
+    "simulation": {
+     "amount_in": 114200134816936232,
+     "calldata_gas": 6080,
+     "eip7623_floor_gas": 36200,
+     "ok": true,
+     "final_balance": 114244841538632971,
+     "hop_out": [
+      177323746196999205071,
+      177528371,
+      177288099,
+      114244841538632971
+     ],
+     "hop_gas": [
+      104460,
+      101204,
+      104621,
+      68050
+     ],
+     "execution_gas": 380640,
+     "transaction_gas": 407720
+    },
+    "simulated_out_wei": 114244841538632971,
+    "difference_wei": -706871599,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -894228466516701
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> USDC -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29188,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 93641853758767032,
+    "prediction": "model",
+    "predicted_out_wei": 93671982052129886,
+    "predicted_hop_out": [
+     145411444745171360144,
+     145579246,
+     145361839,
+     93671982052129886
+    ],
+    "simulation": {
+     "amount_in": 93641853758767032,
+     "calldata_gas": 6068,
+     "eip7623_floor_gas": 36170,
+     "ok": true,
+     "final_balance": 93671980603745321,
+     "hop_out": [
+      145411444745171359392,
+      145579246,
+      145361838,
+      93671980603745321
+     ],
+     "hop_gas": [
+      104486,
+      101204,
+      104651,
+      68050
+     ],
+     "execution_gas": 380696,
+     "transaction_gas": 407764
+    },
+    "simulated_out_wei": 93671980603745321,
+    "difference_wei": -1448384565,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -908909670489839
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> cirBTC -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29058,
+     29140
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 25159205686391966,
+    "prediction": "model",
+    "predicted_out_wei": 25161570062096252,
+    "predicted_hop_out": [
+     39076874175409738498,
+     39069275,
+     78478,
+     25161570062096252
+    ],
+    "simulation": {
+     "amount_in": 25159205686391966,
+     "calldata_gas": 6068,
+     "eip7623_floor_gas": 36170,
+     "ok": true,
+     "final_balance": 25161367053197285,
+     "hop_out": [
+      39076874175409738471,
+      39069275,
+      78478,
+      25161367053197285
+     ],
+     "hop_gas": [
+      103516,
+      100989,
+      101071,
+      66722
+     ],
+     "execution_gas": 374603,
+     "transaction_gas": 401671
+    },
+    "simulated_out_wei": 25161367053197285,
+    "difference_wei": -203008898967,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -922843626780673
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> USDT -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29071,
+     29133
+    ],
+    "dirs": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 51861202717849018,
+    "prediction": "model",
+    "predicted_out_wei": 51875484903503029,
+    "predicted_hop_out": [
+     80543167086578048684,
+     80527504,
+     80620513,
+     51875484903503029
+    ],
+    "simulation": {
+     "amount_in": 51861202717849018,
+     "calldata_gas": 6068,
+     "eip7623_floor_gas": 36170,
+     "ok": true,
+     "final_balance": 51875483585206276,
+     "hop_out": [
+      80543167086578047921,
+      80527504,
+      80620512,
+      51875483585206276
+     ],
+     "hop_gas": [
+      104474,
+      100989,
+      104473,
+      76252
+     ],
+     "execution_gas": 388493,
+     "transaction_gas": 415561
+    },
+    "simulated_out_wei": 51875483585206276,
+    "difference_wei": -1318296753,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -942711298220014
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> USDT -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29071,
+     29151
+    ],
+    "dirs": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 23595873538680745,
+    "prediction": "model",
+    "predicted_out_wei": 23597676720431347,
+    "predicted_hop_out": [
+     36648913480403969824,
+     36641786,
+     36684107,
+     23597676720431347
+    ],
+    "simulation": {
+     "amount_in": 23595873538680745,
+     "calldata_gas": 6068,
+     "eip7623_floor_gas": 36170,
+     "ok": true,
+     "final_balance": 23597674849370922,
+     "hop_out": [
+      36648913480403968849,
+      36641786,
+      36684106,
+      23597674849370922
+     ],
+     "hop_gas": [
+      103516,
+      100989,
+      104473,
+      68046
+     ],
+     "execution_gas": 379329,
+     "transaction_gas": 406397
+    },
+    "simulated_out_wei": 23597674849370922,
+    "difference_wei": -1871060425,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -934087151206167
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> USDC -> WETH",
+    "pools": [
+     29180,
+     29186,
+     29071,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 71277480461637040,
+    "prediction": "model",
+    "predicted_out_wei": 71294930803465989,
+    "predicted_hop_out": [
+     110690849688979325254,
+     110786043,
+     110636102,
+     71294930803465989
+    ],
+    "simulation": {
+     "amount_in": 71277480461637040,
+     "calldata_gas": 6068,
+     "eip7623_floor_gas": 36170,
+     "ok": true,
+     "final_balance": 71294930090672287,
+     "hop_out": [
+      110690849688979324509,
+      110786043,
+      110636102,
+      71294930090672287
+     ],
+     "hop_gas": [
+      104490,
+      101187,
+      104621,
+      68050
+     ],
+     "execution_gas": 380653,
+     "transaction_gas": 407721
+    },
+    "simulated_out_wei": 71294930090672287,
+    "difference_wei": -712793702,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -921487862070345
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> USDC -> WETH",
+    "pools": [
+     29180,
+     29186,
+     29188,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 50859793287798275,
+    "prediction": "model",
+    "predicted_out_wei": 50868698295184773,
+    "predicted_hop_out": [
+     78988176546696732035,
+     79056118,
+     78938082,
+     50868698295184773
+    ],
+    "simulation": {
+     "amount_in": 50859793287798275,
+     "calldata_gas": 6056,
+     "eip7623_floor_gas": 36140,
+     "ok": true,
+     "final_balance": 50868696962933495,
+     "hop_out": [
+      78988176546696730695,
+      79056118,
+      78938081,
+      50868696962933495
+     ],
+     "hop_gas": [
+      104474,
+      101187,
+      104651,
+      68050
+     ],
+     "execution_gas": 380667,
+     "transaction_gas": 407723
+    },
+    "simulated_out_wei": 50868696962933495,
+    "difference_wei": -1332251278,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -930038421754676
+   },
+   {
+    "path": "WETH -> cirBTC -> WBTC -> USDT -> USDC -> WETH",
+    "pools": [
+     29140,
+     29134,
+     29172,
+     29071,
+     29117
+    ],
+    "dirs": [
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 6953649933331960,
+    "prediction": "model",
+    "predicted_out_wei": 6953678125628430,
+    "predicted_hop_out": [
+     21683,
+     21653,
+     10805225,
+     10790601,
+     6953678125628430
+    ],
+    "simulation": {
+     "amount_in": 6953649933331960,
+     "calldata_gas": 7440,
+     "eip7623_floor_gas": 39600,
+     "ok": true,
+     "final_balance": 6952805100177063,
+     "hop_out": [
+      21683,
+      21651,
+      10803870,
+      10789247,
+      6952805100177063
+     ],
+     "hop_gas": [
+      106060,
+      89715,
+      102258,
+      102122,
+      68091
+     ],
+     "execution_gas": 470753,
+     "transaction_gas": 499193
+    },
+    "simulated_out_wei": 6952805100177063,
+    "difference_wei": -873025451367,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1150432475188233
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> USDC -> cirBTC -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29071,
+     29058,
+     29140
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 24288928666522471,
+    "prediction": "model",
+    "predicted_out_wei": 24291132695475589,
+    "predicted_hop_out": [
+     37725277998466803396,
+     37768814,
+     37717697,
+     75763,
+     24291132695475589
+    ],
+    "simulation": {
+     "amount_in": 24288928666522471,
+     "calldata_gas": 7440,
+     "eip7623_floor_gas": 39600,
+     "ok": true,
+     "final_balance": 24290808185149862,
+     "hop_out": [
+      37725277998466802208,
+      37768814,
+      37717696,
+      75763,
+      24290808185149862
+     ],
+     "hop_gas": [
+      103517,
+      101204,
+      104620,
+      101072,
+      66723
+     ],
+     "execution_gas": 479643,
+     "transaction_gas": 508083
+    },
+    "simulated_out_wei": 24290808185149862,
+    "difference_wei": -324510325727,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1168180834637225
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> WBTC -> USDC -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29172,
+     29657,
+     29117
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 560013957446819,
+    "prediction": "model",
+    "predicted_out_wei": 560015091767643,
+    "predicted_hop_out": [
+     869872540033027336,
+     870876,
+     1743,
+     869020,
+     560015091767643
+    ],
+    "simulation": {
+     "amount_in": 560013957446819,
+     "calldata_gas": 7440,
+     "eip7623_floor_gas": 39600,
+     "ok": true,
+     "final_balance": 559612448165487,
+     "hop_out": [
+      869872540033026419,
+      870876,
+      1743,
+      868396,
+      559612448165487
+     ],
+     "hop_gas": [
+      95815,
+      101204,
+      95923,
+      102014,
+      68091
+     ],
+     "execution_gas": 465554,
+     "transaction_gas": 493994
+    },
+    "simulated_out_wei": 559612448165487,
+    "difference_wei": -402643602156,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1138016415016420
+   },
+   {
+    "path": "WETH -> DAI -> USDT -> USDC -> cirBTC -> WETH",
+    "pools": [
+     29180,
+     29078,
+     29188,
+     29058,
+     29140
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 5614628748660349,
+    "prediction": "model",
+    "predicted_out_wei": 5614746765615938,
+    "predicted_hop_out": [
+     8721091709349686966,
+     8731156,
+     8718123,
+     17512,
+     5614746765615938
+    ],
+    "simulation": {
+     "amount_in": 5614628748660349,
+     "calldata_gas": 7428,
+     "eip7623_floor_gas": 39570,
+     "ok": true,
+     "final_balance": 5614596543474832,
+     "hop_out": [
+      8721091709349685683,
+      8731156,
+      8718122,
+      17512,
+      5614596543474832
+     ],
+     "hop_gas": [
+      104457,
+      101204,
+      104650,
+      101072,
+      61630
+     ],
+     "execution_gas": 475520,
+     "transaction_gas": 503948
+    },
+    "simulated_out_wei": 5614596543474832,
+    "difference_wei": -150222141106,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1160570099401613
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> cirBTC -> WBTC -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29058,
+     29134,
+     29142
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 22004442047579959,
+    "prediction": "model",
+    "predicted_out_wei": 22006671458706364,
+    "predicted_hop_out": [
+     34177287875775484889,
+     34170641,
+     68638,
+     68542,
+     22006671458706364
+    ],
+    "simulation": {
+     "amount_in": 22004442047579959,
+     "calldata_gas": 7440,
+     "eip7623_floor_gas": 39600,
+     "ok": true,
+     "final_balance": 22006361058314317,
+     "hop_out": [
+      34177287875775484857,
+      34170641,
+      68638,
+      68542,
+      22006361058314317
+     ],
+     "hop_gas": [
+      103517,
+      100989,
+      101070,
+      94820,
+      65207
+     ],
+     "execution_gas": 468110,
+     "transaction_gas": 496550
+    },
+    "simulated_out_wei": 22006361058314317,
+    "difference_wei": -310400392047,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1141582087341242
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> cirBTC -> WBTC -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29058,
+     29134,
+     29163
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 35684228602370031,
+    "prediction": "model",
+    "predicted_out_wei": 35688727776545736,
+    "predicted_hop_out": [
+     55422320941169230947,
+     55411543,
+     111304,
+     111149,
+     35688727776545736
+    ],
+    "simulation": {
+     "amount_in": 35684228602370031,
+     "calldata_gas": 7440,
+     "eip7623_floor_gas": 39600,
+     "ok": true,
+     "final_balance": 35687829131930220,
+     "hop_out": [
+      55422320941169229417,
+      55411543,
+      111304,
+      111147,
+      35687829131930220
+     ],
+     "hop_gas": [
+      104463,
+      100989,
+      101070,
+      94820,
+      65933
+     ],
+     "execution_gas": 469782,
+     "transaction_gas": 498222
+    },
+    "simulated_out_wei": 35687829131930220,
+    "difference_wei": -898644615516,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1143751004193555
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> USD1 -> USDT -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29067,
+     29065,
+     29133
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 39257815328157714,
+    "prediction": "model",
+    "predicted_out_wei": 39266817432392729,
+    "predicted_hop_out": [
+     60971882274739123921,
+     60960025,
+     61026584219236774474,
+     61023538,
+     39266817432392729
+    ],
+    "simulation": {
+     "amount_in": 39257815328157714,
+     "calldata_gas": 7416,
+     "eip7623_floor_gas": 39540,
+     "ok": true,
+     "final_balance": 39266837281597867,
+     "hop_out": [
+      60971882274739123699,
+      60960025,
+      61026616635711091371,
+      61023570,
+      39266837281597867
+     ],
+     "hop_gas": [
+      104463,
+      100989,
+      145276,
+      106903,
+      76263
+     ],
+     "execution_gas": 536401,
+     "transaction_gas": 564817
+    },
+    "simulated_out_wei": 39266837281597867,
+    "difference_wei": 19849205138,
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ],
+    "simulated_net_wei": -1291690683176031
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> USD1 -> USDT -> WETH",
+    "pools": [
+     29180,
+     29085,
+     29067,
+     29065,
+     29151
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual"
+    ],
+    "amount_in_wei": 8049183210682798,
+    "prediction": "model",
+    "predicted_out_wei": 8049427449967625,
+    "predicted_hop_out": [
+     12502540441223607264,
+     12500109,
+     12513881223559068192,
+     12513340,
+     8049427449967625
+    ],
+    "simulation": {
+     "amount_in": 8049183210682798,
+     "calldata_gas": 7416,
+     "eip7623_floor_gas": 39540,
+     "ok": true,
+     "final_balance": 8049425783185510,
+     "hop_out": [
+      12502540441223606330,
+      12500109,
+      12513879898672001775,
+      12513338,
+      8049425783185510
+     ],
+     "hop_gas": [
+      104457,
+      100989,
+      108459,
+      106903,
+      68047
+     ],
+     "execution_gas": 491362,
+     "transaction_gas": 519778
+    },
+    "simulated_out_wei": 8049425783185510,
+    "difference_wei": -1666782115,
+    "flags": [
+     "v3_approx"
+    ],
+    "simulated_net_wei": -1196750104479544
+   }
+  ],
+  "depth_0.1": [],
+  "stale_removed": [
+   {
+    "path": "WETH -> USDC -> DAI -> USD -> WETH",
+    "pools": [
+     29194,
+     29085,
+     3808,
+     10325
+    ],
+    "dirs": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22168605963043911072,
+    "prediction": "model",
+    "predicted_out_wei": 45052347673197811290,
+    "predicted_hop_out": [
+     34371984184,
+     34371572759208292288655,
+     16209647826602,
+     45052347673197811290
+    ],
+    "simulation": {
+     "amount_in": 22168605963043911072,
+     "calldata_gas": 6020,
+     "eip7623_floor_gas": 36050,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 2,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 2
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
+    "pools": [
+     29194,
+     29071,
+     29078,
+     3808,
+     10325
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22168349057103869943,
+    "prediction": "model",
+    "predicted_out_wei": 45047466080927323933,
+    "predicted_hop_out": [
+     34371586159,
+     34411254565,
+     34364010667292775849438,
+     16207849668441,
+     45047466080927323933
+    ],
+    "simulation": {
+     "amount_in": 22168349057103869943,
+     "calldata_gas": 7404,
+     "eip7623_floor_gas": 39510,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDC -> DAI -> USD -> WETH",
+    "pools": [
+     29194,
+     29184,
+     3808,
+     10325
+    ],
+    "dirs": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22167059362660216325,
+    "prediction": "model",
+    "predicted_out_wei": 45045134574464558445,
+    "predicted_hop_out": [
+     34369588029,
+     34360399518269882217185,
+     16206990850013,
+     45045134574464558445
+    ],
+    "simulation": {
+     "amount_in": 22167059362660216325,
+     "calldata_gas": 6008,
+     "eip7623_floor_gas": 36020,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 2,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 2
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
+    "pools": [
+     29194,
+     29071,
+     29186,
+     3808,
+     10325
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22165272593797223734,
+    "prediction": "model",
+    "predicted_out_wei": 45029797736413310124,
+    "predicted_hop_out": [
+     34366819778,
+     34406482688,
+     34336654684939159589252,
+     16201341525650,
+     45029797736413310124
+    ],
+    "simulation": {
+     "amount_in": 22165272593797223734,
+     "calldata_gas": 7404,
+     "eip7623_floor_gas": 39510,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
+    "pools": [
+     29194,
+     29188,
+     29078,
+     3808,
+     10325
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22164831279707678229,
+    "prediction": "model",
+    "predicted_out_wei": 45025438813977653871,
+    "predicted_hop_out": [
+     34366136048,
+     34377105461,
+     34329909143435469395448,
+     16199735933251,
+     45025438813977653871
+    ],
+    "simulation": {
+     "amount_in": 22164831279707678229,
+     "calldata_gas": 7392,
+     "eip7623_floor_gas": 39480,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDT -> DAI -> USD -> WETH",
+    "pools": [
+     29151,
+     29078,
+     3808,
+     10325
+    ],
+    "dirs": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22152887854071708774,
+    "prediction": "model",
+    "predicted_out_wei": 45009663772488015158,
+    "predicted_hop_out": [
+     34352670378,
+     34305508106038221414397,
+     16193925318865,
+     45009663772488015158
+    ],
+    "simulation": {
+     "amount_in": 22152887854071708774,
+     "calldata_gas": 6032,
+     "eip7623_floor_gas": 36080,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 2,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 2
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
+    "pools": [
+     29151,
+     29071,
+     29085,
+     3808,
+     10325
+    ],
+    "dirs": [
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22153171885152477882,
+    "prediction": "model",
+    "predicted_out_wei": 45010095290192379408,
+    "predicted_hop_out": [
+     34353110176,
+     34306585572,
+     34306175349105130813093,
+     16194084263782,
+     45010095290192379408
+    ],
+    "simulation": {
+     "amount_in": 22153171885152477882,
+     "calldata_gas": 7404,
+     "eip7623_floor_gas": 39510,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
+    "pools": [
+     29151,
+     29071,
+     29184,
+     3808,
+     10325
+    ],
+    "dirs": [
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22151623752528652993,
+    "prediction": "model",
+    "predicted_out_wei": 45002883655859569453,
+    "predicted_hop_out": [
+     34350713028,
+     34304191673,
+     34295025939929558431000,
+     16191427945149,
+     45002883655859569453
+    ],
+    "simulation": {
+     "amount_in": 22151623752528652993,
+     "calldata_gas": 7392,
+     "eip7623_floor_gas": 39480,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
+    "pools": [
+     29151,
+     29188,
+     29085,
+     3808,
+     10325
+    ],
+    "dirs": [
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22149489131112938150,
+    "prediction": "model",
+    "predicted_out_wei": 44999475376745197930,
+    "predicted_hop_out": [
+     34347407752,
+     34290167835,
+     34289757913958371618905,
+     16190172553634,
+     44999475376745197930
+    ],
+    "simulation": {
+     "amount_in": 22149489131112938150,
+     "calldata_gas": 7380,
+     "eip7623_floor_gas": 39450,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   },
+   {
+    "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
+    "pools": [
+     29194,
+     29188,
+     29186,
+     3808,
+     10325
+    ],
+    "dirs": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v3_virtual",
+     "v3_virtual",
+     "v3_virtual",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 22161750411421708717,
+    "prediction": "model",
+    "predicted_out_wei": 45007769171498131661,
+    "predicted_hop_out": [
+     34361362841,
+     34372331563,
+     34302578696291535117446,
+     16193227463772,
+     45007769171498131661
+    ],
+    "simulation": {
+     "amount_in": 22161750411421708717,
+     "calldata_gas": 7392,
+     "eip7623_floor_gas": 39480,
+     "ok": false,
+     "rpc_error": "execution reverted",
+     "revert": {
+      "hex": "0x81f89af400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c454400000000000000000000000000000000000000000000000000000000000000000000",
+      "hop": 3,
+      "inner": {
+       "hex": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a556e697377617056323a205452414e534645525f4641494c4544000000000000",
+       "text": "UniswapV2: TRANSFER_FAILED"
+      }
+     },
+     "revert_text": "UniswapV2: TRANSFER_FAILED",
+     "failed_hop": 3
+    },
+    "flags": [
+     "v3_approx",
+     "exceeds_range"
+    ]
+   }
+  ],
+  "v2_control": [
+   {
+    "path": "WETH -> WBTC -> WETH",
+    "pools": [
+     282,
+     20063
+    ],
+    "dirs": [
+     1,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99372915967960280,
+    "predicted_hop_out": [
+     309989,
+     99372915967960280
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 3264,
+     "eip7623_floor_gas": 29160,
+     "ok": true,
+     "final_balance": 99372915967960280,
+     "hop_out": [
+      309989,
+      99372915967960280
+     ],
+     "hop_gas": [
+      96943,
+      62628
+     ],
+     "execution_gas": 161472,
+     "transaction_gas": 185736
+    },
+    "simulated_out_wei": 99372915967960280,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1054814008783592
+   },
+   {
+    "path": "WETH -> WBTC -> WETH",
+    "pools": [
+     20063,
+     282
+    ],
+    "dirs": [
+     1,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99379298653498865,
+    "predicted_hop_out": [
+     310041,
+     99379298653498865
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 3264,
+     "eip7623_floor_gas": 29160,
+     "ok": true,
+     "final_balance": 99379298653498865,
+     "hop_out": [
+      310041,
+      99379298653498865
+     ],
+     "hop_gas": [
+      96557,
+      63014
+     ],
+     "execution_gas": 161472,
+     "transaction_gas": 185736
+    },
+    "simulated_out_wei": 99379298653498865,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1048431323245007
+   },
+   {
+    "path": "WETH -> USDT -> USDC -> WETH",
+    "pools": [
+     1977,
+     5880,
+     19556
+    ],
+    "dirs": [
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 98951043076053738,
+    "predicted_hop_out": [
+     154965280,
+     154034485,
+     98951043076053738
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4636,
+     "eip7623_floor_gas": 32590,
+     "ok": true,
+     "final_balance": 98951043076053738,
+     "hop_out": [
+      154965280,
+      154034485,
+      98951043076053738
+     ],
+     "hop_gas": [
+      105985,
+      103107,
+      65066
+     ],
+     "execution_gas": 276261,
+     "transaction_gas": 301897
+    },
+    "simulated_out_wei": 98951043076053738,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1744193155958606
+   },
+   {
+    "path": "WETH -> USDT -> HEZ -> WETH",
+    "pools": [
+     1977,
+     28540,
+     4470
+    ],
+    "dirs": [
+     0,
+     0,
+     1
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99574839027523013,
+    "predicted_hop_out": [
+     154965280,
+     52907074301348866743,
+     99574839027523013
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4648,
+     "eip7623_floor_gas": 32620,
+     "ok": true,
+     "final_balance": 99574839027523013,
+     "hop_out": [
+      154965280,
+      52907074301348866743,
+      99574839027523013
+     ],
+     "hop_gas": [
+      105985,
+      89814,
+      61056
+     ],
+     "execution_gas": 258958,
+     "transaction_gas": 284606
+    },
+    "simulated_out_wei": 99574839027523013,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1080577896289099
+   },
+   {
+    "path": "WETH -> USDT -> DOGE -> WETH",
+    "pools": [
+     1977,
+     28807,
+     25531
+    ],
+    "dirs": [
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99584784723474556,
+    "predicted_hop_out": [
+     154965280,
+     283172264418,
+     99584784723474556
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4636,
+     "eip7623_floor_gas": 32590,
+     "ok": true,
+     "final_balance": 99584784723474556,
+     "hop_out": [
+      154965280,
+      283172264418,
+      99584784723474556
+     ],
+     "hop_gas": [
+      105985,
+      90388,
+      61594
+     ],
+     "execution_gas": 260070,
+     "transaction_gas": 285706
+    },
+    "simulated_out_wei": 99584784723474556,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1073165381704756
+   },
+   {
+    "path": "WETH -> HEZ -> DAI -> WETH",
+    "pools": [
+     4470,
+     18138,
+     18635
+    ],
+    "dirs": [
+     0,
+     1,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 98571991296722665,
+    "predicted_hop_out": [
+     52780854097292913718,
+     153413519749060813272,
+     98571991296722665
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4648,
+     "eip7623_floor_gas": 32620,
+     "ok": true,
+     "final_balance": 98571991296722665,
+     "hop_out": [
+      52780854097292913718,
+      153413519749060813272,
+      98571991296722665
+     ],
+     "hop_gas": [
+      92745,
+      85871,
+      61615
+     ],
+     "execution_gas": 242334,
+     "transaction_gas": 267982
+    },
+    "simulated_out_wei": 98571991296722665,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -2045142347954599
+   },
+   {
+    "path": "WETH -> HEZ -> USDT -> WETH",
+    "pools": [
+     4470,
+     28540,
+     1977
+    ],
+    "dirs": [
+     0,
+     1,
+     1
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 98541995144479373,
+    "predicted_hop_out": [
+     52780854097292913718,
+     153634397,
+     98541995144479373
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4636,
+     "eip7623_floor_gas": 32590,
+     "ok": true,
+     "final_balance": 98541995144479373,
+     "hop_out": [
+      52780854097292913718,
+      153634397,
+      98541995144479373
+     ],
+     "hop_gas": [
+      92745,
+      98458,
+      65603
+     ],
+     "execution_gas": 258909,
+     "transaction_gas": 284545
+    },
+    "simulated_out_wei": 98541995144479373,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -2113281302911467
+   },
+   {
+    "path": "WETH -> DAI -> HEZ -> WETH",
+    "pools": [
+     18635,
+     18138,
+     4470
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99504304098106307,
+    "predicted_hop_out": [
+     154687944280919641725,
+     52869585010625680387,
+     99504304098106307
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4636,
+     "eip7623_floor_gas": 32590,
+     "ok": true,
+     "final_balance": 99504304098106307,
+     "hop_out": [
+      154687944280919641725,
+      52869585010625680387,
+      99504304098106307
+     ],
+     "hop_gas": [
+      93349,
+      85776,
+      61057
+     ],
+     "execution_gas": 242285,
+     "transaction_gas": 267921
+    },
+    "simulated_out_wei": 99504304098106307,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1112689070149685
+   },
+   {
+    "path": "WETH -> DAI -> USDC -> WETH",
+    "pools": [
+     18635,
+     19044,
+     19556
+    ],
+    "dirs": [
+     1,
+     0,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99150781815372412,
+    "predicted_hop_out": [
+     154687944280919641725,
+     154345419,
+     99150781815372412
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4648,
+     "eip7623_floor_gas": 32620,
+     "ok": true,
+     "final_balance": 99150781815372412,
+     "hop_out": [
+      154687944280919641725,
+      154345419,
+      99150781815372412
+     ],
+     "hop_gas": [
+      93349,
+      99118,
+      65067
+     ],
+     "execution_gas": 259637,
+     "transaction_gas": 285285
+    },
+    "simulated_out_wei": 99150781815372412,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1506198772210908
+   },
+   {
+    "path": "WETH -> USDC -> USDT -> WETH",
+    "pools": [
+     19556,
+     5880,
+     1977
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 99220205429914141,
+    "predicted_hop_out": [
+     154728822,
+     154691806,
+     99220205429914141
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4624,
+     "eip7623_floor_gas": 32560,
+     "ok": true,
+     "final_balance": 99220205429914141,
+     "hop_out": [
+      154728822,
+      154691806,
+      99220205429914141
+     ],
+     "hop_gas": [
+      106038,
+      102468,
+      65603
+     ],
+     "execution_gas": 276212,
+     "transaction_gas": 301836
+    },
+    "simulated_out_wei": 99220205429914141,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1474890325676931
+   },
+   {
+    "path": "WETH -> USDC -> DAI -> WETH",
+    "pools": [
+     19556,
+     19044,
+     18635
+    ],
+    "dirs": [
+     1,
+     1,
+     0
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 98969383432556933,
+    "predicted_hop_out": [
+     154728822,
+     154032036281382841420,
+     98969383432556933
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4636,
+     "eip7623_floor_gas": 32590,
+     "ok": true,
+     "final_balance": 98969383432556933,
+     "hop_out": [
+      154728822,
+      154032036281382841420,
+      98969383432556933
+     ],
+     "hop_gas": [
+      106038,
+      89832,
+      61615
+     ],
+     "execution_gas": 259588,
+     "transaction_gas": 285224
+    },
+    "simulated_out_wei": 98969383432556933,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -1687456678605115
+   },
+   {
+    "path": "WETH -> DOGE -> USDT -> WETH",
+    "pools": [
+     25531,
+     28807,
+     1977
+    ],
+    "dirs": [
+     1,
+     0,
+     1
+    ],
+    "models": [
+     "v2",
+     "v2",
+     "v2"
+    ],
+    "amount_in_wei": 100000000000000000,
+    "prediction": "v2_exact",
+    "predicted_out_wei": 98559813569768561,
+    "predicted_hop_out": [
+     282556360423,
+     153662178,
+     98559813569768561
+    ],
+    "simulation": {
+     "amount_in": 100000000000000000,
+     "calldata_gas": 4624,
+     "eip7623_floor_gas": 32560,
+     "ok": true,
+     "final_balance": 98559813569768561,
+     "hop_out": [
+      282556360423,
+      153662178,
+      98559813569768561
+     ],
+     "hop_gas": [
+      93319,
+      98996,
+      65603
+     ],
+     "execution_gas": 260021,
+     "transaction_gas": 285645
+    },
+    "simulated_out_wei": 98559813569768561,
+    "difference_wei": 0,
+    "flags": [],
+    "simulated_net_wei": -2097996058989479
+   }
+  ]
+ },
+ "fetch_seconds": null
+}

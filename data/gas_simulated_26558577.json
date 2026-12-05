@@ -1,0 +1,23 @@
+{
+ "block": 26558577,
+ "base_fee_per_gas": 2067322944,
+ "priority_fee_per_gas": 235569208.0,
+ "intrinsic_gas": 21000,
+ "overhead_gas": 6811.0,
+ "per_hop": {
+  "v3_virtual": {
+   "samples": 103,
+   "gas_per_hop": 101187,
+   "min": 61630,
+   "max": 145276
+  },
+  "v2": {
+   "samples": 34,
+   "gas_per_hop": 91566.5,
+   "min": 61056,
+   "max": 106038
+  }
+ },
+ "overhead_samples": 38,
+ "status": "SIMULATED: medians over eth_call executions of simulate/CycleExecutor.sol at block 26558577"
+}

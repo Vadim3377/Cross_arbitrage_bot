@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
 <rect width="760" height="470" fill="#ffffff"/>
 <text x="70" y="22" font-size="15" font-weight="600" fill="#1f1f1f">Loops vs pool fees, depth ≥ 0.1 WETH, k ≤ 5</text>
-<text x="70" y="36" fill="#5c5c5c">snapshot 26558577; gas from the pinned block (estimate)</text>
+<text x="70" y="36" fill="#5c5c5c">snapshot 26558577; stale filter 30 days; gas: simulated execution, base fee of the pinned block</text>
 <line x1="70" y1="392.0" x2="640" y2="392.0" stroke="#e4e4e4"/>
 <text x="64" y="396.0" text-anchor="end" fill="#5c5c5c">1</text>
 <line x1="70" y1="322.4" x2="640" y2="322.4" stroke="#e4e4e4"/>
@@ -23,25 +23,25 @@
 <text x="583.0" y="436" text-anchor="middle" fill="#5c5c5c">0%</text>
 <text x="355.0" y="460" text-anchor="middle" fill="#1f1f1f">every pool's fee, as % of its real fee</text>
 <text transform="translate(16,218.0) rotate(-90)" text-anchor="middle" fill="#1f1f1f">cycles</text>
-<polyline points="127.0,160.9 241.0,141.0 355.0,111.5 469.0,82.7 583.0,59.6" fill="none" stroke="#257de0" stroke-width="2"/>
-<circle cx="127.0" cy="160.9" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
-<circle cx="241.0" cy="141.0" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
-<circle cx="355.0" cy="111.5" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
-<circle cx="469.0" cy="82.7" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
-<circle cx="583.0" cy="59.6" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
-<polyline points="127.0,199.9 241.0,197.9 355.0,191.6 469.0,181.4 583.0,142.0" fill="none" stroke="#f47230" stroke-width="2"/>
-<rect x="123.0" y="195.9" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
-<rect x="237.0" y="193.9" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
-<rect x="351.0" y="187.6" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
-<rect x="465.0" y="177.4" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
-<rect x="579.0" y="138.0" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
-<polyline points="127.0,239.9 241.0,234.4 355.0,217.8 469.0,198.7 583.0,152.5" fill="none" stroke="#00b894" stroke-width="2"/>
-<polygon points="127.0,234.9 132.0,239.9 127.0,244.9 122.0,239.9" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
-<polygon points="241.0,229.4 246.0,234.4 241.0,239.4 236.0,234.4" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
-<polygon points="355.0,212.8 360.0,217.8 355.0,222.8 350.0,217.8" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
-<polygon points="469.0,193.7 474.0,198.7 469.0,203.7 464.0,198.7" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
-<polygon points="583.0,147.5 588.0,152.5 583.0,157.5 578.0,152.5" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
-<text x="595.0" y="63.6" fill="#1f1f1f">negative cycles</text>
-<text x="595.0" y="146.0" fill="#1f1f1f">profitable after gas</text>
-<text x="595.0" y="159.0" fill="#1f1f1f">after gas, model valid</text>
+<polyline points="127.0,181.3 241.0,149.9 355.0,114.6 469.0,83.9 583.0,60.1" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="127.0" cy="181.3" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="241.0" cy="149.9" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="355.0" cy="114.6" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="469.0" cy="83.9" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="583.0" cy="60.1" r="4.0" fill="#257de0" stroke="#257de0" stroke-width="1.6"/>
+<polyline points="127.0,418.0 241.0,418.0 355.0,308.2 469.0,224.9 583.0,146.0" fill="none" stroke="#f47230" stroke-width="2"/>
+<rect x="123.0" y="414.0" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="237.0" y="414.0" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="351.0" y="304.2" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="465.0" y="220.9" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<rect x="579.0" y="142.0" width="8.0" height="8.0" fill="#f47230" stroke="#f47230" stroke-width="1.6"/>
+<polyline points="127.0,418.0 241.0,418.0 355.0,314.5 469.0,228.2 583.0,154.2" fill="none" stroke="#00b894" stroke-width="2"/>
+<polygon points="127.0,413.0 132.0,418.0 127.0,423.0 122.0,418.0" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="241.0,413.0 246.0,418.0 241.0,423.0 236.0,418.0" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="355.0,309.5 360.0,314.5 355.0,319.5 350.0,314.5" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="469.0,223.2 474.0,228.2 469.0,233.2 464.0,228.2" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<polygon points="583.0,149.2 588.0,154.2 583.0,159.2 578.0,154.2" fill="#00b894" stroke="#00b894" stroke-width="1.6"/>
+<text x="595.0" y="64.1" fill="#1f1f1f">negative cycles</text>
+<text x="595.0" y="150.0" fill="#1f1f1f">profitable after gas</text>
+<text x="595.0" y="163.0" fill="#1f1f1f">after gas, model valid</text>
 </svg>

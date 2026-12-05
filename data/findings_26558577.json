@@ -6,35 +6,40 @@
   "V3 hops use the virtual-reserve model (flag v3_approx), valid only while the trade stays in the current tick range; each V3 hop's range status is checked from the stored tick data.",
   "V2-style hops are checked with exact on-chain integer getAmountOut (0.3% fee) at floor(x*) and its neighbours.",
   "Gas price = baseFeePerGas of the snapshot block + a priority fee equal to the median paid by the sampled swaps (a real searcher bids through a block builder).",
-  "Gas per hop = median gasUsed of 20 sampled single-swap transactions per pool type minus 21,000; cycle gas = 21,000 + sum over hops. An ESTIMATE, to be replaced by simulated execution (Phase 5).",
+  "Gas = 21,000 + overhead + sum of a per-hop-type cost, from the --gas-file: either medians measured by simulated execution (overhead = calldata and executor work; make findings uses this), or the receipt estimate (median gasUsed of 20 sampled single-swap transactions minus 21,000, no overhead).",
   "The input x* is assumed to be held in WETH (no flash-loan fee).",
-  "Tokens are assumed to transfer like plain ERC-20s (no transfer tax, pause or blocklist); not verified until simulation (Phase 5).",
+  "The funnel assumes tokens transfer like plain ERC-20s (no transfer tax, pause or blocklist); simulated execution (python -m validate) checks this for the loops it executes.",
   "No competition: the cycle is assumed to execute against the snapshot state in the same block.",
-  "Fee sensitivity: depth filters use the stored depths (computed at real fees); gas is unchanged."
+  "Fee sensitivity: depth filters use the stored depths (computed at real fees); gas is unchanged.",
+  "Staleness: pools whose state last changed more than --max-stale-days before the snapshot block are excluded. A recent timestamp does not prove a pool is tradable (sync, donations and one-token flash swaps refresh it), so this is a first filter; simulated execution is the check."
  ],
  "gas": {
   "base_fee_per_gas": 2067322944,
   "priority_fee_per_gas": 235569208.0,
   "intrinsic_gas": 21000,
+  "overhead_gas": 6811.0,
   "per_hop": {
-   "v2": {
-    "samples": 20,
-    "median_gas_used": 118724.0,
-    "gas_per_hop": 97724.0
-   },
    "v3_virtual": {
-    "samples": 20,
-    "median_gas_used": 134975.5,
-    "gas_per_hop": 113975.5
+    "samples": 103,
+    "gas_per_hop": 101187,
+    "min": 61630,
+    "max": 145276
+   },
+   "v2": {
+    "samples": 34,
+    "gas_per_hop": 91566.5,
+    "min": 61056,
+    "max": 106038
    }
   },
-  "status": "ESTIMATE: replace with simulated execution (Phase 5)"
+  "status": "SIMULATED: medians over eth_call executions of simulate/CycleExecutor.sol at block 26558577"
  },
- "gas_file": "gas_26558577.json",
+ "gas_file": "gas_simulated_26558577.json",
  "depth_filters": [
   {
    "min_depth_weth": "1",
    "max_hops": 5,
+   "max_stale_days": "30",
    "counts": {
     "negative_cycles": {
      "cycles": 26,
@@ -162,9 +167,9 @@
       ],
       "x_star_weth": "0.115166531570743719",
       "gross_profit_weth": "0.000045458367983076",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000790321069173676",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000717655610209468",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -213,9 +218,9 @@
       ],
       "x_star_weth": "0.114200134816936232",
       "gross_profit_weth": "0.000044707428568338",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001053546444504766",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000951429297808630",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -255,9 +260,9 @@
       ],
       "x_star_weth": "0.070077442744729927",
       "gross_profit_weth": "0.000026082451367911",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000809696985788841",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000737031526824633",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -306,9 +311,9 @@
       ],
       "x_star_weth": "0.093641853758767032",
       "gross_profit_weth": "0.000030128293362854",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001068125579710250",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000966008433014114",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -357,9 +362,9 @@
       ],
       "x_star_weth": "0.051861202717849018",
       "gross_profit_weth": "0.000014282185654011",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001083971687419093",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000981854540722957",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -408,9 +413,9 @@
       ],
       "x_star_weth": "0.071277480461637040",
       "gross_profit_weth": "0.000017450341828949",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001080803531244155",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000978686384548019",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -468,9 +473,9 @@
       ],
       "x_star_weth": "0.039257815328157714",
       "gross_profit_weth": "0.000009002104235015",
-      "gas_units": 590877,
-      "gas_cost_weth": "0.001360726006097304",
-      "net_profit_weth": "-0.001351723901862289",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.001220157370326377",
       "method": "model",
       "flags": [
        "v3_approx",
@@ -511,9 +516,9 @@
       ],
       "x_star_weth": "0.042415087877451607",
       "gross_profit_weth": "0.000009566172080590",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000826213265076162",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000753547806111954",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -562,9 +567,9 @@
       ],
       "x_star_weth": "0.050859793287798275",
       "gross_profit_weth": "0.000008905007386498",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001089348865686606",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000987231718990470",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -604,9 +609,9 @@
       ],
       "x_star_weth": "0.053469352292866645",
       "gross_profit_weth": "0.000009261015027110",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000826518422129642",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000753852963165434",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -648,9 +653,9 @@
       ],
       "x_star_weth": "0.115166531570743719",
       "gross_profit_weth": "0.000045458367983076",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000790321069173676",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000717655610209468",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -699,9 +704,9 @@
       ],
       "x_star_weth": "0.114200134816936232",
       "gross_profit_weth": "0.000044707428568338",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001053546444504766",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000951429297808630",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -750,9 +755,9 @@
       ],
       "x_star_weth": "0.093641853758767032",
       "gross_profit_weth": "0.000030128293362854",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001068125579710250",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000966008433014114",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -792,9 +797,9 @@
       ],
       "x_star_weth": "0.070077442744729927",
       "gross_profit_weth": "0.000026082451367911",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000809696985788841",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000737031526824633",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -843,9 +848,9 @@
       ],
       "x_star_weth": "0.209297257433630023",
       "gross_profit_weth": "0.000024028354634212",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001074225518438892",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000972108371742756",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -894,9 +899,9 @@
       ],
       "x_star_weth": "0.071277480461637040",
       "gross_profit_weth": "0.000017450341828949",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001080803531244155",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000978686384548019",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -945,9 +950,9 @@
       ],
       "x_star_weth": "0.051861202717849018",
       "gross_profit_weth": "0.000014282185654011",
-      "gas_units": 476902,
-      "gas_cost_weth": "0.001098253873073104",
-      "net_profit_weth": "-0.001083971687419093",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000981854540722957",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -987,9 +992,9 @@
       ],
       "x_star_weth": "0.122918182570258368",
       "gross_profit_weth": "0.000012373386806966",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000823406050349786",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000750740591385578",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -1029,9 +1034,9 @@
       ],
       "x_star_weth": "0.042415087877451607",
       "gross_profit_weth": "0.000009566172080590",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000826213265076162",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000753547806111954",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -1071,9 +1076,9 @@
       ],
       "x_star_weth": "0.053469352292866645",
       "gross_profit_weth": "0.000009261015027110",
-      "gas_units": 362926,
-      "gas_cost_weth": "0.000835779437156752",
-      "net_profit_weth": "-0.000826518422129642",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000753852963165434",
       "method": "model",
       "flags": [
        "v3_approx"
@@ -1083,6 +1088,16 @@
     ],
     "profitable_after_gas_by_net": [],
     "after_gas_model_valid_by_net": []
+   },
+   "without_stale_filter": {
+    "counts": {
+     "negative_cycles": 26,
+     "profitable_at_x_star": 26,
+     "profitable_after_gas": 0,
+     "after_gas_model_valid": 0
+    },
+    "after_gas_removed_by_filter": 0,
+    "removed_intermediate_tokens": []
    },
    "fee_sensitivity": [
     {
@@ -1110,24 +1125,24 @@
      "counts": {
       "negative_cycles": 929,
       "profitable_at_x_star": 929,
-      "profitable_after_gas": 3,
-      "after_gas_model_valid": 1
+      "profitable_after_gas": 4,
+      "after_gas_model_valid": 2
      },
      "intermediate_tokens_after_gas": [
       {
        "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
        "symbol": "WBTC",
-       "cycles": 3
+       "cycles": 4
       },
       {
        "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
        "symbol": "USDC",
-       "cycles": 3
+       "cycles": 4
       },
       {
        "token": "0x72DFB2E44f59C5AD2bAFE84314E5b99a7cd5075E",
        "symbol": "cirBTC",
-       "cycles": 2
+       "cycles": 3
       },
       {
        "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
@@ -1141,34 +1156,34 @@
      "counts": {
       "negative_cycles": 4159,
       "profitable_at_x_star": 4159,
-      "profitable_after_gas": 101,
-      "after_gas_model_valid": 88
+      "profitable_after_gas": 123,
+      "after_gas_model_valid": 106
      },
      "intermediate_tokens_after_gas": [
       {
        "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
        "symbol": "USDC",
-       "cycles": 97
+       "cycles": 115
       },
       {
        "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
        "symbol": "WBTC",
-       "cycles": 89
+       "cycles": 106
       },
       {
        "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
        "symbol": "USDT",
-       "cycles": 76
+       "cycles": 89
       },
       {
-       "token": "0x72DFB2E44f59C5AD2bAFE84314E5b99a7cd5075E",
-       "symbol": "cirBTC",
-       "cycles": 20
+       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+       "symbol": "DAI",
+       "cycles": 29
       },
       {
        "token": "0x4206931337dc273a630d328dA6441786BfaD668f",
        "symbol": "DOGE",
-       "cycles": 18
+       "cycles": 21
       }
      ]
     },
@@ -1177,34 +1192,34 @@
      "counts": {
       "negative_cycles": 11068,
       "profitable_at_x_star": 11068,
-      "profitable_after_gas": 1946,
-      "after_gas_model_valid": 1443
+      "profitable_after_gas": 2165,
+      "after_gas_model_valid": 1598
      },
      "intermediate_tokens_after_gas": [
       {
        "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
        "symbol": "USDC",
-       "cycles": 1724
+       "cycles": 1901
       },
       {
        "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
        "symbol": "USDT",
-       "cycles": 1636
+       "cycles": 1817
       },
       {
        "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
        "symbol": "WBTC",
-       "cycles": 1146
+       "cycles": 1263
       },
       {
        "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
        "symbol": "DAI",
-       "cycles": 667
+       "cycles": 741
       },
       {
        "token": "0x45804880De22913dAFE09f4980848ECE6EcbAf78",
        "symbol": "PAXG",
-       "cycles": 387
+       "cycles": 449
       }
      ]
     }
@@ -1213,38 +1228,39 @@
   {
    "min_depth_weth": "0.1",
    "max_hops": 5,
+   "max_stale_days": "30",
    "counts": {
     "negative_cycles": {
-     "cycles": 2090,
-     "v3_approx": 2040,
-     "exceeds_range": 695,
+     "cycles": 1065,
+     "v3_approx": 1065,
+     "exceeds_range": 228,
      "beyond_tick_data": 0,
      "no_tick_data": 157,
-     "all_v2_exact": 50
+     "all_v2_exact": 0
     },
     "profitable_at_x_star": {
-     "cycles": 2090,
-     "v3_approx": 2040,
-     "exceeds_range": 695,
+     "cycles": 1065,
+     "v3_approx": 1065,
+     "exceeds_range": 228,
      "beyond_tick_data": 0,
      "no_tick_data": 157,
-     "all_v2_exact": 50
+     "all_v2_exact": 0
     },
     "profitable_after_gas": {
-     "cycles": 576,
-     "v3_approx": 546,
-     "exceeds_range": 423,
-     "beyond_tick_data": 0,
-     "no_tick_data": 0,
-     "all_v2_exact": 30
-    },
-    "after_gas_model_valid": {
-     "cycles": 153,
-     "v3_approx": 123,
+     "cycles": 0,
+     "v3_approx": 0,
      "exceeds_range": 0,
      "beyond_tick_data": 0,
      "no_tick_data": 0,
-     "all_v2_exact": 30
+     "all_v2_exact": 0
+    },
+    "after_gas_model_valid": {
+     "cycles": 0,
+     "v3_approx": 0,
+     "exceeds_range": 0,
+     "beyond_tick_data": 0,
+     "no_tick_data": 0,
+     "all_v2_exact": 0
     }
    },
    "intermediate_tokens": {
@@ -1252,228 +1268,63 @@
      {
       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
       "symbol": "USDC",
-      "cycles": 1727
-     },
-     {
-      "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-      "symbol": "DAI",
-      "cycles": 1341
-     },
-     {
-      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-      "symbol": "USDT",
-      "cycles": 1061
-     },
-     {
-      "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-      "symbol": "USD",
-      "cycles": 1024
+      "cycles": 917
      },
      {
       "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
       "symbol": "WBTC",
-      "cycles": 983
+      "cycles": 794
+     },
+     {
+      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "symbol": "USDT",
+      "cycles": 625
+     },
+     {
+      "token": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "symbol": "cbBTC",
+      "cycles": 391
+     },
+     {
+      "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+      "symbol": "DAI",
+      "cycles": 321
      }
     ],
     "profitable_at_x_star": [
      {
       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
       "symbol": "USDC",
-      "cycles": 1727
-     },
-     {
-      "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-      "symbol": "DAI",
-      "cycles": 1341
-     },
-     {
-      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-      "symbol": "USDT",
-      "cycles": 1061
-     },
-     {
-      "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-      "symbol": "USD",
-      "cycles": 1024
+      "cycles": 917
      },
      {
       "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
       "symbol": "WBTC",
-      "cycles": 983
-     }
-    ],
-    "profitable_after_gas": [
-     {
-      "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-      "symbol": "USD",
-      "cycles": 576
-     },
-     {
-      "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-      "symbol": "DAI",
-      "cycles": 572
-     },
-     {
-      "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-      "symbol": "USDC",
-      "cycles": 362
+      "cycles": 794
      },
      {
       "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
       "symbol": "USDT",
-      "cycles": 270
+      "cycles": 625
      },
      {
-      "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-      "symbol": "WBTC",
-      "cycles": 96
-     }
-    ],
-    "after_gas_model_valid": [
-     {
-      "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-      "symbol": "USD",
-      "cycles": 153
+      "token": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "symbol": "cbBTC",
+      "cycles": 391
      },
      {
       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
       "symbol": "DAI",
-      "cycles": 151
-     },
-     {
-      "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-      "symbol": "USDC",
-      "cycles": 113
-     },
-     {
-      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-      "symbol": "USDT",
-      "cycles": 48
-     },
-     {
-      "token": "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2",
-      "symbol": "MKR",
-      "cycles": 26
+      "cycles": 321
      }
-    ]
+    ],
+    "profitable_after_gas": [],
+    "after_gas_model_valid": []
    },
    "top": {
     "negative_cycles_by_weight": [
      {
-      "path": "WETH -> DAI -> USD -> SHARE -> WETH",
-      "hops": [
-       {
-        "pool": "0x60594a405d53811d3BC4766596EFD80fd545A270",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "1.560100054464121072",
-        "from": "WETH",
-        "to": "DAI",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
-       },
-       {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "14.110458106534186021",
-      "gross_profit_weth": "14.629613353133826959",
-      "gas_units": 428147,
-      "gas_cost_weth": "0.000985976366202344",
-      "net_profit_weth": "14.628627376767624615",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.422752269859183
-     },
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> SHARE -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
-       },
-       {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "14.739992279258538672",
-      "gross_profit_weth": "15.266260369533711036",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "15.265011918731592340",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4216828372119092
-     },
-     {
-      "path": "WETH -> USDT -> DAI -> USD -> SHARE -> WETH",
+      "path": "WETH -> USDT -> AAVE -> SKY -> PAS -> WETH",
       "hops": [
        {
         "pool": "0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b",
@@ -1482,242 +1333,185 @@
         "depth_1pct_weth": "2.011720302083145247",
         "from": "WETH",
         "to": "USDT",
-        "v3_status": "exceeds_range"
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
+        "pool": "0x4D1Ad4A9e61Bc0E5529d64F38199cCFca56f5a42",
         "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.289187425510836751",
         "from": "USDT",
-        "to": "DAI",
+        "to": "AAVE",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
+        "pool": "0xf1Cc73197824E2bF8D945627934E65495EBC52C8",
+        "dex": "uniswap_v3",
         "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
+        "depth_1pct_weth": "1.192846679013161593",
+        "from": "AAVE",
+        "to": "SKY",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
+        "pool": "0x1F56377914D6ab31585BDF96146fF925574F7C93",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.102431844498542250",
+        "from": "SKY",
+        "to": "PAS",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
+        "pool": "0xC04D960757B1444bFca6deA218864d1322A33cF7",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.294046951227776850",
+        "from": "PAS",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "14.311535630813948827",
-      "gross_profit_weth": "14.821416205207286276",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "14.820167754405167580",
+      "x_star_weth": "0.045841220418420987",
+      "gross_profit_weth": "0.000189726284042396",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.001039433190518996",
       "method": "model",
       "flags": [
-       "v3_approx",
-       "exceeds_range"
+       "v3_approx"
       ],
-      "sum_w": -1.4216079989926431
+      "sum_w": -0.008260458404171445
      },
      {
-      "path": "WETH -> USDC -> DAI -> USD -> SHARE -> WETH",
+      "path": "WETH -> rETH -> WETH",
       "hops": [
        {
-        "pool": "0xE0554a476A092703abdB3Ef35c80e0D76d32939F",
+        "pool": "0x553e9C493678d8606d6a5ba284643dB2110Df823",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "19.736773679566863142",
+        "depth_1pct_weth": "0.100194418904931797",
         "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
+        "to": "rETH",
+        "v3_status": "no_tick_data"
        },
        {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+        "pool": "0xa4e0faA58465A2D369aa21B3e42d43374c6F9613",
         "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
-       },
-       {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
+        "fee_bps": 5,
+        "depth_1pct_weth": "2.651223630233878973",
+        "from": "rETH",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "14.693744066745912571",
-      "gross_profit_weth": "15.216568228649642766",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "15.215319777847524070",
+      "x_star_weth": "0.080857628353722771",
+      "gross_profit_weth": "0.000329852652502831",
+      "gas_units": 230185,
+      "gas_cost_weth": "0.000530091230008120",
+      "net_profit_weth": "-0.000200238577505289",
       "method": "model",
       "flags": [
        "v3_approx",
-       "exceeds_range"
+       "no_tick_data"
       ],
-      "sum_w": -1.4215629684912496
+      "sum_w": -0.008142253953584172
      },
      {
-      "path": "WETH -> USDC -> DAI -> USD -> SHARE -> WETH",
+      "path": "WETH -> SKY -> PAS -> PASG -> WETH",
       "hops": [
        {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+        "pool": "0x764510aB1d39CF300e7abe8F5B8977D18F290628",
         "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
+        "fee_bps": 30,
+        "depth_1pct_weth": "9.000451702697783967",
         "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
+        "to": "SKY",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
+        "pool": "0x1F56377914D6ab31585BDF96146fF925574F7C93",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.102431844498542250",
+        "from": "SKY",
+        "to": "PAS",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
+        "pool": "0x6Ed39Fa2Db5Ec1B5aEE345f3B7E296AA804d8B6B",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.635940162517104732",
+        "from": "PAS",
+        "to": "PASG",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
+        "pool": "0x93D1DF74317D18550E197c146eD29f178D027265",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.184944047790623412",
+        "from": "PASG",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "14.739329078768089176",
-      "gross_profit_weth": "15.262862673694018887",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "15.261614222891900191",
+      "x_star_weth": "0.046673895428116534",
+      "gross_profit_weth": "0.000186027703138981",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000810109023237987",
       "method": "model",
       "flags": [
-       "v3_approx",
-       "exceeds_range"
+       "v3_approx"
       ],
-      "sum_w": -1.421502137455784
+      "sum_w": -0.007955537421294956
      },
      {
-      "path": "WETH -> USDC -> DAI -> USD -> SHARE -> WETH",
+      "path": "WETH -> SKY -> PAS -> WETH",
       "hops": [
        {
-        "pool": "0xE0554a476A092703abdB3Ef35c80e0D76d32939F",
+        "pool": "0x764510aB1d39CF300e7abe8F5B8977D18F290628",
         "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "19.736773679566863142",
+        "fee_bps": 30,
+        "depth_1pct_weth": "9.000451702697783967",
         "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
+        "to": "SKY",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
+        "pool": "0x1F56377914D6ab31585BDF96146fF925574F7C93",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.102431844498542250",
+        "from": "SKY",
+        "to": "PAS",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
-       },
-       {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
+        "pool": "0xC04D960757B1444bFca6deA218864d1322A33cF7",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.294046951227776850",
+        "from": "PAS",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "14.693076678744527610",
-      "gross_profit_weth": "15.213174945785646167",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "15.211926494983527471",
+      "x_star_weth": "0.059236251485246125",
+      "gross_profit_weth": "0.000235231067885487",
+      "gas_units": 331372,
+      "gas_cost_weth": "0.000763113978192544",
+      "net_profit_weth": "-0.000527882910307057",
       "method": "model",
       "flags": [
-       "v3_approx",
-       "exceeds_range"
+       "v3_approx"
       ],
-      "sum_w": -1.4213822687351243
+      "sum_w": -0.007926404380919294
      },
      {
-      "path": "WETH -> USDT -> DAI -> USD -> SHARE -> WETH",
+      "path": "WETH -> USDT -> AAVE -> SKY -> PAS -> WETH",
       "hops": [
        {
         "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
@@ -1726,120 +1520,58 @@
         "depth_1pct_weth": "75.107691093544356026",
         "from": "WETH",
         "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
-       },
-       {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "14.733112899156163549",
-      "gross_profit_weth": "15.251980044546660579",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "15.250731593744541883",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4212056351621047
-     },
-     {
-      "path": "WETH -> USDT -> DAI -> USD -> SHARE -> WETH",
-      "hops": [
-       {
-        "pool": "0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b",
+        "pool": "0x4D1Ad4A9e61Bc0E5529d64F38199cCFca56f5a42",
         "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "2.011720302083145247",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "3.608519147840909257",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.289187425510836751",
         "from": "USDT",
-        "to": "DAI",
-        "v3_status": "exceeds_range"
+        "to": "AAVE",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
+        "pool": "0xf1Cc73197824E2bF8D945627934E65495EBC52C8",
+        "dex": "uniswap_v3",
         "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
+        "depth_1pct_weth": "1.192846679013161593",
+        "from": "AAVE",
+        "to": "SKY",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
+        "pool": "0x1F56377914D6ab31585BDF96146fF925574F7C93",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.102431844498542250",
+        "from": "SKY",
+        "to": "PAS",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
+        "pool": "0xC04D960757B1444bFca6deA218864d1322A33cF7",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.294046951227776850",
+        "from": "PAS",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "14.310098725362814878",
-      "gross_profit_weth": "14.812544400643901785",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "14.811295949841783089",
+      "x_star_weth": "0.044645134522978483",
+      "gross_profit_weth": "0.000175757899111541",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.001053401575449851",
       "method": "model",
       "flags": [
-       "v3_approx",
-       "exceeds_range"
+       "v3_approx"
       ],
-      "sum_w": -1.4211009866153024
+      "sum_w": -0.007858094573633068
      },
      {
-      "path": "WETH -> WBTC -> USDC -> DAI -> USD -> WETH",
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> HLX -> WETH",
       "hops": [
        {
         "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
@@ -1848,181 +1580,590 @@
         "depth_1pct_weth": "4.649188476350012552",
         "from": "WETH",
         "to": "WBTC",
-        "v3_status": "exceeds_range"
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x9a772018FbD77fcD2d25657e5C547BAfF3Fd7D16",
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "0.103961422212834587",
-        "from": "WBTC",
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
         "to": "USDC",
         "v3_status": "exceeds_range"
        },
        {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+        "pool": "0x2c2226A6381e68A86c1A8DCb8D9fDaB050959dD5",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.643572588807625161",
+        "from": "USDC",
+        "to": "HLX",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x07294086D6A7215797260301a41a69126f37323F",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.266259049480424695",
+        "from": "HLX",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.086367675862783928",
+      "gross_profit_weth": "0.000332795906708234",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000896363567853158",
+      "method": "model",
+      "flags": [
+       "v3_approx",
+       "exceeds_range"
+      ],
+      "sum_w": -0.007691682645148745
+     },
+     {
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> HLX -> WETH",
+      "hops": [
+       {
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
+        "depth_1pct_weth": "4.649188476350012552",
+        "from": "WETH",
+        "to": "WBTC",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
+        "pool": "0x0da6253560822973185297d5f32fF8fA38243Afe",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "3.529958438624602129",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "no_tick_data"
        },
        {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
+        "to": "USDC",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x2c2226A6381e68A86c1A8DCb8D9fDaB050959dD5",
+        "dex": "uniswap_v3",
         "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
+        "depth_1pct_weth": "0.643572588807625161",
+        "from": "USDC",
+        "to": "HLX",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x07294086D6A7215797260301a41a69126f37323F",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.266259049480424695",
+        "from": "HLX",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "10.746067528703935696",
-      "gross_profit_weth": "11.120473200769566215",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "11.119187325667085367",
+      "x_star_weth": "0.080095871833422098",
+      "gross_profit_weth": "0.000295291197299924",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000933868277261468",
       "method": "model",
       "flags": [
        "v3_approx",
+       "no_tick_data",
        "exceeds_range"
       ],
-      "sum_w": -1.420835543154885
+      "sum_w": -0.00735988500965945
      },
      {
-      "path": "WETH -> USDT -> DAI -> USD -> SHARE -> WETH",
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> HLX -> WETH",
       "hops": [
        {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
+        "pool": "0x4585FE77225b41b697C938B018E2Ac67Ac5a20c0",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
+        "depth_1pct_weth": "409.691840166872090055",
         "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
+        "to": "WBTC",
+        "v3_status": "within_range"
        },
        {
-        "pool": "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "3.608519147840909257",
-        "from": "USDT",
-        "to": "DAI",
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
+        "to": "USDC",
         "v3_status": "exceeds_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
+        "pool": "0x2c2226A6381e68A86c1A8DCb8D9fDaB050959dD5",
+        "dex": "uniswap_v3",
         "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
+        "depth_1pct_weth": "0.643572588807625161",
+        "from": "USDC",
+        "to": "HLX",
+        "v3_status": "exceeds_range"
        },
        {
-        "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-        "dex": "uniswap_v2",
+        "pool": "0x07294086D6A7215797260301a41a69126f37323F",
+        "dex": "uniswap_v3",
         "fee_bps": 30,
-        "depth_1pct_weth": "6.339906665281961678",
-        "from": "USD",
-        "to": "SHARE",
-        "v3_status": null
-       },
-       {
-        "pool": "0x78612ae1f88BdF52FD8fE4c1844820716Bf82D91",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.927437133150602746",
-        "from": "SHARE",
+        "depth_1pct_weth": "0.266259049480424695",
+        "from": "HLX",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "14.731804923693452209",
-      "gross_profit_weth": "15.243026236668975139",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "15.241777785866856443",
+      "x_star_weth": "0.078765194977435128",
+      "gross_profit_weth": "0.000269913804753853",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000959245669807539",
       "method": "model",
       "flags": [
        "v3_approx",
        "exceeds_range"
       ],
-      "sum_w": -1.420698622784764
+      "sum_w": -0.006841915042123503
+     },
+     {
+      "path": "WETH -> AAVE -> SKY -> PAS -> PASG -> WETH",
+      "hops": [
+       {
+        "pool": "0x4674abc5796e1334B5075326b39B748bee9EaA34",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "8.624621492103973343",
+        "from": "WETH",
+        "to": "AAVE",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xf1Cc73197824E2bF8D945627934E65495EBC52C8",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "1.192846679013161593",
+        "from": "AAVE",
+        "to": "SKY",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x1F56377914D6ab31585BDF96146fF925574F7C93",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.102431844498542250",
+        "from": "SKY",
+        "to": "PAS",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x6Ed39Fa2Db5Ec1B5aEE345f3B7E296AA804d8B6B",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.635940162517104732",
+        "from": "PAS",
+        "to": "PASG",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x93D1DF74317D18550E197c146eD29f178D027265",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.184944047790623412",
+        "from": "PASG",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.037564746376632989",
+      "gross_profit_weth": "0.000126633317555269",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.001102526157006123",
+      "method": "model",
+      "flags": [
+       "v3_approx"
+      ],
+      "sum_w": -0.0067307975409667264
+     },
+     {
+      "path": "WETH -> AAVE -> SKY -> PAS -> WETH",
+      "hops": [
+       {
+        "pool": "0x4674abc5796e1334B5075326b39B748bee9EaA34",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "8.624621492103973343",
+        "from": "WETH",
+        "to": "AAVE",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xf1Cc73197824E2bF8D945627934E65495EBC52C8",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "1.192846679013161593",
+        "from": "AAVE",
+        "to": "SKY",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x1F56377914D6ab31585BDF96146fF925574F7C93",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.102431844498542250",
+        "from": "SKY",
+        "to": "PAS",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xC04D960757B1444bFca6deA218864d1322A33cF7",
+        "dex": "uniswap_v3",
+        "fee_bps": 100,
+        "depth_1pct_weth": "0.294046951227776850",
+        "from": "PAS",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.047005179267642924",
+      "gross_profit_weth": "0.000157770654497836",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000838366071879132",
+      "method": "model",
+      "flags": [
+       "v3_approx"
+      ],
+      "sum_w": -0.006701664500591065
      }
     ],
     "profitable_at_x_star_by_gross": [
      {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
+      "path": "WETH -> cirBTC -> WBTC -> cbBTC -> USDC -> WETH",
       "hops": [
        {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+        "pool": "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "23.407345643762041483",
+        "from": "WETH",
+        "to": "cirBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xccEeF8a17d01E0097bD1AB51687754C86456363B",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "1405.379573697156095435",
+        "from": "cirBTC",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
         "to": "USDC",
         "v3_status": "exceeds_range"
        },
        {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+        "pool": "0xE0554a476A092703abdB3Ef35c80e0D76d32939F",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
+        "depth_1pct_weth": "20.400075777353476615",
         "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "22.168605963043911072",
-      "gross_profit_weth": "22.883741710153900218",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.882718307184443570",
+      "x_star_weth": "0.160840598198826428",
+      "gross_profit_weth": "0.000400269098926441",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000828890375634951",
       "method": "model",
       "flags": [
        "v3_approx",
        "exceeds_range"
       ],
-      "sum_w": -1.418295906175187
+      "sum_w": -0.004971031839716034
      },
      {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> WETH",
       "hops": [
        {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "4.649188476350012552",
+        "from": "WETH",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
+        "to": "USDC",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0xE0554a476A092703abdB3Ef35c80e0D76d32939F",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "20.400075777353476615",
+        "from": "USDC",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.151849458662518523",
+      "gross_profit_weth": "0.000376776470264033",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000619360256112935",
+      "method": "model",
+      "flags": [
+       "v3_approx",
+       "exceeds_range"
+      ],
+      "sum_w": -0.004956353576151429
+     },
+     {
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> HLX -> WETH",
+      "hops": [
+       {
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "4.649188476350012552",
         "from": "WETH",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
+        "to": "USDC",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x2c2226A6381e68A86c1A8DCb8D9fDaB050959dD5",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.643572588807625161",
+        "from": "USDC",
+        "to": "HLX",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x07294086D6A7215797260301a41a69126f37323F",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.266259049480424695",
+        "from": "HLX",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.086367675862783928",
+      "gross_profit_weth": "0.000332795906708234",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000896363567853158",
+      "method": "model",
+      "flags": [
+       "v3_approx",
+       "exceeds_range"
+      ],
+      "sum_w": -0.007691682645148745
+     },
+     {
+      "path": "WETH -> rETH -> WETH",
+      "hops": [
+       {
+        "pool": "0x553e9C493678d8606d6a5ba284643dB2110Df823",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "0.100194418904931797",
+        "from": "WETH",
+        "to": "rETH",
+        "v3_status": "no_tick_data"
+       },
+       {
+        "pool": "0xa4e0faA58465A2D369aa21B3e42d43374c6F9613",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "2.651223630233878973",
+        "from": "rETH",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.080857628353722771",
+      "gross_profit_weth": "0.000329852652502831",
+      "gas_units": 230185,
+      "gas_cost_weth": "0.000530091230008120",
+      "net_profit_weth": "-0.000200238577505289",
+      "method": "model",
+      "flags": [
+       "v3_approx",
+       "no_tick_data"
+      ],
+      "sum_w": -0.008142253953584172
+     },
+     {
+      "path": "WETH -> cirBTC -> WBTC -> cbBTC -> USDC -> WETH",
+      "hops": [
+       {
+        "pool": "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "23.407345643762041483",
+        "from": "WETH",
+        "to": "cirBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xccEeF8a17d01E0097bD1AB51687754C86456363B",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "1405.379573697156095435",
+        "from": "cirBTC",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x0da6253560822973185297d5f32fF8fA38243Afe",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "3.529958438624602129",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "no_tick_data"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
+        "to": "USDC",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0xE0554a476A092703abdB3Ef35c80e0D76d32939F",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "20.400075777353476615",
+        "from": "USDC",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.137444664327325103",
+      "gross_profit_weth": "0.000319189049036612",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000909970425524780",
+      "method": "model",
+      "flags": [
+       "v3_approx",
+       "no_tick_data",
+       "exceeds_range"
+      ],
+      "sum_w": -0.004639234204226739
+     },
+     {
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> USDT -> WETH",
+      "hops": [
+       {
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "4.649188476350012552",
+        "from": "WETH",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
         "to": "USDC",
         "v3_status": "exceeds_range"
        },
@@ -2036,106 +2177,169 @@
         "v3_status": "within_range"
        },
        {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
+        "pool": "0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
+        "depth_1pct_weth": "2.424665546197969829",
         "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "22.168349057103869943",
-      "gross_profit_weth": "22.879117023823453990",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.877831148720973142",
+      "x_star_weth": "0.129542642460980944",
+      "gross_profit_weth": "0.000305937626726191",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000923221847835201",
       "method": "model",
       "flags": [
        "v3_approx",
        "exceeds_range"
       ],
-      "sum_w": -1.4181023644591466
+      "sum_w": -0.004717781358717588
      },
      {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> WETH",
       "hops": [
        {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "4.649188476350012552",
+        "from": "WETH",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x0da6253560822973185297d5f32fF8fA38243Afe",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
+        "depth_1pct_weth": "3.529958438624602129",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "no_tick_data"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
         "to": "USDC",
         "v3_status": "exceeds_range"
        },
        {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
+        "pool": "0xE0554a476A092703abdB3Ef35c80e0D76d32939F",
         "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
+        "fee_bps": 1,
+        "depth_1pct_weth": "20.400075777353476615",
         "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "22.167059362660216325",
-      "gross_profit_weth": "22.878075211804342120",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.877051808834885472",
+      "x_star_weth": "0.130317183987626166",
+      "gross_profit_weth": "0.000301678201206108",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000694458525170860",
       "method": "model",
       "flags": [
        "v3_approx",
+       "no_tick_data",
        "exceeds_range"
       ],
-      "sum_w": -1.4181152064190616
+      "sum_w": -0.004624555940662134
      },
      {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> HLX -> WETH",
       "hops": [
        {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "4.649188476350012552",
+        "from": "WETH",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x0da6253560822973185297d5f32fF8fA38243Afe",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
+        "depth_1pct_weth": "3.529958438624602129",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "no_tick_data"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
+        "to": "USDC",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x2c2226A6381e68A86c1A8DCb8D9fDaB050959dD5",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.643572588807625161",
+        "from": "USDC",
+        "to": "HLX",
+        "v3_status": "exceeds_range"
+       },
+       {
+        "pool": "0x07294086D6A7215797260301a41a69126f37323F",
+        "dex": "uniswap_v3",
+        "fee_bps": 30,
+        "depth_1pct_weth": "0.266259049480424695",
+        "from": "HLX",
+        "to": "WETH",
+        "v3_status": "within_range"
+       }
+      ],
+      "x_star_weth": "0.080095871833422098",
+      "gross_profit_weth": "0.000295291197299924",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000933868277261468",
+      "method": "model",
+      "flags": [
+       "v3_approx",
+       "no_tick_data",
+       "exceeds_range"
+      ],
+      "sum_w": -0.00735988500965945
+     },
+     {
+      "path": "WETH -> WBTC -> cbBTC -> USDC -> USDT -> WETH",
+      "hops": [
+       {
+        "pool": "0xe6ff8b9A37B0fab776134636D9981Aa778c4e718",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "4.649188476350012552",
         "from": "WETH",
+        "to": "WBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0xe8f7c89C5eFa061e340f2d2F206EC78FD8f7e124",
+        "dex": "uniswap_v3",
+        "fee_bps": 1,
+        "depth_1pct_weth": "3182.838942416115283884",
+        "from": "WBTC",
+        "to": "cbBTC",
+        "v3_status": "within_range"
+       },
+       {
+        "pool": "0x54E58c986818903d2d86dAfE03f5F5E6C2cA6710",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.185738935424402421",
+        "from": "cbBTC",
         "to": "USDC",
         "v3_status": "exceeds_range"
        },
@@ -2149,1604 +2353,115 @@
         "v3_status": "within_range"
        },
        {
-        "pool": "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "3.608519147840909257",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.165272593797223734",
-      "gross_profit_weth": "22.864525142616086390",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.863239267513605542",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4175953520818059
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "185.000685709101969023",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.164831279707678229",
-      "gross_profit_weth": "22.860607534269975642",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.859321659167494794",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4174415617357017
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
         "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
         "dex": "uniswap_v3",
         "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "669.378136821394573872",
+        "depth_1pct_weth": "76.927223493492143899",
         "from": "USDT",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
         "to": "WETH",
-        "v3_status": null
+        "v3_status": "within_range"
        }
       ],
-      "x_star_weth": "22.153171885152477882",
-      "gross_profit_weth": "22.856923405039901526",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.855637529937420678",
+      "x_star_weth": "0.133881836741838428",
+      "gross_profit_weth": "0.000289490945912627",
+      "gas_units": 533746,
+      "gas_cost_weth": "0.001229159474561392",
+      "net_profit_weth": "-0.000939668528648765",
       "method": "model",
       "flags": [
        "v3_approx",
        "exceeds_range"
       ],
-      "sum_w": -1.417812235840758
+      "sum_w": -0.004319905106555666
      },
      {
-      "path": "WETH -> USDT -> DAI -> USD -> WETH",
+      "path": "WETH -> cirBTC -> WBTC -> BTC+ -> WETH",
       "hops": [
        {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
+        "pool": "0xe12959C09E80F3228c52C517CF70ea6Eb13D5e10",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
+        "depth_1pct_weth": "23.407345643762041483",
+        "from": "WETH",
+        "to": "cirBTC",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.152887854071708774",
-      "gross_profit_weth": "22.856775918416306384",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.855752515446849736",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4178187041253825
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
+        "pool": "0xccEeF8a17d01E0097bD1AB51687754C86456363B",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "669.378136821394573872",
-        "from": "USDT",
-        "to": "USDC",
+        "depth_1pct_weth": "1405.379573697156095435",
+        "from": "cirBTC",
+        "to": "WBTC",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.151623752528652993",
-      "gross_profit_weth": "22.851259903330916460",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.849974028228435612",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4176315360846328
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "61.509933313597648501",
-        "from": "USDT",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
+        "pool": "0xE16D2f4B93669a514ce2D5495fF28Ca028F5E8F4",
         "dex": "uniswap_v3",
         "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
+        "depth_1pct_weth": "0.438739597712061176",
+        "from": "WBTC",
+        "to": "BTC+",
         "v3_status": "within_range"
        },
        {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
+        "pool": "0xbF7A2BE94Ac0e6E0cD91A4D3698c13c679A751eb",
+        "dex": "uniswap_v3",
+        "fee_bps": 5,
+        "depth_1pct_weth": "0.331605083572663923",
+        "from": "BTC+",
         "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.149489131112938150",
-      "gross_profit_weth": "22.849986245632259780",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.848700370529778932",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4176727984815027
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "185.000685709101969023",
-        "from": "USDC",
-        "to": "USDT",
         "v3_status": "within_range"
-       },
-       {
-        "pool": "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "3.608519147840909257",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
        }
       ],
-      "x_star_weth": "22.161750411421708717",
-      "gross_profit_weth": "22.846018760076422944",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.844732884973942096",
+      "x_star_weth": "0.103328338153224594",
+      "gross_profit_weth": "0.000288368153754243",
+      "gas_units": 432559,
+      "gas_cost_weth": "0.000996136726376968",
+      "net_profit_weth": "-0.000707768572622725",
       "method": "model",
       "flags": [
-       "v3_approx",
-       "exceeds_range"
+       "v3_approx"
       ],
-      "sum_w": -1.416934549358361
+      "sum_w": -0.005573814848269798
      }
     ],
-    "profitable_after_gas_by_net": [
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.168605963043911072",
-      "gross_profit_weth": "22.883741710153900218",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.882718307184443570",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.418295906175187
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "13834.838869162956162880",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.168349057103869943",
-      "gross_profit_weth": "22.879117023823453990",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.877831148720973142",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4181023644591466
-     },
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.167059362660216325",
-      "gross_profit_weth": "22.878075211804342120",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.877051808834885472",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4181152064190616
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "13834.838869162956162880",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "3.608519147840909257",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.165272593797223734",
-      "gross_profit_weth": "22.864525142616086390",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.863239267513605542",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4175953520818059
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "185.000685709101969023",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.164831279707678229",
-      "gross_profit_weth": "22.860607534269975642",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.859321659167494794",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4174415617357017
-     },
-     {
-      "path": "WETH -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.152887854071708774",
-      "gross_profit_weth": "22.856775918416306384",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.855752515446849736",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4178187041253825
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "669.378136821394573872",
-        "from": "USDT",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.153171885152477882",
-      "gross_profit_weth": "22.856923405039901526",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.855637529937420678",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.417812235840758
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "669.378136821394573872",
-        "from": "USDT",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.151623752528652993",
-      "gross_profit_weth": "22.851259903330916460",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.849974028228435612",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4176315360846328
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "75.107691093544356026",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "61.509933313597648501",
-        "from": "USDT",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.149489131112938150",
-      "gross_profit_weth": "22.849986245632259780",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.848700370529778932",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.4176727984815027
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "142.014646548424800586",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "185.000685709101969023",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x6f48ECa74B38d2936B02ab603FF4e36A6C0E3A77",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "3.608519147840909257",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "exceeds_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.161750411421708717",
-      "gross_profit_weth": "22.846018760076422944",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.844732884973942096",
-      "method": "model",
-      "flags": [
-       "v3_approx",
-       "exceeds_range"
-      ],
-      "sum_w": -1.416934549358361
-     }
-    ],
-    "after_gas_model_valid_by_net": [
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "485.421926431182992338",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.180855436992193281",
-      "gross_profit_weth": "22.836926323213938134",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.835902920244481486",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4156560256471895
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "485.421926431182992338",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "13834.838869162956162880",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.180595010410846122",
-      "gross_profit_weth": "22.832302046229185978",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.831016171126705130",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4154624839311492
-     },
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "485.421926431182992338",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.179304156992755783",
-      "gross_profit_weth": "22.831262276159719656",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.830238873190263008",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4154753258910642
-     },
-     {
-      "path": "WETH -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "350.581926931839383245",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.178773653048219447",
-      "gross_profit_weth": "22.829586439045466981",
-      "gas_units": 444399,
-      "gas_cost_weth": "0.001023402969456648",
-      "net_profit_weth": "22.828563036076010333",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4154251252222974
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "350.581926931839383245",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "669.378136821394573872",
-        "from": "USDT",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.179058334108499645",
-      "gross_profit_weth": "22.829733908697277013",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.828448033594796165",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.415418656937673
-     },
-     {
-      "path": "WETH -> USDT -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "350.581926931839383245",
-        "from": "WETH",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "669.378136821394573872",
-        "from": "USDT",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.177506521806172635",
-      "gross_profit_weth": "22.824070499601629451",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.822784624499148603",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4152379571815477
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8",
-        "dex": "uniswap_v3",
-        "fee_bps": 30,
-        "depth_1pct_weth": "485.421926431182992338",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x7858E59e0C01EA06Df3aF3D20aC7B0003275D4Bf",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "185.000685709101969023",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.177062392353182626",
-      "gross_profit_weth": "22.813798135729512970",
-      "gas_units": 558374,
-      "gas_cost_weth": "0.001285875102480848",
-      "net_profit_weth": "22.812512260627032122",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4148016812077042
-     },
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "26.096794349564918406",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": null
-       },
-       {
-        "pool": "0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "393.199216940402889405",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.094053036784128150",
-      "gross_profit_weth": "22.743972608549150887",
-      "gas_units": 428147,
-      "gas_cost_weth": "0.000985976366202344",
-      "net_profit_weth": "22.742986632182948543",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4154961743559422
-     },
-     {
-      "path": "WETH -> USDC -> USDT -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "26.096794349564918406",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": null
-       },
-       {
-        "pool": "0x3416cF6C708Da44DB2624D63ea0AAef7113527C6",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "13834.838869162956162880",
-        "from": "USDC",
-        "to": "USDT",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x48DA0965ab2d2cbf1C17C09cFB5Cbe67Ad5B1406",
-        "dex": "uniswap_v3",
-        "fee_bps": 1,
-        "depth_1pct_weth": "179.594530305626391917",
-        "from": "USDT",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.093777812498358007",
-      "gross_profit_weth": "22.739350538027290165",
-      "gas_units": 542123,
-      "gas_cost_weth": "0.001248450802118696",
-      "net_profit_weth": "22.738102087225171469",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4153026326399019
-     },
-     {
-      "path": "WETH -> USDC -> DAI -> USD -> WETH",
-      "hops": [
-       {
-        "pool": "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "26.096794349564918406",
-        "from": "WETH",
-        "to": "USDC",
-        "v3_status": null
-       },
-       {
-        "pool": "0x6c6Bc977E13Df9b0de53b251522280BB72383700",
-        "dex": "uniswap_v3",
-        "fee_bps": 5,
-        "depth_1pct_weth": "260.781002016773274262",
-        "from": "USDC",
-        "to": "DAI",
-        "v3_status": "within_range"
-       },
-       {
-        "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "0.113298477840732073",
-        "from": "DAI",
-        "to": "USD",
-        "v3_status": null
-       },
-       {
-        "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-        "dex": "uniswap_v2",
-        "fee_bps": 30,
-        "depth_1pct_weth": "9.781564056775022225",
-        "from": "USD",
-        "to": "WETH",
-        "v3_status": null
-       }
-      ],
-      "x_star_weth": "22.092498163903203197",
-      "gross_profit_weth": "22.738321355401887117",
-      "gas_units": 428147,
-      "gas_cost_weth": "0.000985976366202344",
-      "net_profit_weth": "22.737335379035684773",
-      "method": "model",
-      "flags": [
-       "v3_approx"
-      ],
-      "sum_w": -1.4153154745998169
-     }
-    ]
+    "profitable_after_gas_by_net": [],
+    "after_gas_model_valid_by_net": []
    },
-   "leading_token_after_gas": {
-    "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-    "symbol": "USD",
-    "pools": [
+   "without_stale_filter": {
+    "counts": {
+     "negative_cycles": 2090,
+     "profitable_at_x_star": 2090,
+     "profitable_after_gas": 587,
+     "after_gas_model_valid": 162
+    },
+    "after_gas_removed_by_filter": 587,
+    "removed_intermediate_tokens": [
      {
-      "pool": "0x1d1126cc2C77384448913b41fbf308563AaE1f16",
-      "dex": "uniswap_v2",
-      "cycles": 572,
-      "value_weth": "44.911741960859235960",
-      "reserve0": "34842821405583194634723",
-      "reserve1": "32690980706976",
-      "other_token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-      "price_in_other_token": "1.06582",
-      "other_symbol": "DAI"
+      "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
+      "symbol": "USD",
+      "cycles": 587
      },
      {
-      "pool": "0x582E3DA39948C6339433008703211aD2c13EB2ac",
-      "dex": "uniswap_v2",
-      "cycles": 437,
-      "value_weth": "3877.431447128934318688",
-      "reserve0": "1938715723564467159344",
-      "reserve1": "679288231504582",
-      "other_token": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-      "price_in_other_token": "0.00285404",
-      "other_symbol": "WETH"
+      "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+      "symbol": "DAI",
+      "cycles": 583
      },
      {
-      "pool": "0xa16A3cBc92D77B720A851d33a91890C4FbFb0299",
-      "dex": "uniswap_v2",
-      "cycles": 88,
-      "value_weth": "45.211921794586194739",
-      "reserve0": "34196702946558763307",
-      "reserve1": "15441974611678",
-      "other_token": "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2",
-      "price_in_other_token": "0.00221453",
-      "other_symbol": "MKR"
+      "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "symbol": "USDC",
+      "cycles": 373
      },
      {
-      "pool": "0xf1603432a96cB371F03d77501d1d7F55070cF8cc",
-      "dex": "uniswap_v2",
-      "cycles": 44,
-      "value_weth": "2513.151611863130912531",
-      "reserve0": "691138620349718",
-      "reserve1": "440279689584059",
-      "other_token": "0x6B583Cf4abA7Bf9d6f8A51B3F1F7C7B2ce59Bf15",
-      "price_in_other_token": "1.56977",
-      "other_symbol": "SHARE"
+      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "symbol": "USDT",
+      "cycles": 280
      },
      {
-      "pool": "0xF6C0428F56F9CA7ed54bd824a4856E92c3A8e401",
-      "dex": "uniswap_v2",
-      "cycles": 11,
-      "value_weth": "22.852808627146848616",
-      "reserve0": "17738720438",
-      "reserve1": "16115406157930",
-      "other_token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-      "price_in_other_token": "1.10073",
-      "other_symbol": "USDC"
+      "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+      "symbol": "WBTC",
+      "cycles": 96
      }
     ]
    },
@@ -3754,180 +2469,128 @@
     {
      "fee_percent": 100,
      "counts": {
-      "negative_cycles": 2090,
-      "profitable_at_x_star": 2090,
-      "profitable_after_gas": 576,
-      "after_gas_model_valid": 153
+      "negative_cycles": 1065,
+      "profitable_at_x_star": 1065,
+      "profitable_after_gas": 0,
+      "after_gas_model_valid": 0
      },
-     "intermediate_tokens_after_gas": [
-      {
-       "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-       "symbol": "USD",
-       "cycles": 576
-      },
-      {
-       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-       "symbol": "DAI",
-       "cycles": 572
-      },
-      {
-       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-       "symbol": "USDC",
-       "cycles": 362
-      },
-      {
-       "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-       "symbol": "USDT",
-       "cycles": 270
-      },
-      {
-       "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-       "symbol": "WBTC",
-       "cycles": 96
-      }
-     ]
+     "intermediate_tokens_after_gas": []
     },
     {
      "fee_percent": 75,
      "counts": {
-      "negative_cycles": 4043,
-      "profitable_at_x_star": 4043,
-      "profitable_after_gas": 614,
-      "after_gas_model_valid": 184
+      "negative_cycles": 3012,
+      "profitable_at_x_star": 3012,
+      "profitable_after_gas": 0,
+      "after_gas_model_valid": 0
      },
-     "intermediate_tokens_after_gas": [
-      {
-       "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-       "symbol": "USD",
-       "cycles": 614
-      },
-      {
-       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-       "symbol": "DAI",
-       "cycles": 610
-      },
-      {
-       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-       "symbol": "USDC",
-       "cycles": 400
-      },
-      {
-       "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-       "symbol": "USDT",
-       "cycles": 295
-      },
-      {
-       "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-       "symbol": "WBTC",
-       "cycles": 96
-      }
-     ]
+     "intermediate_tokens_after_gas": []
     },
     {
      "fee_percent": 50,
      "counts": {
-      "negative_cycles": 10711,
-      "profitable_at_x_star": 10711,
-      "profitable_after_gas": 757,
-      "after_gas_model_valid": 318
+      "negative_cycles": 9675,
+      "profitable_at_x_star": 9675,
+      "profitable_after_gas": 16,
+      "after_gas_model_valid": 13
      },
      "intermediate_tokens_after_gas": [
       {
-       "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-       "symbol": "USD",
-       "cycles": 746
+       "token": "0x56072C95FAA701256059aa122697B133aDEd9279",
+       "symbol": "SKY",
+       "cycles": 9
       },
       {
-       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-       "symbol": "DAI",
-       "cycles": 742
-      },
-      {
-       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-       "symbol": "USDC",
-       "cycles": 535
-      },
-      {
-       "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-       "symbol": "USDT",
-       "cycles": 385
+       "token": "0xE25dB4bAA49EA3B8627986ffC22c7bd5E0c88d49",
+       "symbol": "PAS",
+       "cycles": 9
       },
       {
        "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
        "symbol": "WBTC",
-       "cycles": 109
+       "cycles": 7
+      },
+      {
+       "token": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+       "symbol": "AAVE",
+       "cycles": 5
+      },
+      {
+       "token": "0x083a96c390c942Def68b6343d1c651eEaE604B50",
+       "symbol": "PASG",
+       "cycles": 4
       }
      ]
     },
     {
      "fee_percent": 25,
      "counts": {
-      "negative_cycles": 27792,
-      "profitable_at_x_star": 27792,
-      "profitable_after_gas": 1061,
-      "after_gas_model_valid": 599
+      "negative_cycles": 26755,
+      "profitable_at_x_star": 26755,
+      "profitable_after_gas": 252,
+      "after_gas_model_valid": 226
      },
      "intermediate_tokens_after_gas": [
       {
-       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-       "symbol": "DAI",
-       "cycles": 868
-      },
-      {
-       "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-       "symbol": "USD",
-       "cycles": 842
-      },
-      {
-       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-       "symbol": "USDC",
-       "cycles": 769
+       "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+       "symbol": "WBTC",
+       "cycles": 204
       },
       {
        "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
        "symbol": "USDT",
-       "cycles": 554
+       "cycles": 170
       },
       {
-       "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-       "symbol": "WBTC",
-       "cycles": 308
+       "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+       "symbol": "USDC",
+       "cycles": 162
+      },
+      {
+       "token": "0xbe1936A67f503e0eaF2434b0cf9f4e3d7100008A",
+       "symbol": "PROS",
+       "cycles": 93
+      },
+      {
+       "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+       "symbol": "DAI",
+       "cycles": 42
       }
      ]
     },
     {
      "fee_percent": 0,
      "counts": {
-      "negative_cycles": 59652,
-      "profitable_at_x_star": 59652,
-      "profitable_after_gas": 3908,
-      "after_gas_model_valid": 2762
+      "negative_cycles": 58615,
+      "profitable_at_x_star": 58615,
+      "profitable_after_gas": 3429,
+      "after_gas_model_valid": 2614
      },
      "intermediate_tokens_after_gas": [
       {
        "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
        "symbol": "USDC",
-       "cycles": 3131
+       "cycles": 2767
       },
       {
        "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
        "symbol": "USDT",
-       "cycles": 2715
+       "cycles": 2661
       },
       {
        "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
        "symbol": "WBTC",
-       "cycles": 1838
+       "cycles": 1934
       },
       {
        "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
        "symbol": "DAI",
-       "cycles": 1836
+       "cycles": 1021
       },
       {
-       "token": "0xd233D1f6FD11640081aBB8db125f722b5dc729dc",
-       "symbol": "USD",
-       "cycles": 949
+       "token": "0x45804880De22913dAFE09f4980848ECE6EcbAf78",
+       "symbol": "PAXG",
+       "cycles": 710
       }
      ]
     }
