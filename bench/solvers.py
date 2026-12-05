@@ -71,15 +71,20 @@ def summarise_runs(run_ms: list[float]) -> dict:
 
 
 def run_solver(solver: Path, command: str, snapshot: Path, start: str, k: int,
-               runs: int, budget_ms: float, timeout_s: float) -> dict:
+               runs: int, budget_ms: float, timeout_s: float,
+               filter_args: list[str] | None = None) -> dict:
     """One solver invocation; returns counts and timing statistics.
 
+    filter_args are --min-weth/--min-depth flags; default NO_FILTER.
     status is "ok", "timeout" (the whole invocation, warm-up included, took
     longer than timeout_s) or "error" (non-zero exit; stderr kept).
     """
     args = [str(solver), command, "--snapshot", str(snapshot), "--start", start,
             "--k", str(k), "--count-only", "--runs", str(runs), "--budget-ms", str(budget_ms)]
-    args.extend(NO_FILTER)
+    if filter_args is None:
+        args.extend(NO_FILTER)
+    else:
+        args.extend(filter_args)
     try:
         completed = subprocess.run(args, capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:

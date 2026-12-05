@@ -5,6 +5,7 @@ number there can be regenerated from the results file.
 """
 
 import json
+import sys
 from pathlib import Path
 
 RESULTS_PATH = Path(__file__).resolve().parent / "results.json"
@@ -136,8 +137,38 @@ def refresh_table(results: dict) -> list[str]:
     return lines
 
 
+def path_finding_table(section: dict) -> list[str]:
+    """README Path finding table: plain vs pruned DFS per filter and k."""
+    lines = ["| Filter | k | Negative cycles | Exhaustive DFS | Pruned DFS (table) | Speed-up |"
+             " Nodes visited, exhaustive → pruned |",
+             "|---|---|---|---|---|---|---|"]
+    for row in section["table"]:
+        lines.append(f"| {row['filter']} | {row['k']} | {row['negative_cycles']:,} | "
+                     f"{row['plain_median_ms']:,.3f} ms | {row['pruned_median_ms']:,.3f} ms "
+                     f"({row['best_back_median_ms']:.3f}) | {row['speed_up']:.1f}× | "
+                     f"{row['plain_nodes']:,} → {row['pruned_nodes']:,} |")
+    return lines
+
+
+def crossover_table(section: dict) -> list[str]:
+    lines = ["| Filter | k | Plain (median) | Pruned (median) | Plain / pruned | Pruned faster |",
+             "|---|---|---|---|---|---|"]
+    for row in section["crossover"]:
+        lines.append(f"| {row['filter']} | {row['k']} | {row['plain_median_ms']:.3f} ms | "
+                     f"{row['pruned_median_ms']:.3f} ms | {row['ratio_plain_over_pruned']:.2f} | "
+                     f"{row['pruned_faster_pairs']} of {row['pairs']} |")
+    return lines
+
+
 def main() -> None:
+    # Tables contain "→" and "≥", which Windows code pages cannot print.
+    sys.stdout.reconfigure(encoding="utf-8")
     results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    if "path_finding" in results:
+        print("\n### Path finding\n")
+        print("\n".join(path_finding_table(results["path_finding"])))
+        print("\n### Crossover\n")
+        print("\n".join(crossover_table(results["path_finding"])))
     for k in results["summary"]:
         print(f"\n### k = {k}: median (p99)\n")
         print("\n".join(solver_table(results, k)))

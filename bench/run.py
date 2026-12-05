@@ -4,8 +4,16 @@
   python -m bench.run --skip-refresh   no RPC needed (refresh results kept if present)
   python -m bench.run --refresh-only   state refresh only (solver results kept)
   python -m bench.run --charts-only    redraw charts from bench/results.json
+  python -m bench.run --path-finding-only   README Path finding table and crossover only
 
 What is measured (README, Optimisations & benchmarks):
+
+  Path finding. bench/pathfinding.py: plain vs pruned DFS on the full
+  snapshot under four filters (README Path finding), run first.
+
+  Conditions. Power source, energy saver, power plan and power mode are
+  recorded at the start and end of the run (bench/machine.py); timings on
+  battery or with energy saver on are not comparable with plugged-in ones.
 
   Graphs. For each pool count N in REAL_COUNTS, from the committed snapshot:
     - the N deepest pools (bench/subsets.py, "prefix"), and
@@ -36,7 +44,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from bench import charts, machine, refresh, solvers, subsets, synthetic
+from bench import charts, machine, pathfinding, refresh, solvers, subsets, synthetic
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH_DIR = ROOT / "bench"
@@ -404,20 +412,48 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     group.add_argument("--skip-refresh", action="store_true", help="solvers only; keep old refresh results")
     group.add_argument("--refresh-only", action="store_true", help="state refresh only; keep solver results")
     group.add_argument("--charts-only", action="store_true", help="redraw charts from results.json")
+    group.add_argument("--path-finding-only", action="store_true",
+                       help="README Path finding table and crossover only")
     return parser.parse_args(argv)
 
 
+def record_power(results: dict, when: str) -> None:
+    """Store the power conditions under machine.power_at_<when>, and warn
+    when they would slow the CPU."""
+    state = machine.power_state()
+    results["machine"]["power_at_" + when] = state
+    if state is None:
+        return
+    if state["power_source"] != "plugged in" or state["energy_saver"]:
+        log(f"warning: {state}: timings are not comparable with plugged-in runs")
+
+
+def run_path_finding(results: dict) -> None:
+    solver = solvers.find_solver()
+    results["path_finding"] = pathfinding.run_all(solver, SNAPSHOT_PATH, START, log)
+    write_results(results)
+
+
 def main(argv: list[str] | None = None) -> None:
+    # Labels contain "≥" and "→"; a Windows console or redirected file
+    # defaults to a code page that cannot print them.
+    sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     results = load_results()
-    if not args.charts_only:
+    measuring = not args.charts_only
+    if measuring:
         results["generated_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         results["machine"] = machine.describe()
         results["settings"] = settings()
-    if not args.charts_only and not args.refresh_only:
+        record_power(results, "start")
+    if measuring and not args.refresh_only:
+        run_path_finding(results)
+    if measuring and not args.refresh_only and not args.path_finding_only:
         run_solver_benchmarks(results)
-    if not args.charts_only and not args.skip_refresh:
+    if measuring and not args.skip_refresh and not args.path_finding_only:
         run_refresh_benchmarks(results)
+    if measuring:
+        record_power(results, "end")
     write_results(results)
     draw_charts(results)
     log(f"wrote {RESULTS_PATH.relative_to(ROOT)} and charts in bench/")
