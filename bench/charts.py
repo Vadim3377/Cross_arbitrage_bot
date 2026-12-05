@@ -179,3 +179,80 @@ def render(path: Path, title: str, x_label: str, y_label: str, y_unit: str,
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
+# --- Category chart (fee levels) ----------------------------------------------
+
+ZERO_GAP = 26  # pixels between the lowest decade and the "0" row
+
+
+def category_positions(count: int, left: float, right: float) -> list[float]:
+    step = (right - left) / count
+    positions = []
+    for index in range(count):
+        positions.append(left + step * (index + 0.5))
+    return positions
+
+
+def positive_range(series: list[dict]) -> tuple[float, float]:
+    values = []
+    for item in series:
+        for value in item["values"]:
+            if value > 0:
+                values.append(value)
+    ticks = decades(1.0, max(values))
+    return ticks[0], ticks[-1]
+
+
+def render_categories(path: Path, title: str, x_label: str, categories: list[str], y_label: str,
+                      series: list[dict], note: str) -> None:
+    """Lines over categories (e.g. fee levels), log y for counts. Zero has no
+    place on a log axis, so zeros sit on their own "0" row below the axis.
+    series items: {label, values (one per category)}."""
+    y_low, y_high = positive_range(series)
+    left = MARGIN_LEFT
+    right = WIDTH - MARGIN_RIGHT
+    top = MARGIN_TOP
+    zero_row = HEIGHT - MARGIN_BOTTOM
+    bottom = zero_row - ZERO_GAP
+    xs = category_positions(len(categories), left, right)
+
+    def py(value: float) -> float:
+        if value <= 0:
+            return zero_row
+        return log_position(value, y_low, y_high, bottom, top)
+
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" '
+             f'viewBox="0 0 {WIDTH} {HEIGHT}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">',
+             f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{SURFACE}"/>',
+             f'<text x="{left}" y="22" font-size="15" font-weight="600" fill="{TEXT}">{title}</text>',
+             f'<text x="{left}" y="{top - 8}" fill="{TEXT_SECONDARY}">{note}</text>']
+    for value in decades(y_low, y_high):
+        y = py(value)
+        parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{right}" y2="{y:.1f}" stroke="{GRID}"/>')
+        parts.append(f'<text x="{left - 6}" y="{y + 4:.1f}" text-anchor="end" fill="{TEXT_SECONDARY}">'
+                     f'{tick_label(value, "")}</text>')
+    parts.append(f'<line x1="{left}" y1="{zero_row}" x2="{right}" y2="{zero_row}" stroke="{TEXT_SECONDARY}"/>')
+    parts.append(f'<text x="{left - 6}" y="{zero_row + 4}" text-anchor="end" fill="{TEXT_SECONDARY}">0</text>')
+    for x, label in zip(xs, categories):
+        parts.append(f'<text x="{x:.1f}" y="{zero_row + 18}" text-anchor="middle" fill="{TEXT_SECONDARY}">{label}</text>')
+    parts.append(f'<text x="{(left + right) / 2:.1f}" y="{HEIGHT - 10}" text-anchor="middle" fill="{TEXT}">'
+                 f'{x_label}</text>')
+    parts.append(f'<text transform="translate(16,{(top + bottom) / 2:.1f}) rotate(-90)" text-anchor="middle" '
+                 f'fill="{TEXT}">{y_label}</text>')
+    end_wanted = []
+    for index, item in enumerate(series):
+        colour = SERIES_COLOURS[index]
+        coords = []
+        for x, value in zip(xs, item["values"]):
+            coords.append(f"{x:.1f},{py(value):.1f}")
+        parts.append(f'<polyline points="{" ".join(coords)}" fill="none" stroke="{colour}" stroke-width="2"/>')
+        for x, value in zip(xs, item["values"]):
+            parts.append(marker_svg(MARKERS[index], x, py(value), colour, False))
+        end_wanted.append(py(item["values"][-1]) + 4)
+    placed = spread_labels(end_wanted)
+    for index, item in enumerate(series):
+        parts.append(f'<text x="{xs[-1] + 12:.1f}" y="{placed[index]:.1f}" fill="{TEXT}">{item["label"]}</text>')
+    parts.append("</svg>")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(parts) + "\n", encoding="utf-8")

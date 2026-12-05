@@ -13,7 +13,7 @@ PYTHON := $(VENV_BIN)/python
 # Windows picks a Visual Studio generator. Override: make build CMAKE_GENERATOR=...
 CMAKE_GENERATOR ?= Ninja
 
-.PHONY: setup fetch build test bench bench-quick
+.PHONY: setup fetch build test bench bench-quick findings
 
 setup:
 	$(PYTHON_BOOT) -m venv .venv
@@ -36,3 +36,7 @@ bench:
 # The main trend in a few minutes (real pools up to 5,000, k = 4); writes bench/quick/.
 bench-quick:
 	$(PYTHON) -m bench.run --quick
+
+# Trade sizing, gas and the findings funnel from the committed snapshot and gas file.
+findings:
+	$(PYTHON) -m sizing.run
