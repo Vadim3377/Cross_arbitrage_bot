@@ -5,6 +5,7 @@
 //
 //   solver {dfs, pruned, auto, bf, dp} --snapshot F [--start 0xC02a...] [--k 3]
 //          [--min-weth 1] [--min-depth 1] [--out F | --count-only]
+//          [--runs 5] [--budget-ms 0]
 //       Build the graph from pools worth at least --min-weth, keeping only
 //       swap directions whose 1% depth is at least --min-depth, and look for
 //       cycles through --start (address, or a unique symbol; default
@@ -14,9 +15,14 @@
 //         auto    the negative ones, via dfs or pruned by k (PRUNED_FROM_K)
 //         bf      negative cycles found by Bellman-Ford/SPFA (bellman_ford.hpp)
 //         dp      cheapest closed walk of each length 1..k (hop_dp.hpp)
-//       Print counts and two median-of-5 timings:
+//       Print counts and two median timings over the timed runs:
 //         enumeration_ms  the solver filling the cycle store
 //         output_ms       canonical sort + JSON serialisation
+//       and every run's enumeration time (enumeration_runs_ms), so callers
+//       can take other statistics. --runs sets the number of timed runs
+//       (default 5). --budget-ms B keeps running after those while the timed
+//       total is under B ms, up to MAX_RUNS: cheap cases then get enough
+//       runs for a tail percentile, slow ones stay at --runs.
 //       --out writes the JSON. --count-only times enumeration alone: cycles
 //       are counted, never stored, sorted or serialised.
 //       dfs keeps only negative cycles unless --all is given; the other
@@ -43,7 +49,10 @@
 
 namespace {
 
-const int TIMING_RUNS = 5;
+const int DEFAULT_RUNS = 5;
+// Upper limit on timed runs when --budget-ms asks for more than --runs.
+// A sanity bound, so a near-zero run time cannot loop for very long.
+const int MAX_RUNS = 1000;
 // Mainnet WETH. The default start is the address, not the symbol "WETH",
 // because spam tokens reuse that symbol.
 const char* const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
@@ -64,13 +73,16 @@ struct SolverOptions {
     std::string out;
     bool count_only = false;
     bool all = false;
+    int runs = DEFAULT_RUNS;
+    double budget_ms = 0.0;
 };
 
 void print_usage() {
     std::cerr << "usage:\n"
               << "  solver <snapshot.json>\n"
               << "  solver {dfs,pruned,auto,bf,dp} --snapshot F [--start ADDRESS|SYMBOL] [--k 3] [--min-weth 1]"
-                 " [--min-depth 1] [--out F | --count-only] [--all]\n";
+                 " [--min-depth 1] [--out F | --count-only] [--all]"
+                 " [--runs 5] [--budget-ms 0]\n";
 }
 
 bool is_solver_command(const std::string& command) {
@@ -126,6 +138,10 @@ SolverOptions parse_solver_options(int argc, char** argv) {
             options.min_depth = value;
         } else if (flag == "--out") {
             options.out = value;
+        } else if (flag == "--runs") {
+            options.runs = std::stoi(value);
+        } else if (flag == "--budget-ms") {
+            options.budget_ms = std::stod(value);
         } else {
             throw std::runtime_error("unknown option: " + flag);
         }
@@ -135,6 +151,12 @@ SolverOptions parse_solver_options(int argc, char** argv) {
     }
     if (options.k < 2) {
         throw std::runtime_error("--k must be at least 2");
+    }
+    if (options.runs < 1 || options.runs > MAX_RUNS) {
+        throw std::runtime_error("--runs must be between 1 and " + std::to_string(MAX_RUNS));
+    }
+    if (options.budget_ms < 0.0) {
+        throw std::runtime_error("--budget-ms must not be negative");
     }
     if (options.count_only && !options.out.empty()) {
         throw std::runtime_error("--count-only produces no cycles to write; drop --out");
@@ -148,6 +170,18 @@ SolverOptions parse_solver_options(int argc, char** argv) {
 double median(std::vector<double> values) {
     std::sort(values.begin(), values.end());
     return values[values.size() / 2];
+}
+
+// Whether to do another timed run: always until --runs are done, then only
+// while the timed total is under --budget-ms and MAX_RUNS is not reached.
+bool another_run(const SolverOptions& options, int runs_done, double total_ms) {
+    if (runs_done < options.runs) {
+        return true;
+    }
+    if (runs_done >= MAX_RUNS) {
+        return false;
+    }
+    return total_ms < options.budget_ms;
 }
 
 double elapsed_ms(std::chrono::steady_clock::time_point from, std::chrono::steady_clock::time_point to) {
@@ -188,6 +222,15 @@ void print_extra_counts(const SolverOptions& options, const CycleStore& store, c
     }
 }
 
+// Every timed run's enumeration time, in run order, on one line.
+void print_run_times(const std::vector<double>& enumeration_ms) {
+    std::cout << std::setprecision(6) << "enumeration_runs_ms:";
+    for (double value : enumeration_ms) {
+        std::cout << " " << value;
+    }
+    std::cout << "\n";
+}
+
 int run_solver(const SolverOptions& options) {
     Snapshot snapshot = load_snapshot(options.snapshot);
     Graph graph = build_graph(snapshot, parse_weth(options.min_weth), parse_weth(options.min_depth));
@@ -215,7 +258,8 @@ int run_solver(const SolverOptions& options) {
     std::vector<double> output_ms;
     std::vector<double> best_back_ms;
     std::string text;
-    for (int run = 0; run < TIMING_RUNS; ++run) {
+    double total_ms = 0.0;
+    while (another_run(options, static_cast<int>(enumeration_ms.size()), total_ms)) {
         clear_store(store);
         auto run_start = std::chrono::steady_clock::now();
         best_back_ms.push_back(solve(solver, graph, start, options.k, store));
@@ -227,7 +271,9 @@ int run_solver(const SolverOptions& options) {
         auto output_done = std::chrono::steady_clock::now();
         enumeration_ms.push_back(elapsed_ms(run_start, enumerated));
         output_ms.push_back(elapsed_ms(enumerated, output_done));
+        total_ms += elapsed_ms(run_start, output_done);
     }
+    int runs = static_cast<int>(enumeration_ms.size());
 
     std::cout << "solver: " << solver << "\n";
     if (options.command == "auto") {
@@ -247,16 +293,17 @@ int run_solver(const SolverOptions& options) {
         std::cout << "branches cut: " << store.branches_cut << "\n";
     }
     std::cout << std::fixed << std::setprecision(3);
-    std::cout << "enumeration_ms (median of " << TIMING_RUNS << "): " << median(enumeration_ms) << "\n";
+    std::cout << "enumeration_ms (median of " << runs << "): " << median(enumeration_ms) << "\n";
     if (solver == "pruned") {
-        std::cout << "  of which best_back_ms (median of " << TIMING_RUNS << "): "
+        std::cout << "  of which best_back_ms (median of " << runs << "): "
                   << median(best_back_ms) << "\n";
     }
     if (options.count_only) {
         std::cout << "output_ms: none (--count-only)\n";
     } else {
-        std::cout << "output_ms (median of " << TIMING_RUNS << "): " << median(output_ms) << "\n";
+        std::cout << "output_ms (median of " << runs << "): " << median(output_ms) << "\n";
     }
+    print_run_times(enumeration_ms);
 
     if (!options.out.empty()) {
         write_text_file(text, options.out);
